@@ -12,7 +12,8 @@ function doGet(e) {
   const fn = String(p.fn || "").trim();
   if (!fn) {
     return json_({ ok: true, api: "봉사자 시간표 연동 API",
-      functions: ["getTexts", "getSchedule", "verifyPin", "saveSchedule", "saveText", "renameVolunteer"] });
+      functions: ["getTexts", "getSchedule", "getAllSchedules", "addVolunteer", "deleteVolunteer",
+        "verifyPin", "saveSchedule", "saveText", "renameVolunteer"] });
   }
   try {
     if (fn === "getSchedule") return json_(getSchedule(p.name || ""));
@@ -38,6 +39,9 @@ function doPost(e) {
     if (fn === "saveSchedule") return json_(saveSchedule(args[0], args[1], args[2], args[3], args[4]));
     if (fn === "saveText") return json_(saveText(args[0], args[1], args[2]));
     if (fn === "renameVolunteer") return json_(renameVolunteer(args[0], args[1], args[2]));
+    if (fn === "getAllSchedules") return json_(getAllSchedules(args[0]));
+    if (fn === "addVolunteer") return json_(addVolunteer(args[0], args[1]));
+    if (fn === "deleteVolunteer") return json_(deleteVolunteer(args[0], args[1]));
     return json_({ error: "알 수 없는 요청입니다: " + fn });
   } catch (err) {
     return json_({ error: String((err && err.message) || err) });
@@ -93,6 +97,134 @@ function parseSheet(rows) {
     });
   }
   return out;
+}
+
+/* ---------------- 관리자: 전체 조회 · 추가 · 삭제 ---------------- */
+
+// 탭 이름을 비교하기 좋게 다듬습니다.
+function sheetKey_(name) {
+  return String(name || "").trim().normalize("NFC");
+}
+
+// 시간표 탭인지(날짜 줄이 있는지) 확인합니다.
+function hasDateRow_(rows) {
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const dates = rows[r].slice(0, 5).map(v => /^\d{1,2}$/.test(String(v).trim()) ? Number(v) : null);
+    if (dates.filter(d => d).length >= 2) return true;
+  }
+  return false;
+}
+
+// 모든 시간표 탭을 읽어 { volunteers: [이름], schedules: { 이름: 일정 } } 으로 돌려줍니다.
+function readAll_(ss) {
+  const volunteers = [], schedules = {};
+  ss.getSheets().forEach(sh => {
+    const rows = sh.getDataRange().getDisplayValues();
+    if (!hasDateRow_(rows)) return;
+    const name = sheetKey_(sh.getName());
+    schedules[name] = parseSheet(rows);
+    volunteers.push(name);
+  });
+  return { volunteers: volunteers, schedules: schedules };
+}
+
+// 관리자 모드: 봉사자 전원의 시간표를 한 번에 돌려줍니다.
+function getAllSchedules(pin) {
+  const denied = checkPin(pin);
+  if (denied) return { error: denied };
+  return readAll_(SpreadsheetApp.openById(SHEET_ID));
+}
+
+// 새 봉사자 이름을 검사합니다.
+function cleanName_(name) {
+  const next = String(name || "").replace(/\s/g, "").replace(/님$/, "").normalize("NFC").slice(0, 20);
+  if (!next) return { error: "이름을 입력해 주세요." };
+  if (/[\[\]\*\?:\/\\']/.test(next)) return { error: "이름에 쓸 수 없는 글자가 있습니다. ( [ ] * ? : / \\ ' )" };
+  return { name: next };
+}
+
+// 관리자 모드: 봉사자 추가 — 기존 봉사자 탭 하나를 복사해 새 이름의 탭을 만듭니다.
+// 일정 칸은 모두 비우고 '휴일'만 남깁니다. 수식은 값으로 고정해 다른 탭을 따라가지 않게 합니다.
+function addVolunteer(name, pin) {
+  const denied = checkPin(pin);
+  if (denied) return { error: denied };
+  const checked = cleanName_(name);
+  if (checked.error) return { error: checked.error };
+  const next = checked.name;
+
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheets = ss.getSheets();
+  if (sheets.some(s => sheetKey_(s.getName()) === next)) return { error: "‘" + next + "’ 이름의 탭이 이미 있습니다." };
+
+  // 복사할 원본: 날짜 줄이 있는 첫 봉사자 탭
+  let tpl = null, tplRows = null;
+  for (const s of sheets) {
+    const rows = s.getDataRange().getDisplayValues();
+    if (hasDateRow_(rows)) { tpl = s; tplRows = rows; break; }
+  }
+  if (!tpl) return { error: "복사할 봉사자 시트가 없습니다. 시트를 하나 만든 뒤 다시 시도해 주세요." };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = tpl.copyTo(ss);
+    sheet.setName(next);
+
+    // 제목: "{이름} 님  12월"
+    sheet.getRange(1, 1).setValue(next + " 님  " + monthOf(tplRows) + "월");
+
+    // 복사된 수식이 다른 탭을 따라가지 않도록 모두 값으로 고정
+    const pinned = sheet.getDataRange();
+    const formulas = pinned.getFormulas(), shown = pinned.getDisplayValues();
+    for (let i = 0; i < formulas.length; i++) {
+      for (let j = 0; j < formulas[i].length; j++) {
+        if (formulas[i][j]) sheet.getRange(i + 1, j + 1).setValue(shown[i][j]);
+      }
+    }
+
+    // 일정 칸 비우기 — '휴일'만 남깁니다.
+    const rows = sheet.getDataRange().getDisplayValues();
+    for (let r = 0; r + 1 < rows.length; r++) {
+      const dates = rows[r].slice(0, 5).map(v => /^\d{1,2}$/.test(String(v).trim()) ? Number(v) : null);
+      if (!dates.some(d => d)) continue;
+      for (let c = 0; c < 5; c++) {
+        const text = String(rows[r + 1][c] || "");
+        if (!text.trim()) continue;
+        const cell = sheet.getRange(r + 2, c + 1);
+        if (text.split("\n").some(x => x.trim() === "휴일")) cell.setValue("휴일");
+        else cell.clearContent();
+      }
+    }
+
+    SpreadsheetApp.flush();
+    return readAll_(ss);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 관리자 모드: 봉사자 삭제 — 이름과 같은 탭을 지웁니다. (탭이 하나뿐이면 삭제 불가)
+function deleteVolunteer(name, pin) {
+  const denied = checkPin(pin);
+  if (denied) return { error: denied };
+  const checked = cleanName_(name);
+  const wanted = checked.error ? sheetKey_(name) : checked.name;
+
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheets = ss.getSheets();
+  const sheet = sheets.find(s => sheetKey_(s.getName()) === wanted);
+  if (!sheet) return { error: "시트에서 ‘" + wanted + "’ 탭을 찾지 못했습니다." };
+  if (sheets.length <= 1) return { error: "시트가 하나뿐이라 삭제할 수 없습니다." };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    ss.deleteSheet(sheet);
+    SpreadsheetApp.flush();
+    return readAll_(ss);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ---------------- 원본과 같은 저장 ---------------- */

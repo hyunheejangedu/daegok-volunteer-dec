@@ -4,7 +4,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>대곡초 봉사자 시간표</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun&#43;Dodum&amp;family=Noto&#43;Sans&#43;KR:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun&#43;Dodum&amp;family=Noto&#43;Sans+KR:wght@400;500;700&amp;display=swap">
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
  
@@ -14,7 +14,7 @@
 :root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1{font:400 28px/1.3 var(--display);margin:0 0 4px;padding-right:48px}
+h1{font:400 28px/1.3 var(--display);margin:0 0 4px;padding-right:128px}
 h2{font:400 20px var(--display);margin:0}
 .sub{color:var(--mute);margin:0 0 20px}
 #f{display:flex;gap:8px}
@@ -56,37 +56,115 @@ li.past{opacity:.5}
 .cal .past>*{opacity:.5}
 body.editing [data-day]{cursor:pointer}
 [data-day]:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-#edit{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-#edit>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px;box-sizing:border-box}
-#edit label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-#edit input{width:100%;box-sizing:border-box;background:var(--bg)}
-#edit .row{display:flex;gap:8px}
-#edit .row button{flex:1;padding:10px 4px}
-#edit button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
-#emsg,#amsg{color:var(--off);margin:0;font-size:14px}
+#edit,#info,#addbox,#confirm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#edit>div,#info>div,#addbox>div,#confirm>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:360px;display:grid;gap:10px;box-sizing:border-box;max-height:86vh;overflow:auto}
+#edit label,#addbox label,#auth label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#edit input,#addbox input,#auth input{width:100%;box-sizing:border-box;background:var(--bg)}
+#edit .row,#addbox .row,#confirm .row{display:flex;gap:8px}
+#edit .row button,#addbox .row button,#confirm .row button{flex:1;padding:10px 4px}
+#edit button.plain,#addbox button.plain,#confirm button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+#info h2{margin-bottom:2px}
+#info .none{display:block;margin:4px 0 8px}
+#ctext{white-space:pre-line;margin:0;color:var(--fg);font-size:14px}
+#emsg,#amsg,#amsg2,#admmsg{color:var(--off);margin:0;font-size:14px}
 #auth{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 #auth>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px}
-#auth label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-#auth input{width:100%;background:var(--bg)}
 #auth .row{display:flex;gap:8px}
 #auth .row button{flex:1;padding:10px 4px}
 #auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
-#mode{position:absolute;top:24px;right:max(16px,env(safe-area-inset-right,0px));width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--fg);border-color:var(--line);font-size:18px;line-height:1}
-#mode[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}
+#mode{position:absolute;top:22px;right:max(16px,env(safe-area-inset-right,0px));width:auto;height:36px;padding:0 12px;border-radius:18px;background:var(--card);color:var(--fg);border-color:var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+#mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #modehelp{margin:0 0 12px;color:var(--mute);font-size:13px}
 body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 #wrapplace[hidden]{display:none}
+
+/* -------- 관리자 도구 패널 -------- */
+#admin{margin:0 0 16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:grid;gap:10px}
+.adm-tabs{display:flex;gap:6px}
+.adm-tabs button{flex:1;background:var(--bg);color:var(--fg);border-color:var(--line);padding:8px 4px;font-size:14px}
+.adm-tabs button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.adm-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;min-width:0}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.adm-row .act{flex:0 0 auto;padding:8px 12px;font-size:13px}
+#addv{background:var(--accent);color:var(--on)}
+#delv{background:var(--card);color:var(--off);border-color:var(--off)}
+#printb{background:var(--bg);color:var(--fg);border-color:var(--line);padding:8px 12px;font-size:13px;margin-left:auto}
+#admmsg{flex:1 1 100%}
+#placeview{margin-top:4px}
+.places{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.places button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
+.places button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.cal.pcal .cell{min-height:118px;cursor:pointer}
+.cal .who{display:block;font-weight:700;font-size:12px;margin-top:3px;color:var(--fg)}
+.cal .wtime{display:block;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.cal .sub2{display:block;font-size:10px;color:var(--mute)}
+.cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
+.printonly{display:none}
+
+/* -------- 인쇄 -------- */
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#444;--line:#888;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
+  html,body{background:#fff!important;color:#000!important;font-size:11pt}
+  main{max-width:none;margin:0;padding:0}
+  #mode,#modehelp,#f,#msg,#admin,.modes,.places,#ptitle,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .printonly{display:block!important}
+  #printhead{font:700 15pt/1.3 var(--display);margin:0 0 4mm;padding-bottom:2mm;border-bottom:1.5px solid #000}
+  #result,#placeview{margin:0}
+  .next{border-color:#000;font-size:9.5pt}
+  .next b{font-size:10pt}
+  .next .label{background:#eee!important;color:#000!important}
+  .next .date,.next .time{background:#f4f4f4!important}
+  .cal{gap:0;border-color:#000;border-radius:0;margin-top:3mm}
+  .cal>div{border:0.5px solid #999;font-size:8pt;padding:1.2mm 0.8mm}
+  .cal .wd{background:#eee!important;font-size:9pt}
+  .cal .cell,.cal.pcal .cell{min-height:20mm}
+  .cal .num{font-size:9pt;margin-bottom:1mm}
+  .cal .time,.cal .who{font-size:8.5pt}
+  .cal .wtime,.cal .sub2,.cal .place{font-size:7.5pt}
+  .cal .past>*{opacity:1}
+  .cal .today{box-shadow:none!important;background:#fff!important}
+  li{break-inside:avoid;border-color:#ccc;padding:2mm 3mm}
+  ul{border-color:#000;border-radius:0}
+  h3{margin:4mm 0 1.5mm;color:#000}
+  .hol{color:#000;font-weight:700}
+}
 </style>
 </head><body>
 <main>
-<button type="button" id="mode" aria-pressed="false" aria-label="수정 모드 켜기">✏️</button>
+<button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
 <h1 data-key="title"></h1>
 <p class="sub" data-key="sub"></p>
 <p id="modehelp" hidden>점선 표시를 누르면 문구와 이름을 고칠 수 있습니다. 시간과 장소는 날짜 칸을 누르세요.</p>
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
+
+<section id="admin" hidden aria-label="관리자 도구">
+  <div class="adm-tabs" role="group" aria-label="보기 전환">
+    <button type="button" data-view="person" aria-pressed="true">봉사자별 보기</button>
+    <button type="button" data-view="place" aria-pressed="false">장소별 달력</button>
+  </div>
+  <div class="adm-row">
+    <span class="chips" id="chips" aria-label="등록된 봉사자"></span>
+    <button type="button" class="act" id="addv">+ 봉사자 추가</button>
+    <button type="button" class="act" id="delv" disabled>삭제</button>
+    <button type="button" class="act" id="printb">🖨️ 인쇄</button>
+    <p id="admmsg" role="status"></p>
+  </div>
+</section>
+
+<section id="placeview" hidden aria-label="장소별 달력">
+  <h2 id="ptitle"></h2>
+  <div class="places" id="places" role="group" aria-label="장소 선택"></div>
+  <div class="cal pcal" id="pcal"></div>
+</section>
+
+<div id="printhead" class="printonly"></div>
 <section id="result" hidden></section>
 </main>
+
 <div id="edit" hidden><div role="dialog" aria-modal="true" aria-labelledby="etitle">
 <h2 id="etitle"></h2>
 <label><span id="elabel">시간</span><input id="etime"></label>
@@ -94,9 +172,29 @@ body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off)
 <p id="emsg" role="status"></p>
 <div class="row"><button type="button" id="esave">저장</button><button type="button" class="plain" id="edel">삭제</button><button type="button" class="plain" id="ecancel">돌아가기</button></div>
 </div></div>
+
+<div id="info" hidden><div role="dialog" aria-modal="true" aria-labelledby="ititle">
+<h2 id="ititle"></h2>
+<div id="ibody"></div>
+<div class="row"><button type="button" class="plain" id="iclose">닫기</button></div>
+</div></div>
+
+<div id="addbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="abtitle">
+<h2 id="abtitle">봉사자 추가</h2>
+<label>이름<input id="aname" placeholder="예: 홍길동" autocomplete="off"></label>
+<p id="amsg2" role="status"></p>
+<div class="row"><button type="button" id="asave">추가</button><button type="button" class="plain" id="acancel2">돌아가기</button></div>
+</div></div>
+
+<div id="confirm" hidden><div role="dialog" aria-modal="true" aria-labelledby="ctitle">
+<h2 id="ctitle">삭제 확인</h2>
+<p id="ctext"></p>
+<div class="row"><button type="button" id="cok">삭제</button><button type="button" class="plain" id="ccancel">돌아가기</button></div>
+</div></div>
+
 <div id="auth" hidden><div role="dialog" aria-modal="true" aria-labelledby="atitle">
-<h2 id="atitle">수정 암호 확인</h2>
-<label>암호를 입력하면 수정할 수 있습니다.<input id="apin" type="password" autocomplete="off"></label>
+<h2 id="atitle">관리자 암호 확인</h2>
+<label>암호를 입력하면 관리자 모드로 바뀝니다.<input id="apin" type="password" autocomplete="off"></label>
 <p id="amsg" role="status"></p>
 <div class="row"><button type="button" id="aok">확인</button><button type="button" class="plain" id="acancel">돌아가기</button></div>
 </div></div>
@@ -130,7 +228,7 @@ const paint=()=>document.querySelectorAll("[data-key]").forEach(e=>e.textContent
 function show(name){
   const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
   r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine;
-  if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";return false}
+  if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";if(admin)drawChips();return false}
   M=(mine[0]&&mine[0].month)||12;Y=M>=9?2026:2027;
   const last=new Date(Y,M,0).getDate(), now=new Date(), diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
   const today=diff===0?now.getDate():(diff<0?1:99);
@@ -190,6 +288,7 @@ function show(name){
     }
     list.append(ul);
   });
+  if(admin)drawChips();
   return true;
 }
 const clean=()=>$("name").value.normalize("NFC").replace(/\s|님$/g,"");
@@ -241,18 +340,272 @@ $("esave").addEventListener("click",()=>{
 $("edel").addEventListener("click",()=>save("",""));
 $("ecancel").addEventListener("click",()=>{$("edit").hidden=true});
 
-let pin=""; 
-function setEditing(on){
+/* ---------------- 관리자 모드 ---------------- */
+let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
+
+function setAdmin(on){
+  admin=on;
   document.body.classList.toggle("editing",on);
   if(!on)pin="";
-  $("mode").textContent=on?"✅":"✏️";
+  $("mode").textContent=on?"✅ 관리자 모드":"관리자 모드";
   $("mode").setAttribute("aria-pressed",on);
-  $("mode").setAttribute("aria-label",on?"수정 모드 끄기":"수정 모드 켜기");
+  $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("modehelp").hidden=!on;
+  $("admin").hidden=!on;
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
+  if(on){$("admmsg").textContent="";setView(view);loadAll()}
+  else{setView("person")}
 }
+function setView(k){
+  view=k;
+  document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
+  const pv=admin&&k==="place";
+  $("placeview").hidden=!pv;
+  $("f").hidden=pv;
+  if(pv){
+    $("result").hidden=true;$("msg").hidden=true;
+    drawPlace();
+  }else{
+    if(current)show(current);
+    else{$("result").hidden=true}
+  }
+}
+function applyAll(r){
+  if(!r||r.error)return false;
+  volunteers=Array.isArray(r.volunteers)?r.volunteers:[];
+  allSched=r.schedules||{};
+  Object.keys(allSched).forEach(n=>{S[n]=allSched[n]});
+  drawChips();
+  return true;
+}
+function loadAll(){
+  if(!pin||loadingAll)return;
+  loadingAll=true;
+  post("getAllSchedules",[pin])
+    .then(r=>{loadingAll=false;applyAll(r);if(view==="place"&&admin)drawPlace()})
+    .catch(()=>{loadingAll=false});
+}
+function drawChips(){
+  const box=$("chips");if(!box)return;
+  box.replaceChildren();
+  if(!volunteers.length)box.append(el("span","none","등록된 봉사자가 없습니다."));
+  volunteers.forEach(n=>{
+    const b=el("button","chip",n);b.type="button";
+    b.setAttribute("aria-pressed",String(n===current));
+    b.onclick=()=>{
+      setView("person");$("name").value=n;
+      try{localStorage.setItem("name",n)}catch(_){}
+      if(S[n])show(n);else{$("result").hidden=true;lookup()}
+    };
+    box.append(b);
+  });
+  $("delv").disabled=!current||volunteers.length<=1;
+}
+function openAdd(){
+  $("aname").value="";$("amsg2").textContent="";$("addbox").hidden=false;$("aname").focus();
+}
+function doAdd(){
+  const n=$("aname").value.trim();
+  if(!n){$("amsg2").textContent="이름을 입력해 주세요.";return}
+  $("asave").disabled=true;$("amsg2").textContent="만드는 중…";
+  post("addVolunteer",[n,pin])
+    .then(r=>{
+      $("asave").disabled=false;
+      if(!r||r.error){$("amsg2").textContent=(r&&r.error)||"추가하지 못했습니다.";return}
+      $("addbox").hidden=true;
+      applyAll(r);
+      const wanted=n.replace(/\s|님$/g,"").normalize("NFC");
+      const added=volunteers.includes(wanted)?wanted:volunteers[volunteers.length-1];
+      setView("person");$("name").value=added;
+      try{localStorage.setItem("name",added)}catch(_){}
+      show(added);
+      $("admmsg").textContent="‘"+added+"’ 님 시간표를 새로 만들었습니다.";
+    })
+    .catch(()=>{$("asave").disabled=false;$("amsg2").textContent="추가하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+}
+function askDelete(){
+  if(!current)return;
+  $("ctitle").textContent="봉사자 삭제";
+  $("ctext").textContent="‘"+current+"’ 님 시간표 탭을 시트에서 삭제합니다.\n이 작업은 되돌릴 수 없습니다.";
+  $("confirm").hidden=false;$("cok").focus();
+}
+function doDelete(){
+  const gone=current;
+  $("cok").disabled=true;
+  post("deleteVolunteer",[gone,pin])
+    .then(r=>{
+      $("cok").disabled=false;
+      if(!r||r.error){$("confirm").hidden=true;$("admmsg").textContent=(r&&r.error)||"삭제하지 못했습니다.";return}
+      $("confirm").hidden=true;
+      delete S[gone];
+      current="";$("name").value="";
+      $("result").replaceChildren();$("result").hidden=true;
+      applyAll(r);
+      $("admmsg").textContent="‘"+gone+"’ 님 시간표를 삭제했습니다.";
+      if(admin&&view==="place")drawPlace();
+    })
+    .catch(()=>{$("cok").disabled=false;$("confirm").hidden=true;$("admmsg").textContent="삭제하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+}
+$("addv").addEventListener("click",openAdd);
+$("delv").addEventListener("click",askDelete);
+$("printb").addEventListener("click",()=>{window.print()});
+$("asave").addEventListener("click",doAdd);
+$("acancel2").addEventListener("click",()=>{$("addbox").hidden=true});
+$("aname").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()});
+$("cok").addEventListener("click",doDelete);
+$("ccancel").addEventListener("click",()=>{$("confirm").hidden=true});
+document.querySelectorAll(".adm-tabs button").forEach(b=>{
+  b.addEventListener("click",()=>setView(b.dataset.view));
+});
+
+/* ---------------- 장소별 달력 ---------------- */
+// 장소 이름을 표준화합니다. '돌봄2수업 · 달빛관2'는 달빛관2로 보고 돌봄2수업을 부가정보로 붙입니다.
+function normMoon(seg){
+  const m=String(seg).match(/달빛관\s*(\d+)?/);
+  return m?("달빛관"+(m[1]||"")):String(seg).trim();
+}
+function normPlaces(p){
+  const segs=String(p||"").split(" · ").map(x=>x.trim()).filter(Boolean);
+  const hasMoon=segs.some(x=>x.includes("달빛관"));
+  const hasClass=segs.some(x=>x.includes("돌봄2수업"));
+  const out=[];
+  segs.forEach(seg=>{
+    if(seg.includes("달빛관")){out.push({place:normMoon(seg),sub:hasClass?"돌봄2수업":""});return}
+    if(seg.includes("돌봄2수업")){if(!hasMoon)out.push({place:"돌봄2수업",sub:""});return}
+    if(seg.includes("돌봄2")){out.push({place:"돌봄2실",sub:""});return}
+    if(seg.includes("돌봄1")){out.push({place:"돌봄1실",sub:""});return}
+    out.push({place:seg,sub:""});
+  });
+  return out;
+}
+function cmpName(a,b){
+  const na=String(a).match(/\d+/g),nb=String(b).match(/\d+/g);
+  if(na&&nb){const x=parseInt(na[0],10),y=parseInt(nb[0],10);if(x!==y)return x-y}
+  return String(a).localeCompare(String(b),"ko");
+}
+function placeList(){
+  const map={};
+  Object.keys(allSched).forEach(n=>{
+    const days=allSched[n]||{};
+    Object.keys(days).forEach(d=>{
+      const s=days[d];
+      if(!s||s.hol||!s.p)return;
+      normPlaces(s.p).forEach(x=>{map[x.place]=true});
+    });
+  });
+  const first=["돌봄1실","돌봄2실","달빛관2"];
+  const rest=Object.keys(map).filter(p=>first.indexOf(p)<0).sort(cmpName);
+  return first.filter(p=>map[p]).concat(rest);
+}
+function peopleAt(pl,d){
+  const out=[];
+  volunteers.forEach(n=>{
+    const s=allSched[n]&&allSched[n][d];
+    if(!s||s.hol)return;
+    const hit=normPlaces(s.p||"").find(x=>x.place===pl);
+    if(hit)out.push({name:n,t:s.t,sub:hit.sub});
+  });
+  return out;
+}
+function drawPlace(){
+  const box=$("places"), cal=$("pcal");
+  const list=placeList();
+  box.replaceChildren();cal.replaceChildren();
+  if(!list.length){
+    $("ptitle").textContent="장소별 달력";
+    cal.append(el("div","cell","표시할 장소가 없습니다."));
+    return;
+  }
+  if(list.indexOf(place)<0)place=list[0];
+  list.forEach(p=>{
+    const b=el("button",null,p);b.type="button";
+    b.setAttribute("aria-pressed",String(p===place));
+    b.onclick=()=>{place=p;drawPlace()};
+    box.append(b);
+  });
+  const any=allSched[volunteers[0]]||{};
+  M=(any[0]&&any[0].month)||12;Y=M>=9?2026:2027;
+  $("ptitle").textContent="대곡초 봉사자 시간표 · "+place+" ("+M+"월)";
+  const last=new Date(Y,M,0).getDate();
+  const weeks=[];
+  for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
+  for(let i=0;i<5;i++)cal.append(el("div","wd",tx("wd"+i)));
+  for(const mon of weeks){
+    for(let d=mon;d<mon+5;d++){
+      const c=el("div","cell");
+      if(d>=1&&d<=last){
+        c.append(el("span","num",d));
+        const ps=peopleAt(place,d);
+        if(ps.length){
+          ps.forEach(x=>{
+            c.append(el("span","who",x.name));
+            c.append(el("span","wtime",x.t));
+            if(x.sub)c.append(el("span","sub2","("+x.sub+")"));
+          });
+        }else if(isHoliday(d)){
+          c.append(el("span","hol",tx("holiday")));
+        }
+        const now=new Date(),diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
+        const today=diff===0?now.getDate():-1;
+        if(d===today)c.classList.add("today");
+        c.tabIndex=0;
+        c.addEventListener("click",()=>showDay(d));
+        c.addEventListener("keydown",e=>{if(e.key==="Enter")showDay(d)});
+      }else{
+        c.style.background="var(--bg)";
+      }
+      cal.append(c);
+    }
+  }
+}
+function isHoliday(d){
+  return volunteers.some(n=>{const s=allSched[n]&&allSched[n][d];return !!(s&&s.hol)});
+}
+function showDay(d){
+  $("ititle").textContent=dateLabel(d)+(place?" · "+place:"");
+  const body=$("ibody");body.replaceChildren();
+  const mine=peopleAt(place,d);
+  if(!mine.length)body.append(el("span","none",place+" 일정이 없는 날입니다."));
+  else{
+    const ul=el("ul");
+    mine.forEach(x=>{
+      const li=el("li"),b=el("div");
+      b.append(el("span","t",x.t),el("span","p",x.sub?"("+x.sub+")":place));
+      li.append(el("span","d",x.name),b);ul.append(li);
+    });
+    body.append(ul);
+  }
+  const others=[];
+  volunteers.forEach(n=>{
+    const s=allSched[n]&&allSched[n][d];
+    if(!s||s.hol)return;
+    normPlaces(s.p||"").forEach(x=>{if(x.place!==place)others.push({name:n,place:x.place,t:s.t})});
+  });
+  if(others.length){
+    body.append(el("h3",null,"이날 다른 장소"));
+    const ul=el("ul");
+    others.forEach(x=>{
+      const li=el("li"),b=el("div");
+      b.append(el("span","t",x.t),el("span","p",x.place+" · "+x.name));
+      li.append(el("span","d",x.name),b);ul.append(li);
+    });
+    body.append(ul);
+  }
+  $("info").hidden=false;$("iclose").focus();
+}
+$("iclose").addEventListener("click",()=>{$("info").hidden=true});
+
+/* ---------------- 인쇄 제목 ---------------- */
+window.addEventListener("beforeprint",()=>{
+  let t="대곡초 봉사자 시간표";
+  if(admin&&view==="place"&&place)t="대곡초 봉사자 시간표 · "+place+" ("+M+"월)";
+  else if(current)t=current+" 님 · "+M+"월";
+  $("printhead").textContent=t;
+});
+
+/* ---------------- 암호 확인 ---------------- */
 $("mode").addEventListener("click",()=>{
-  if(editing()){setEditing(false);return}
+  if(editing()){setAdmin(false);return}
   $("apin").value="";$("amsg").textContent="";$("auth").hidden=false;$("apin").focus();
 });
 function verify(){
@@ -263,7 +616,7 @@ function verify(){
     .then(r=>{
       $("aok").disabled=false;
       if(!r||r.error){$("amsg").textContent=(r&&r.error)||"확인하지 못했습니다.";return}
-      pin=entered;$("auth").hidden=true;setEditing(true);
+      pin=entered;$("auth").hidden=true;setAdmin(true);
     })
     .catch(()=>{$("aok").disabled=false;$("amsg").textContent="확인하지 못했습니다. 잠시 후 다시 눌러 주세요."});
 }
@@ -282,7 +635,9 @@ document.addEventListener("click",e=>{
 let loading=false;
 function refresh(){
   const name=current;
-  if(!name||loading||document.hidden||!$("edit").hidden)return;
+  if(loading||document.hidden||!$("edit").hidden)return;
+  if(admin&&view==="place"){loadAll();return}
+  if(!name)return;
   loading=true;
   get("getSchedule",{name:name})
     .then(days=>{
