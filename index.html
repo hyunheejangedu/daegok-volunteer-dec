@@ -115,9 +115,13 @@ body.editing [data-day]{cursor:pointer}
   .hbtns{gap:3px}
   /* [홈][관리자] 두 버튼과 제목이 320~430px에서도 한 줄에 들어가도록 폭을 실측해 조정한 값입니다.
      버튼이 셋에서 둘로 줄어 제목은 오히려 조금 키웠습니다(clamp 14.5~19px). */
-  #homeb,#mode{height:30px;padding:0 8px;border-radius:15px;font-size:11px;letter-spacing:-.03em}
+  #homeb,#mode{height:30px;padding:0 10px;border-radius:15px;font-size:11px;letter-spacing:-.03em}
   /* 달력 위 이미지 저장·인쇄는 월 선택 바 안에서 더 낮고 작게 — 바 높이(32px)가 늘지 않습니다. */
   .cacts button{height:22px;padding:0 5px;border-radius:7px;font-size:10px;letter-spacing:-.03em}
+}
+/* 320px대의 아주 좀은 폰에서는 월 이름이 잘리지 않도록 선택 칸 글씨만 줄입니다. */
+@media (max-width:361px){
+  .monthbar select{font-size:14px}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
