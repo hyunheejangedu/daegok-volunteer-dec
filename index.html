@@ -400,7 +400,10 @@ body.editing #placeview{margin-top:12px}
 
 <div id="auth" hidden><div role="dialog" aria-modal="true" aria-labelledby="atitle">
 <h2 id="atitle">관리자 암호 확인</h2>
-<label>암호를 입력하면 관리자 모드로 바뀝니다.<input id="apin" type="password" autocomplete="off"></label>
+<!-- 관리자 암호 입력창 — 브라우저의 이전 입력값(봉사자 이름 등) 자동완성 팝업을 막습니다.
+     autocomplete="new-password"(모바일 Chrome·삼성 인터넷에서 폼 히스토리·자동완성을 가장 확실히 끄는 값),
+     고유한 name(검색창 #name과 폼 히스토리 통을 나눔), 자동교정·자동대문자·맞춤법 검사 끔. -->
+<label>암호를 입력하면 관리자 모드로 바뀝니다.<input id="apin" name="admin-pin-entry" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other"></label>
 <p id="amsg" role="status"></p>
 <div class="row"><button type="button" id="aok">확인</button><button type="button" class="plain" id="acancel">돌아가기</button></div>
 </div></div>
