@@ -104,12 +104,14 @@ body.editing [data-day]{cursor:pointer}
 /* -------- 모바일(360~430px) 상단 헤더 --------
    좁은 폰에서 제목이 한 줄을 다 차지해 버튼이 아래 줄로 떨어지던 문제를 고칩니다.
    @media (max-width:520px)에서는 헤더를 한 줄 고정(nowrap)으로 두고,
-   제목은 clamp(15px,4.2vw,18.5px)·한 줄(nowrap), 버튼은 높이 30px·글씨 11.5px·좌우 패딩 8px로 조입니다.
+   제목은 clamp(14px,4.2vw,18.5px)·한 줄(nowrap), 버튼은 높이 30px·글씨 10.5~11.5px·좌우 패딩 6~8px로 조입니다.
    좁은 폭에서는 아이콘(🖼️/🖨️)과 '✓' 표시를 빼고 글자만 남깁니다.
    → 360px 가용 폭 328px에서도 제목 + [저장][인쇄][관리자] 세 버튼이 겹침·줄바꿈 없이 한 줄에 들어갑니다. */
 @media (max-width:520px){
   .head{gap:6px 8px}
-  h1{font:700 clamp(13px,3.6vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  /* 제목이 '26 대곡초 봉사자 시간표'로 두 글자 짧아진 만큼 모바일 글씨를 조금 키웠습니다.
+     360px에서는 15px 남짓, 320px에서도 잘리지 않는 범위입니다. */
+  h1{font:700 clamp(14px,4.2vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .hbtns{gap:3px}
   /* [이미지 저장][인쇄][관리자] 세 버튼과 제목이 360px에서도 한 줄에 들어가도록 폭을 실측해 조정한 값입니다. */
   #saveb,#printb,#mode{height:30px;padding:0 6px;border-radius:15px;font-size:10.5px;letter-spacing:-.03em}
