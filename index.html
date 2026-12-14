@@ -23,7 +23,7 @@ input{flex:1;min-width:0;background:var(--card);color:var(--fg)}
 button{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700;cursor:pointer}
 input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #msg{color:var(--off);margin:10px 0 0}
-#result{margin-top:28px}
+#result{margin-top:24px}
 .next{color:var(--fg);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr) minmax(0,2.5fr);text-align:center;font-size:13px;line-height:1.5}
 .next>div{display:flex;flex-direction:column;justify-content:center;padding:10px 4px;word-break:keep-all;overflow-wrap:anywhere}
 .next .label{background:var(--accent);color:var(--on)}
@@ -99,7 +99,8 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 .places{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .places button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
 .places button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-.cal.pcal .cell{min-height:152px;padding:8px 3px;cursor:pointer}
+.cal.pcal .cell{min-height:152px;padding:8px 3px}
+.cal.pcal .cell.live{cursor:pointer}
 .cal .who{display:block;font-weight:700;font-size:16px;line-height:1.3;margin-top:5px;color:var(--fg)}
 .cal .wtime{display:block;font-size:14.5px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
 .cal .sub2{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
@@ -125,7 +126,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #info .pick span{font-variant-numeric:tabular-nums;font-weight:600}
 #info .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
 #ehint{margin:0}
-body.editing .cal.pcal .cell:hover{outline:2px dashed var(--off);outline-offset:-2px}
+body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 /* 관리자 모드에서는 상단 안내 문구("이름을 입력하면 본인 일정이 나옵니다.")를 숨깁니다. */
 body.editing .sub{display:none}
 
@@ -508,6 +509,7 @@ function drawChips(){
   volunteers.forEach(n=>{
     const b=el("button","chip",n);b.type="button";
     b.setAttribute("aria-pressed",String(n===current));
+    if(admin&&n===current)b.title="한 번 더 누르면 이름을 바꿉니다";
     b.onclick=()=>{
       admClear();
       // 이미 그 사람 시간표를 보고 있을 때 칩을 한 번 더 누르면 이름을 바꿉니다.
@@ -679,6 +681,7 @@ function drawPlace(){
         const today=diff===0?now.getDate():-1;
         if(d===today)c.classList.add("today");
         if(onData){
+          c.classList.add("live");
           c.tabIndex=0;
           c.title="누르면 이날 이 장소 일정을 고칩니다";
           c.addEventListener("click",()=>openDay(d));
