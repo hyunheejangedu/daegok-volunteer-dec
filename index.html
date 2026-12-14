@@ -116,6 +116,8 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #info .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
 #ehint{margin:0}
 body.editing .cal.pcal .cell:hover{outline:2px dashed var(--off);outline-offset:-2px}
+/* 관리자 모드에서는 상단 안내 문구("이름을 입력하면 본인 일정이 나옵니다.")를 숨깁니다. */
+body.editing .sub{display:none}
 
 /* -------- 인쇄 -------- */
 @media print{
