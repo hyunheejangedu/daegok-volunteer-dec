@@ -142,6 +142,9 @@ body.editing #result>.next{margin-top:0}
   @page{size:A4 portrait;margin:10mm}
   :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#000;--line:#000;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
   html,body{background:#fff!important;color:#000!important;width:100%;margin:0;padding:0}
+  /* 인쇄는 웹폰트(Noto Sans KR 가변폰트)의 굵기가 PDF에 그대로 안 들어가 얇게 나오므로,
+     종이에서는 굵은 자체가 있는 시스템 한글 폰트를 씁니다(윈도 맑은 고딕 · 맥/아이폰 애플 SD 고딕 · 안드로이드 기본). */
+  html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
   #mode,#f,#msg,#admin,#adminbar,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
