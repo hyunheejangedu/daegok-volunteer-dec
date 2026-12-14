@@ -122,23 +122,23 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 /* 봉사자·장소 선택 목록 — 동그란 타원 대신 세로선(|)으로 구분하는 텍스트 목록 */
 .chips{display:flex;flex-wrap:wrap;align-items:flex-start;flex:1 1 auto;min-width:0;padding:0 1px}
 .chiplist{display:flex;flex-wrap:wrap;align-items:center;flex:1 1 auto;min-width:0}
-/* 봉사자 줄은 한 줄 고정 — 이름이 많으면 이름만 여러 줄로 접히고,
-   + / − 버튼은 인제나같은 자리(줄 오른쪽 끝)에 머무릅니다. */
+/* 봉사자 줄은 한 줄 고정 — 이름이 많으면 이름만 여러 줄로 접힙니다.
+   (예전에 이 줄 오른쪽 끝에 있던 + / − 버튼은 달력 아래 #volacts 로 옮겼습니다.) */
 #chips{flex-wrap:nowrap}
 .chip{border:0;background:none;color:var(--mute);border-radius:7px;padding:5px 7px;font-size:15px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
 .chip:hover{background:var(--soft);color:var(--fg)}
 .chip[aria-pressed="true"],.chip[aria-pressed="true"]:hover{background:none;color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .sep{color:var(--mute);opacity:.45;font-size:13px;line-height:1;padding:0 1px;pointer-events:none;user-select:none}
-/* 봉사자 이름 목록 **오른쪽 끝**에 붙는 작은 + / − 버튼 (관리자·봉사자별 보기에서만)
-   + 는 봉사자 추가, − 는 지금 보고 있는 봉사자 삭제입니다. */
-.chipacts{display:flex;flex:0 0 auto;gap:5px;margin-left:auto;padding:1px 0 0 2px}
-.mini{width:28px;height:28px;padding:0;border-radius:9px;background:var(--card);font-size:18px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
-#addv{color:var(--accent);border:1.5px solid var(--accent)}
-#addv:hover{background:var(--soft)}
-#addv:active{background:var(--soft)}
-#delv{color:var(--off);border:1.5px solid var(--off)}
-#delv:hover:not(:disabled){background:var(--soft)}
-#delv:disabled{opacity:.35;cursor:default}
+/* -------- 달력 아래 봉사자 관리 버튼 (#volacts) --------
+   관리자 모드 + 봉사자별 보기에서만 보입니다. 장소별 보기·일반 조회 모드·인쇄에서는 나오지 않습니다.
+   상단 이름 목록은 이름만 남겨 여유 있게 두고, 추가·삭제는 달력 아래에서 글자로 분명하게 누릅니다. */
+#volacts{display:flex;gap:8px;margin:16px 0 0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#volacts button{flex:1 1 0;min-width:0;padding:11px 10px;border-radius:10px;font-size:14.5px;font-weight:700;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#volacts #addv{background:var(--card);color:var(--accent);border:1.5px solid var(--accent)}
+#volacts #addv:hover,#volacts #addv:active{background:var(--soft)}
+#volacts #delv{background:var(--card);color:var(--off);border:1.5px solid var(--off)}
+#volacts #delv:hover:not(:disabled){background:var(--soft)}
+#volacts #delv:disabled{opacity:.4;cursor:default}
 #admmsg{font-size:13px;margin:0}
 #admmsg:empty{display:none}
 #placeview{margin-top:4px}
@@ -207,7 +207,7 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#printb,#saveb,#f,#msg,#admin,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .head,#mode,#printb,#saveb,#f,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview{margin:0!important;padding:0!important}
@@ -267,7 +267,9 @@ body.editing #placeview{margin-top:12px}
   .adm-tabs button{padding:5px 4px;font-size:12.5px}
   .adm-row{gap:5px}
   .chip{padding:3px 5px;font-size:13.5px}
-  .mini{width:24px;height:24px;font-size:15px;border-radius:8px}
+  /* 달력 아래 관리 버튼은 한 줄에 낮게 — 달력 위쪽 배치에는 손대지 않습니다. */
+  #volacts{gap:6px;margin-top:10px;padding:8px;border-radius:10px}
+  #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
   body.editing #result .monthbar{margin-top:6px}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
@@ -295,10 +297,6 @@ body.editing #placeview{margin-top:12px}
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자">
       <span class="chiplist" id="chiplist"></span>
-      <span class="chipacts">
-        <button type="button" class="mini" id="addv" title="봉사자 추가" aria-label="봉사자 추가">+</button>
-        <button type="button" class="mini" id="delv" title="선택한 봉사자 삭제" aria-label="선택한 봉사자 삭제" disabled>−</button>
-      </span>
     </span>
     <span class="chips" id="pchips" aria-label="장소 선택" hidden><span class="chiplist" id="pclist"></span></span>
   </div>
@@ -312,6 +310,12 @@ body.editing #placeview{margin-top:12px}
 </section>
 
 <section id="result" hidden></section>
+
+<!-- 달력 아래 관리 버튼 — 관리자 모드 + 봉사자별 보기에서만 (setView가 표시를 정합니다) -->
+<section id="volacts" hidden aria-label="봉사자 관리">
+  <button type="button" id="addv" title="봉사자를 새로 추가합니다" aria-label="봉사자 추가">+ 봉사자 추가</button>
+  <button type="button" id="delv" title="지금 보고 있는 봉사자 시간표를 시트에서 삭제합니다" aria-label="봉사자 삭제" disabled>봉사자 삭제</button>
+</section>
 </main>
 
 <div id="edit" hidden><div role="dialog" aria-modal="true" aria-labelledby="etitle">
@@ -598,8 +602,8 @@ function setView(k){
   $("f").hidden=admin;
   $("chips").hidden=pv;
   $("pchips").hidden=!pv;
-  $("addv").hidden=pv;
-  $("delv").hidden=pv;
+  // 봉사자 추가·삭제는 달력 아래(#volacts)에 있고, 관리자·봉사자별 보기에서만 보입니다.
+  $("volacts").hidden=!(admin&&k==="person");
   if(pv){
     $("result").hidden=true;$("msg").hidden=true;
     drawPlace();
