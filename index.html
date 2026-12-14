@@ -253,12 +253,17 @@
       .cal-cell { min-height: 98px; padding: 8px; }
       .cal-time, .cal-place { font-size: 12px; }
     }
-    @media (max-width: 420px) {
-      .cal-week-label { font-size: 9.5px; }
-      .cal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .cal-cell { min-height: 76px; padding: 5px 3px; }
+    @media (max-width: 480px) {
+      .cal-weekdays { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .cal-weekdays .cal-weekday:first-child { display: none; }
+      .cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .cal-week-label { display: none; }
+      .cal-cell:nth-child(6n) { border-right: 1px solid #e2e8f0; }
+      .cal-cell:nth-child(5n) { border-right: none; }
+      .cal-cell { min-height: 74px; padding: 5px 3px; }
       .cal-time, .cal-place { font-size: 10px; }
       .tab-btn { font-size: 13px; padding: 9px 2px; }
+      .date-box { min-width: 68px; font-size: 12.5px; }
     }
   </style>
 </head>
