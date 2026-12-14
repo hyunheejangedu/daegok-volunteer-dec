@@ -401,6 +401,11 @@ let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], lo
 
 /* 관리자 안내 문구: 성공은 초록으로 2.5초 뒤 사라지고, 오류는 빨간 글씨로 남깁니다. */
 let admTimer=null;
+function admReset(){
+  if(admTimer){clearTimeout(admTimer);admTimer=null}
+  const m=$("admmsg");if(!m)return;
+  m.textContent="";m.classList.remove("ok");
+}
 function admSay(text,ok){
   const m=$("admmsg");if(!m)return;
   if(admTimer){clearTimeout(admTimer);admTimer=null}
@@ -408,10 +413,10 @@ function admSay(text,ok){
   m.classList.toggle("ok",!!ok);
   if(ok&&text)admTimer=setTimeout(()=>{m.textContent="";m.classList.remove("ok");admTimer=null},2500);
 }
+/* 칩이나 보기를 바꿈 때는 성공 안내만 지우고, 오류 문구는 남깁니다. */
 function admClear(){
-  if(admTimer){clearTimeout(admTimer);admTimer=null}
-  const m=$("admmsg");if(!m)return;
-  m.textContent="";m.classList.remove("ok");
+  const m=$("admmsg");
+  if(m&&m.classList.contains("ok"))admReset();
 }
 /* 대화상자 안의 안내: '저장 중…' 같은 진행 문구는 회색, 오류는 빨간색 */
 function noteMsg(id,text,busy){
@@ -429,11 +434,11 @@ function setAdmin(on){
   $("modehelp").hidden=!on;
   $("admin").hidden=!on;
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
-  if(on){admClear();setView(view);loadAll()}
+  if(on){admReset();setView(view);loadAll()}
   else{setView("person")}
 }
 function setView(k){
-  if(admTimer)admClear();
+  admClear();
   view=k;
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
   const pv=admin&&k==="place";
