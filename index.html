@@ -3,7 +3,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>봉사자 시간표</title>
+<title>대곡초 봉사자 시간표</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun&#43;Dodum&amp;family=Noto&#43;Sans&#43;KR:wght@400;500;700&amp;display=swap">
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
@@ -120,7 +120,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 let Y=2026,M=12;
 const day=d=>d+"일("+W[new Date(Y,M-1,d).getDay()]+")";
 const dateLabel=d=>{const x=new Date(Y,M-1,d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+W[x.getDay()]+")"};
-const DEF={title:"봉사자 시간표",sub:"이름을 입력하면 본인 일정이 나옵니다.",go:"조회",
+const DEF={title:"대곡초 봉사자 시간표",sub:"이름을 입력하면 본인 일정이 나옵니다.",go:"조회",
   suffix:"님",next1:"다음",today1:"오늘",next2:"일정",cal:"달력",list:"목록",holiday:"휴일",none:"일정 없음",
   wd0:"월",wd1:"화",wd2:"수",wd3:"목",wd4:"금"};
 let texts={}, current="";
