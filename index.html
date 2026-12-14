@@ -14,12 +14,12 @@
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
  
-:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;--work:#f1f7f4;
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;--work:#eaf5ef;
 --display:"Gowun Dodum","Noto Sans KR",sans-serif;
 /* 본문·버튼·달력·제목이 모두 같은 한글 고딕체를 쓰도록 폴백 순서를 하나로 맞춥니다. */
 --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#1c2b24;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#1c2b24;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#203029;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#203029;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
@@ -108,6 +108,40 @@ body.editing [data-day]{cursor:pointer}
   .hbtns{gap:3px}
   #saveb,#printb,#mode{height:30px;padding:0 7px;border-radius:15px;font-size:11px;letter-spacing:-.02em}
   .bi,#modemark{display:none}
+
+  /* -------- 모바일: 전체 달력이 스크롤 없이 한 화면에 들어오게 압축 --------
+     360×700 기준으로 헤드·조회창·오늘 일정·월 선택 바·요일·5주 달력 전체가
+     한 화면(내용 높이 약 610px)에 들어오게 값을 실측해 맞췄습니다.
+     글씨를 줄여도 읽히도록 날짜 13px · 시간 12px · 장소/이름 11~12.5px를 썼습니다. */
+  main{padding-block:12px 18px}
+  #result{margin-top:12px}
+  #f{gap:6px}
+  #f input,#f button{padding:9px 11px;border-radius:9px}
+  /* 오늘 일정 박스도 기존의 2/3 크기로 컴팩트하게 */
+  .next{margin:6px 0 2px;font-size:11px;line-height:1.3;border-radius:9px}
+  .next>div{padding:6px 3px}
+  .next b{font-size:12.5px}
+  .next .time b{font-size:13.5px}
+  .monthbar{margin-top:6px}
+  .cal{margin-top:6px;border-radius:10px}
+  .cal>div{padding:5px 2px;font-size:11px;line-height:1.28}
+  .cal .wd{font-size:12px;padding:4px 1px}
+  .cal .cell{min-height:70px}
+  .cal .num{font-size:13px;margin-bottom:2px}
+  .cal .time{font-size:12px}
+  .cal .place{font-size:11px;margin-top:1px}
+  .cal .hol{font-size:12px}
+  .cal.pcal .cell{min-height:80px;padding:5px 2px}
+  .cal .who{font-size:12.5px;line-height:1.2;margin-top:3px}
+  .cal .wtime{font-size:11.5px;line-height:1.2}
+  .cal .sub2{font-size:10.5px}
+  #admin{padding:8px;gap:7px;margin-bottom:8px}
+  .adm-tabs button{padding:5px 4px;font-size:12.5px}
+  .adm-row{gap:5px}
+  .chip{padding:3px 5px;font-size:13.5px}
+  .mini{width:24px;height:24px;font-size:15px;border-radius:8px}
+  body.editing #result .monthbar{margin-top:6px}
+  .monthnote{font-size:12px;margin:6px 0 0}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
@@ -421,7 +455,8 @@ function show(name){
           else if(s){
             const [a,z]=s.t.split("~");
             c.append(el("span","time",a),el("span","time","~"+z));
-            s.p.split(" · ").forEach(x=>c.append(el("span","place",x)));
+            // 장소는 괄호 안에 — 시간 아래 '(돌봄1)' 형태로 보여 줍니다. (이미 괄호가 있으면 중복되지 않게)
+            s.p.split(" · ").forEach(x=>c.append(el("span","place","("+x.replace(/^[\(（]|[）\)]$/g,"")+")")));
             if(s.n)c.append(el("span","place",s.n));
           }
         }
@@ -916,7 +951,8 @@ function pngCellLines(mine,d){
     out.push({txt:parts[0]+"~",size:28,weight:700,color:"#1f6b52"});
     out.push({txt:parts[1],size:28,weight:700,color:"#1f6b52"});
   }else if(s.t)out.push({txt:String(s.t),size:26,weight:700,color:"#1f6b52"});
-  String(s.p||"").split(" · ").filter(Boolean).forEach(x=>out.push({txt:x,size:24,weight:500,color:"#62736b"}));
+  // 장소는 달력 칸과 같이 괄호 안에 '(돌봄1)' 형태로 그립니다.
+  String(s.p||"").split(" · ").filter(Boolean).forEach(x=>out.push({txt:"("+x.replace(/^[\(（]|[）\)]$/g,"")+")",size:24,weight:500,color:"#62736b"}));
   if(s.n)out.push({txt:String(s.n),size:22,weight:500,color:"#62736b"});
   return out;
 }
@@ -1151,8 +1187,9 @@ $("go").addEventListener("click",lookup);
 $("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)lookup()});
 let startName="";
 try{startName=(new URLSearchParams(location.search).get("name")||"").trim().normalize("NFC")}catch(_){}
+// 처음 주소로 그냥 들어오면 예전에 보던 이름을 채우지 않고 빈 칸(예: 홍길동)으로 시작합니다.
+// 봉사자 전용 링크(?name=이름)로 들어온 경우에만 그 이름을 바로 조회합니다.
 if(startName)$("name").value=startName;
-else{try{const n=localStorage.getItem("name");if(n)$("name").value=n}catch(_){}}
-if($("name").value)lookup();
+if(startName)lookup();
 </script>
 </body></html>
