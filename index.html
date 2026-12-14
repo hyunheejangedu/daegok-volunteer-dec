@@ -25,14 +25,14 @@ main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;pad
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
    (예전에는 버튼이 main 위에 absolute로 떠 있어 제목과 높낮이가 살짝 어긋났습니다.) */
 .head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 4px}
-/* 헤더 오른쪽 버튼 묶음 — [저장] [인쇄] [관리자]를 같은 높이·같은 모양으로 나란히 둡니다.
+/* 헤더 오른쪽 버튼 묶음 — [홈] [관리자] 두 개만 둡니다.
+   (이미지 저장·인쇄는 달력 바로 위 월 선택 바 오른쪽으로 옮겼습니다.)
    일반/관리자 모드 어느 폭에서도 늘 같은 자리·같은 크기로 보입니다. */
-.hbtns{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
+.hbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
 /* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
-h1{font:700 22px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all;cursor:pointer}
-h1:hover{color:var(--accent)}
+h1{font:700 23px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
 h2{font:400 20px var(--display);margin:0}
 #f{display:flex;gap:8px}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
@@ -93,29 +93,31 @@ body.editing [data-day]{cursor:pointer}
 #auth .row{display:flex;gap:8px}
 #auth .row button{flex:1;padding:10px 4px}
 #auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
-#saveb,#printb,#mode{position:static;width:auto;flex:0 0 auto;height:34px;padding:0 9px;border-radius:17px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
-#saveb:hover,#printb:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+/* 헤더 버튼 [홈]·[관리자] — 같은 높이·같은 알약 모양.
+   [홈]은 흰 바탕 + 옅은 테두리(아웃라인), [관리자]만 진한 초록 바탕입니다. */
+#homeb,#mode{position:static;width:auto;flex:0 0 auto;height:34px;padding:0 12px;border-radius:17px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+#homeb:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 /* [관리자]만 진한 초록 바탕 + 흰 글씨 — 흰 배경의 [이미지 저장]·[인쇄]와 한눈에 구분되게 합니다.
    켜짐(aria-pressed)일 때는 더 짙은 바탕 + 밝은 초록 테두리로 바뀌고, 글자 폭이 달라지지 않도록 글자는 그대로 '관리자'입니다. */
 #mode{background:#1f6b52;color:#fff;border-color:#1f6b52}
 #mode:hover{background:#1a5b46;color:#fff;border-color:#1a5b46}
 #mode[aria-pressed="true"]{background:#123f31;color:#fff;border-color:#123f31;box-shadow:inset 0 0 0 2px #8fdcc0}
-#saveb:disabled{opacity:.55;cursor:default}
 /* -------- 모바일(360~430px) 상단 헤더 --------
    좁은 폰에서 제목이 한 줄을 다 차지해 버튼이 아래 줄로 떨어지던 문제를 고칩니다.
    @media (max-width:520px)에서는 헤더를 한 줄 고정(nowrap)으로 두고,
-   제목은 clamp(13.5px,4.2vw,18.5px)·한 줄(nowrap), 버튼은 높이 30px·글씨 10.5~11.5px·좌우 패딩 6~8px로 조입니다.
-   좁은 폭에서는 아이콘(🖼️/🖨️)과 '✓' 표시를 빼고 글자만 남깁니다.
-   → 360px 가용 폭 328px에서도 제목 + [저장][인쇄][관리자] 세 버튼이 겹침·줄바꿈 없이 한 줄에 들어갑니다. */
+   제목은 clamp(14.5px,4.6vw,19px)·한 줄(nowrap), 버튼은 높이 30px·글씨 11px·좌우 패딩 8px로 조입니다.
+   → 360px 가용 폭 328px에서도 제목 + [홈][관리자] 두 버튼이 겹침·줄바꿈 없이 한 줄에 들어갑니다. */
 @media (max-width:520px){
   .head{gap:6px 8px}
-  /* 제목이 '26 대곡초 봉사자 시간표'로 두 글자 짧아진 만큼 모바일 글씨를 조금 키웠습니다.
-     360px에서는 15px 남짓, 320px(최소 13.5px)에서도 말줄임 없이 한 줄에 들어갑니다. */
-  h1{font:700 clamp(13.5px,4.2vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  /* 헤더 버튼이 셋에서 [홈][관리자] 둘로 줄어 남는 폭이 생겼으므로 제목 글씨를 조금 키웠습니다.
+     360px에서 16.5px 남짓, 320px(최소 14.5px)에서도 말줄임 없이 한 줄에 들어갑니다. */
+  h1{font:700 clamp(14.5px,4.6vw,19px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .hbtns{gap:3px}
-  /* [이미지 저장][인쇄][관리자] 세 버튼과 제목이 360px에서도 한 줄에 들어가도록 폭을 실측해 조정한 값입니다. */
-  #saveb,#printb,#mode{height:30px;padding:0 6px;border-radius:15px;font-size:10.5px;letter-spacing:-.03em}
-  .bi,#modemark{display:none}
+  /* [홈][관리자] 두 버튼과 제목이 320~430px에서도 한 줄에 들어가도록 폭을 실측해 조정한 값입니다.
+     버튼이 셋에서 둘로 줄어 제목은 오히려 조금 키웠습니다(clamp 14.5~19px). */
+  #homeb,#mode{height:30px;padding:0 8px;border-radius:15px;font-size:11px;letter-spacing:-.03em}
+  /* 달력 위 이미지 저장·인쇄는 월 선택 바 안에서 더 낮고 작게 — 바 높이(32px)가 늘지 않습니다. */
+  .cacts button{height:22px;padding:0 5px;border-radius:7px;font-size:10px;letter-spacing:-.03em}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
@@ -181,6 +183,12 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 .monthbar .step:disabled{opacity:.35;cursor:default}
 .monthbar select{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;font:400 16px/1.2 var(--display);padding:0 2px;height:24px;text-align:center;text-align-last:center;color:var(--fg)}
 .monthbar select:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:8px}
+/* 월 선택 바 오른쪽의 [이미지 저장] [인쇄] — 달력 바로 위에서 전체 높이를 늘리지 않도록
+   바 안쪽 오른쪽 끝에 낮게 놓고, 왼쪽과는 얇은 세로선으로만 나눕니다. */
+.cacts{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto;padding-left:4px;border-left:1px solid var(--line)}
+.cacts button{position:static;width:auto;flex:0 0 auto;height:24px;padding:0 7px;border-radius:8px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.cacts button:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.cacts button:disabled{opacity:.55;cursor:default}
 .monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
 /* -------- 관리자: 장소 칩 · 날짜 편집 -------- */
@@ -215,7 +223,7 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#printb,#saveb,#f,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .head,#mode,#homeb,.cacts,#f,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview{margin:0!important;padding:0!important}
@@ -286,10 +294,9 @@ body.editing #placeview{margin-top:12px}
 <main>
 <div id="printhead" class="printonly"></div>
 <div class="head">
-  <h1 id="ttl" data-key="title" tabindex="0" title="누르면 첫 화면으로 돌아갑니다"></h1>
+  <h1 id="ttl" data-key="title"></h1>
   <div class="hbtns">
-    <button type="button" id="saveb" title="지금 화면의 시간표를 PNG 이미지로 저장" aria-label="이미지로 저장"><span class="bi" aria-hidden="true">🖼️ </span><span class="bt">이미지 저장</span></button>
-    <button type="button" id="printb" title="인쇄" aria-label="인쇄"><span class="bi" aria-hidden="true">🖨️ </span><span class="bt">인쇄</span></button>
+    <button type="button" id="homeb" title="첫 화면으로 돌아갑니다" aria-label="첫 화면(홈)으로">홈</button>
     <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기"><span class="bt">관리자</span></button>
   </div>
 </div>
@@ -408,6 +415,21 @@ function monthOptions(dm){
   for(let i=0;i<MS;i++){out.push({y:y,m:m});if(++m>12){m=1;y++}}
   return out;
 }
+/* 달력 바로 위 오른쪽 [이미지 저장] [인쇄] — 월 선택 바 안에 함께 넣습니다.
+   달력이 보일 때만(봉사자별 조회 결과·관리자 장소별 달력) 바가 그려지므로,
+   첫 화면처럼 달력이 없는 화면에서는 두 버튼도 함께 나오지 않습니다.
+   인쇄할 때는 .monthbar 자체가 숨겨져 종이에 찍히지 않습니다(@media print 참고). */
+function calActs(){
+  const box=el("div","cacts");
+  const save=el("button",null,"이미지 저장");save.type="button";
+  save.title="지금 화면의 시간표를 PNG 이미지로 저장";save.setAttribute("aria-label","이미지로 저장");
+  save.addEventListener("click",()=>saveCurrent(save));
+  const pr=el("button",null,"인쇄");pr.type="button";
+  pr.title="인쇄";pr.setAttribute("aria-label","인쇄");
+  pr.addEventListener("click",()=>window.print());
+  box.append(save,pr);
+  return box;
+}
 function monthBar(dm,redraw){
   const bar=el("div","monthbar"), opts=monthOptions(dm);
   let idx=opts.findIndex(o=>sel&&o.y===sel.y&&o.m===sel.m);
@@ -422,7 +444,7 @@ function monthBar(dm,redraw){
   prev.disabled=idx<=0;next.disabled=idx>=opts.length-1;
   prev.addEventListener("click",()=>{if(idx>0){sel=opts[idx-1];redraw()}});
   next.addEventListener("click",()=>{if(idx<opts.length-1){sel=opts[idx+1];redraw()}});
-  bar.append(prev,pick,next);
+  bar.append(prev,pick,next,calActs());
   return bar;
 }
 /* ---------------- 장소 표기 ----------------
@@ -757,8 +779,7 @@ function doDelete(){
 }
 $("addv").addEventListener("click",openAdd);
 $("delv").addEventListener("click",askDelete);
-$("printb").addEventListener("click",()=>{window.print()});
-$("saveb").addEventListener("click",saveCurrent);
+$("homeb").addEventListener("click",goHome);
 $("asave").addEventListener("click",doAdd);
 $("acancel2").addEventListener("click",()=>{$("addbox").hidden=true});
 $("aname").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()});
@@ -1109,9 +1130,8 @@ function toast(text,ok){
   if(toastT)clearTimeout(toastT);
   toastT=setTimeout(()=>{t.hidden=true},2400);
 }
-/* 헤더 [저장] — 지금 화면 그대로(봉사자별 / 장소별) PNG로 저장합니다. */
-function saveCurrent(){
-  const btn=$("saveb");
+/* 달력 위 [이미지 저장] — 지금 화면 그대로(봉사자별 / 장소별) PNG로 저장합니다. */
+function saveCurrent(btn){
   if(admin&&view==="place"){
     if(!place||!placeList().length){toast("먼저 봉사자 일정을 불러와 주세요.");return}
     const dm=dmOf(allSched[volunteers[0]]||{});
@@ -1138,8 +1158,8 @@ function showPngPreview(cv,fname){
   return true;
 }
 async function savePng(job,btn){
-  if(btn.disabled)return;
-  btn.disabled=true;
+  if(btn&&btn.disabled)return;
+  if(btn)btn.disabled=true;
   try{
     if(document.fonts){try{await document.fonts.load('700 40px "Noto Sans KR"');await document.fonts.load('500 24px "Noto Sans KR"')}catch(_){}}
     const cv=drawCalendarCanvas(job.title,job.cell,job.busy);
@@ -1179,10 +1199,7 @@ $("mode").addEventListener("click",()=>{
   if(admin){goHome();return}
   $("apin").value="";$("auth").hidden=false;noteMsg("amsg","",false);$("apin").focus();
 });
-/* 상단 제목을 눌러도 첫 화면으로 — 관리자 모드에서도 같은 동작입니다.
-   (관리자 모드의 문구 수정 대상에서는 제목을 뺐습니다. 아래 캡처 핸들러의 #ttl 예외와 짝입니다.) */
-$("ttl").addEventListener("click",goHome);
-$("ttl").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.isComposing){e.preventDefault();goHome()}});
+/* (상단 제목은 이제 누를 수 있는 버튼이 아닙니다. 첫 화면 복귀는 헤더의 [홈] 버튼이 맡습니다.) */
 function verify(){
   const entered=$("apin").value;
   if(!entered){noteMsg("amsg","암호를 입력해 주세요.",false);return}
@@ -1203,7 +1220,7 @@ document.addEventListener("click",e=>{
   const text=e.target.closest("[data-key]"), who=e.target.closest("[data-rename]");
   if(!text&&!who)return;
   // 검색·보기 전환·관리자 도구는 문구 수정 대신 원래 기능대로 동작하게 둠
-  if(!who&&e.target.closest("#f,#admin,.monthbar,#printb,#saveb,#ttl"))return;
+  if(!who&&e.target.closest("#f,#admin,.monthbar,.cacts,#homeb,#mode,#ttl"))return;
   e.preventDefault();e.stopPropagation();
   if(who)openDialog({type:"name",name:who.dataset.rename},"이름 바꾸기 (시트 탭도 바뀜)",who.dataset.rename);
   else openDialog({type:"text",key:text.dataset.key},"문구 바꾸기",tx(text.dataset.key));
