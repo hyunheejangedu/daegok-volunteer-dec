@@ -15,14 +15,21 @@
 <style>
  
 :root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;
---display:"Gowun Dodum","Noto Sans KR",sans-serif;--body:"Noto Sans KR",system-ui,sans-serif}
+--display:"Gowun Dodum","Noto Sans KR",sans-serif;
+/* 본문·버튼·달력·제목이 모두 같은 한글 고딕체를 쓰도록 폴백 순서를 하나로 맞춥니다. */
+--body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-/* 메인 타이틀 — 웹폰트 Gowun Dodum은 400 굵기 하나뿐이라 굵게 나오지 않습니다.
-   700 굵기가 실제로 있는 Noto Sans KR로 바꿔 힘 있고 또렷하게 보이도록 합니다. */
-h1{font:700 27px/1.32 var(--body);letter-spacing:-.02em;margin:0 0 4px;padding-right:128px;text-wrap:balance}
+/* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
+   (예전에는 버튼이 main 위에 absolute로 떠 있어 제목과 높낮이가 살짝 어긋났습니다.) */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px}
+/* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
+   Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
+   Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
+h1{font:700 25px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance}
+@media (max-width:380px){h1{font-size:22px}}
 h2{font:400 20px var(--display);margin:0}
 .sub{color:var(--mute);margin:0 0 20px}
 #f{display:flex;gap:8px}
@@ -80,7 +87,8 @@ body.editing [data-day]{cursor:pointer}
 #auth .row{display:flex;gap:8px}
 #auth .row button{flex:1;padding:10px 4px}
 #auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
-#mode{position:absolute;top:22px;right:max(16px,env(safe-area-inset-right,0px));width:auto;height:36px;padding:0 12px;border-radius:18px;background:var(--card);color:var(--fg);border-color:var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+#mode{position:static;flex:0 0 auto;width:auto;height:38px;padding:0 14px;border-radius:19px;background:var(--card);color:var(--fg);border-color:var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+@media (max-width:380px){#mode{height:34px;padding:0 11px;border-radius:17px;font-size:12.5px}}
 #mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing #adminbar [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
@@ -142,9 +150,13 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 /* 관리자 모드에서는 상단 안내 문구("이름을 입력하면 본인 일정이 나옵니다.")를 숨깁니다. */
 body.editing .sub{display:none}
-/* 관리자 모드에서는 버튼 줄이 위로 올라가므로, 흰 박스 아래 여백을 장소별 달력과 같게 맞춥니다. */
+/* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
+   숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
+   같은 값이 되도록 두 곳 모두 12px 하나로 맞춥니다. */
+body.editing .next{display:none!important}
 body.editing #result{margin-top:12px}
-body.editing #result>.next{margin-top:0}
+body.editing #result .monthbar{margin-top:12px}
+body.editing #placeview{margin-top:12px}
 
 /* -------- 인쇄 --------
    용지·여백은 @page로 완전히 고정하고, 봉사자별 인쇄와 장소별 인쇄가
@@ -189,8 +201,10 @@ body.editing #result>.next{margin-top:0}
 </head><body>
 <main>
 <div id="printhead" class="printonly"></div>
-<button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
-<h1 data-key="title"></h1>
+<div class="head">
+  <h1 data-key="title"></h1>
+  <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
+</div>
 <p class="sub" data-key="sub"></p>
 
 <div id="adminbar" hidden aria-label="관리자 버튼">
