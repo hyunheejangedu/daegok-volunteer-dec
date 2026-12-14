@@ -135,39 +135,36 @@ body.editing .sub{display:none}
 body.editing #result{margin-top:12px}
 body.editing #result>.next{margin-top:0}
 
-/* -------- 인쇄 -------- */
+/* -------- 인쇄 --------
+   용지·여백은 @page로 완전히 고정하고, 봉사자별 인쇄와 장소별 인쇄가
+   같은 A4 세로 한 장에서 똑같은 칸 높이·글씨 크기로 나오게 값을 하나로 맞춥니다. */
 @media print{
   @page{size:A4 portrait;margin:10mm}
-  :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#333;--line:#888;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
-  html,body{background:#fff!important;color:#000!important}
-  main{max-width:none;width:100%;margin:0;padding:0}
-  #mode,#f,#msg,#admin,#adminbar,.monthbar,#pbar,.monthnote,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#000;--line:#000;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
+  html,body{background:#fff!important;color:#000!important;width:100%;margin:0;padding:0}
+  body{font-size:12pt;line-height:1.2}
+  main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+  #mode,#f,#msg,#admin,#adminbar,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
-  #printhead{font:700 22px/1.3 var(--display);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #000}
-  #result,#placeview{margin:0}
-  .next{border-color:#000;border-radius:0;font-size:14px}
-  .next b{font-size:16px}
-  .next .time b{font-size:18px}
-  .next .label{background:#eee!important;color:#000!important}
-  .next .date,.next .time{background:#f4f4f4!important}
-  .cal{gap:0;border-color:#000;border-radius:0;margin-top:6px}
-  .cal>div{border:.5px solid #999;padding:7px 4px;font-size:13px}
-  .cal .wd{background:#eee!important;font-size:15px;padding:8px 4px}
-  .cal .cell,.cal.pcal .cell{min-height:135px;padding:8px 6px}
-  .cal .num{font-size:15px;font-weight:700;margin-bottom:6px}
-  .cal .time{font-size:14px;font-weight:600}
+  #printhead{font:700 20pt/1.25 var(--display);margin:0 0 3mm;padding:0 0 2mm;border-bottom:2px solid #000}
+  #result,#placeview{margin:0!important;padding:0!important}
+
+  /* 달력 — 두 인쇄 모드 공통 값 */
+  .cal{gap:0;border:1.4px solid #000;border-radius:0;margin-top:0;background:#fff;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cal>div{border:.7px solid #555;background:#fff!important;padding:1.2mm;font-size:12pt;line-height:1.2}
+  .cal .wd{background:#e6e6e6!important;border-color:#000;font-size:14pt;font-weight:700;padding:2mm 1mm}
+  .cal .cell,.cal.pcal .cell{min-height:40mm;padding:1.5mm}
+  .cal[data-weeks="5"] .cell{min-height:46mm}
+  .cal .num{display:block;font-size:17pt;font-weight:700;color:#000;line-height:1.1;margin-bottom:1.2mm}
+  .cal .time{display:block;font-size:14pt;font-weight:700;color:#000;line-height:1.2;white-space:nowrap}
   .cal .cell .time{display:inline}
-  .cal .who{font-size:16px;font-weight:700;line-height:1.3;margin-top:3px}
-  .cal .wtime{font-size:14px;font-weight:600;color:#000}
-  .cal .sub2{font-size:12px;color:#333}
-  .cal .place{font-size:13px}
+  .cal .who{display:block;font-size:15pt;font-weight:700;color:#000;line-height:1.2;margin-top:.8mm}
+  .cal .wtime{display:block;font-size:14pt;font-weight:700;color:#000;line-height:1.2;white-space:nowrap}
+  .cal .place,.cal .sub2{display:block;font-size:12pt;color:#000;line-height:1.2;margin-top:0}
+  .hol{color:#000;font-weight:700;font-size:14pt}
   .cal .past>*{opacity:1}
   .cal .today{box-shadow:none!important;background:#fff!important}
-  li{break-inside:avoid;border-color:#ccc;padding:6px 8px}
-  ul{border-color:#000;border-radius:0}
-  h3{margin:10px 0 3px;color:#000;font-size:13px}
-  .hol{color:#000;font-weight:700;font-size:15px}
-  section,.plist{break-inside:avoid}
+  section,.plist,#result,#placeview,.cal{break-inside:avoid}
 }
 </style>
 </head><body>
@@ -326,6 +323,7 @@ function show(name){
   r.append(monthBar(dm,()=>show(name)));
   if(!onData)r.append(el("p","monthnote","해당 월의 등록된 일정이 없습니다."));
   const cal=el("div","cal");
+  cal.dataset.weeks=String(weeks.length);
   for(let i=0;i<5;i++)cal.append(keyed("div","wd","wd"+i));
   for(const mon of weeks){
     for(let d=mon;d<mon+5;d++){
@@ -660,6 +658,7 @@ function drawPlace(){
   const last=new Date(Y,M,0).getDate();
   const weeks=[];
   for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
+  cal.dataset.weeks=String(weeks.length);
   for(let i=0;i<5;i++)cal.append(el("div","wd",tx("wd"+i)));
   for(const mon of weeks){
     for(let d=mon;d<mon+5;d++){
@@ -794,7 +793,7 @@ $("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,nul
 /* ---------------- 인쇄 제목 ---------------- */
 window.addEventListener("beforeprint",()=>{
   let t=tx("title");
-  if(admin&&view==="place"&&place)t=tx("title")+" · "+place+" ("+M+"월)";
+  if(admin&&view==="place"&&place)t=place+" · "+M+"월";
   else if(current)t=current+" 님 · "+M+"월";
   $("printhead").textContent=t;
 });
