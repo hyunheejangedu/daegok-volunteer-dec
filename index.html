@@ -27,11 +27,11 @@ main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;pad
 .head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 4px}
 /* 헤더 오른쪽 버튼 묶음 — [저장] [인쇄] [관리자]를 같은 높이·같은 모양으로 나란히 둡니다.
    일반/관리자 모드 어느 폭에서도 늘 같은 자리·같은 크기로 보입니다. */
-.hbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
+.hbtns{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
 /* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
-h1{font:700 23px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
+h1{font:700 22px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
 h2{font:400 20px var(--display);margin:0}
 #f{display:flex;gap:8px}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
@@ -92,7 +92,7 @@ body.editing [data-day]{cursor:pointer}
 #auth .row{display:flex;gap:8px}
 #auth .row button{flex:1;padding:10px 4px}
 #auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
-#saveb,#printb,#mode{position:static;width:auto;flex:0 0 auto;height:34px;padding:0 12px;border-radius:17px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
+#saveb,#printb,#mode{position:static;width:auto;flex:0 0 auto;height:34px;padding:0 9px;border-radius:17px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
 #saveb:hover,#printb:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 /* [관리자]만 진한 초록 바탕 + 흰 글씨 — 흰 배경의 [이미지 저장]·[인쇄]와 한눈에 구분되게 합니다.
    켜짐(aria-pressed)일 때는 더 짙은 바탕 + 밝은 초록 테두리로 바뀌고, 글자 폭이 달라지지 않도록 글자는 그대로 '관리자'입니다. */
