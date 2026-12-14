@@ -62,7 +62,7 @@ li.past{opacity:.5}
 .cal>div{background:var(--card);padding:7px 2px;text-align:center;font-size:13px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .cal .wd{font-weight:700;font-size:14px;background:var(--soft)}
 .cal .cell{min-height:104px}
-.cal .num{display:block;font-size:15px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.cal .num{display:block;font-size:15px;font-weight:600;color:var(--mute);margin-bottom:5px;text-align:left}
 /* 시간 글씨는 테마 녹색 — 검정 글씨 사이에서 한눈에 들어오게 합니다. */
 .cal .time{display:block;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .cal .place{display:block;color:var(--mute);margin-top:2px;font-size:13px}
@@ -222,7 +222,7 @@ body.editing #placeview{margin-top:12px}
      5주·6주 모두 A4 한 장 안에 마지막 줄까지 들어오게 합니다. */
   .cal .cell,.cal.pcal .cell,.cal[data-weeks] .cell{min-height:48mm;padding:1.2mm 1.2mm}
   .cal[data-weeks="6"] .cell,.cal.pcal[data-weeks="6"] .cell{min-height:40mm}
-  .cal .num{display:block;font-size:15pt;font-weight:700;color:#000;line-height:1.15;margin-bottom:1mm}
+  .cal .num{display:block;font-size:15pt;font-weight:700;color:#000;line-height:1.15;margin-bottom:1mm;text-align:left}
   .cal .time{display:block;font-size:13.5pt;font-weight:700;color:#000;line-height:1.2;white-space:nowrap}
   .cal .cell .time{display:inline}
   .cal .who{display:block;font-size:13.5pt;font-weight:700;color:#000;line-height:1.2;margin-top:1mm}
@@ -949,7 +949,7 @@ const pngFont=(size,weight)=>(weight||700)+" "+size+"px \"Noto Sans KR\",\"Apple
 // 한 칸에 들어갈 글줄(날짜 숫자 → 시간 → 장소 → 부가 문구 순서)
 // 시간 글씨는 화면과 같이 테마 녹색(#1f6b52)으로 그립니다.
 function pngCellLines(mine,d){
-  const out=[{txt:String(d),size:30,weight:700,color:"#62736b"}];
+  const out=[{txt:String(d),size:30,weight:700,color:"#62736b",align:"left"}];
   const s=mine[d];
   if(s&&s.hol){out.push({txt:tx("holiday"),size:30,weight:700,color:"#b3452f"});return out}
   if(!s)return out;
@@ -1029,7 +1029,12 @@ function drawCalendarCanvas(title,cellLines,isBusy){
       let ty=yCell+(r.h-total)/2;
       cell.lines.forEach(l=>{
         c.font=pngFont(l.size,l.weight);c.fillStyle=l.color;
-        c.fillText(l.txt,cx,ty+l.size*0.71);
+        // 날짜 숫자(align:"left")는 화면과 같이 칸 왼쪽 위에 붙이고, 나머지 글줄은 가운데 정렬로 그립니다.
+        if(l.align==="left"){
+          c.textAlign="left";
+          c.fillText(l.txt,PNG_PAD+colW*i+12,ty+l.size*0.71);
+          c.textAlign="center";
+        }else c.fillText(l.txt,cx,ty+l.size*0.71);
         ty+=l.size*1.42;
       });
     });
@@ -1042,7 +1047,7 @@ function drawCalendarCanvas(title,cellLines,isBusy){
 }
 // 장소별 달력용 글줄(날짜 → 이름 / 시간 / 부가)
 function pngPlaceCellLines(d){
-  const out=[{txt:String(d),size:30,weight:700,color:"#62736b"}];
+  const out=[{txt:String(d),size:30,weight:700,color:"#62736b",align:"left"}];
   const ps=peopleAt(place,d);
   if(ps.length){
     ps.forEach(x=>{
