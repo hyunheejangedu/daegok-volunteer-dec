@@ -125,6 +125,8 @@ body.editing [data-day]{cursor:pointer}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
+/* 제목은 이제 누르는 버튼이 아니므로 관리자 모드에서도 점선 테두리·손가락 커서를 주지 않습니다. */
+body.editing #ttl:hover{outline:none;cursor:default}
 #wrapplace[hidden]{display:none}
 
 /* -------- 관리자 도구 패널 -------- */
