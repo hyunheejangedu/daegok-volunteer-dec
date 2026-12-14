@@ -435,3 +435,22 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - 스크린샷: `downloads/volunteer_v18_mobile_home.png`(360 첫 화면), `downloads/volunteer_v18_mobile_result.png`(360 조회 후), `downloads/volunteer_v18_desktop_home.png`(PC 첫 화면), `downloads/volunteer_v18_320_home.png`(320 첫 화면)
 - 참고(측정 중 본 것): 첫 조회에서 `시간표를 불러오지 못했습니다`가 한 번 떴고, 같은 이름으로 다시 누르자 정상 조회됐습니다(Apps Script 첫 응답 302→리다이렉트가 느릴 때 나는 기존 동작, 이번 수정과 무관).
 - ⚠️ 관리자 암호(`EDIT_PIN`)는 이번에도 몰라 관리자 화면은 직접 확인하지 못했습니다. `body.editing`에서는 `#f`가 숨겨지고 `body.home`도 아니어서 카드·부제가 남지 않는 CSS 구조만 확인했습니다. **시트 쓰기는 하지 않았습니다.**
+
+## 검증 기록 — 관리자 암호 입력창 자동완성(이전 입력값) 차단 (2026-12-15 08:50, `?v=fix19`)
+
+- 커밋 `d97cb02` main 푸시 → Pages 반영 확인(내려받은 `index.html`이 로컬 파일과 바이트 동일). 주소: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix19**
+- 요구: 상단 `관리자`를 눌러 뜨는 암호 입력창을 터치하면 이전에 검색창에 넣었던 봉사자 이름(`백승모`, `신영교`)이 자동완성 드롭다운으로 떠서 가려짐(첨부 `attachments/2026-12-15/1000036918-…jpg`). 이 드롭다운이 뜨지 않게.
+- 원인: 암호 입력창이 `<input id="apin" type="password" autocomplete="off">` — **`name` 속성이 없고 `autocomplete="off"`뿐**이었습니다. 모바일 Chrome·삼성 인터넷은 `type=password`+`off` 조합에서도 폼 히스토리(이전 입력값)를 붙이며, 이름이 없어 검색창 `#name`(`autocomplete="name"`)과 같은 히스토리 통을 쓰는 구조였습니다.
+- 수정 (index.html, 한 줄 + 설명 주석)
+  `<input id="apin" name="admin-pin-entry" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">`
+  - `autocomplete="new-password"` — 모바일 Chrome·삼성 인터넷이 폼 히스토리·자동완성을 가장 확실히 끄는 값(비밀번호 관리자 자동 입력도 배제).
+  - `name="admin-pin-entry"` — 검색창과 히스토리 통을 분리(이 이름으로는 쌓인 기록이 없음).
+  - `autocorrect/autocapitalize/spellcheck` 끔 + `data-lpignore`/`data-form-type` — 자동교정·대문자·비밀번호 관리자 개입 차단.
+  - `type="password"` 유지(마스킹 `•`), `<form>`에 넣지 않음(제출·비밀번호 저장 팝업 없음). `readonly` 해제 트릭은 쓰지 않았습니다 — 모바일에서 첫 터치 때 키보드가 안 열릴 위험이 있어, 부작용 없는 속성 방식만 적용.
+- 브라우저 확인 (실제 `?v=fix19`, Chrome 1920×945)
+  - `관리자` 클릭 → `관리자 암호 확인` 대화상자 뜨고 암호 입력창이 **자동 포커스**(`document.activeElement.id = "apin"`), 값 비어 있음.
+  - 속성 실측: `type=password` · `name=admin-pin-entry` · `autocomplete=new-password` · `autocorrect=off` · `autocapitalize=off` · `spellcheck=false` · `data-lpignore=true` · `data-form-type=other` · `list` 없음 · `form` 없음 · `readonly` 없음.
+  - 입력 테스트: `1357` 입력 → 4자 들어가고 화면에는 `••••`(계산 스타일 `-webkit-text-security: disc`)로만 보임. `돌아가기` → 다시 `관리자` → 값 초기화·재포커스 정상. 확인(`verify`)·Enter 코드는 손대지 않았습니다(잘못된 암호를 실제로 보내 실패 카운터를 올리지 않기 위해 제출은 하지 않음).
+  - 레이아웃: CSS는 건드리지 않아 v18에서 확인한 360/320px 모달 배치(max-width 340px·패딩 16px)는 그대로입니다. 모달 스크린샷: `browser/apin-masked-desktop-2026-12-15-085032.png`
+- ⚠️ 남은 확인: 이 드롭다운은 **브라우저(삼성 인터넷) 쪽 기록**이라 데스크톱 Chrome으로는 재현되지 않아, 실제 폰에서 팝업이 사라졌는지는 현희 님 화면에서만 확인됩니다. 그래도 뜬다면 이미 폰에 저장된 값이 원인이므로 브라우저 데이터를 지워야 합니다 — 삼성 인터넷 `설정 → 개인정보 보호 → 자동완성 데이터/양식 데이터 삭제`(또는 `인터넷 사용 기록 삭제`에서 `양식 및 자동완성 데이터`), Chrome은 `설정 → 자동 완성 서비스 → 주소 및 기타 정보 → 양식 데이터 삭제`.
+- **시트 쓰기는 하지 않았습니다.**
