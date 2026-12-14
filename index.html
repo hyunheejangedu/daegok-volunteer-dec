@@ -24,14 +24,14 @@ body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
    (예전에는 버튼이 main 위에 absolute로 떠 있어 제목과 높낮이가 살짝 어긋났습니다.) */
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 4px}
+.head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 4px}
 /* 헤더 오른쪽 버튼 묶음 — [저장] [인쇄] [관리자]를 같은 높이·같은 모양으로 나란히 둡니다.
    일반/관리자 모드 어느 폭에서도 늘 같은 자리·같은 크기로 보입니다. */
 .hbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
 /* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
-h1{font:700 25px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
+h1{font:700 23px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
 h2{font:400 20px var(--display);margin:0}
 #f{display:flex;gap:8px}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
@@ -99,10 +99,10 @@ body.editing [data-day]{cursor:pointer}
    좁은 폭에서는 아이콘(🖼️/🖨️)과 '✓' 표시를 빼고 글자만 남깁니다.
    → 360px 가용 폭 328px에서도 제목 + [저장][인쇄][관리자] 세 버튼이 겹침·줄바꿈 없이 한 줄에 들어갑니다. */
 @media (max-width:520px){
-  .head{flex-wrap:nowrap;gap:6px 8px}
-  h1{font:700 clamp(15px,4.2vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
-  .hbtns{gap:4px}
-  #saveb,#printb,#mode{height:30px;padding:0 8px;border-radius:15px;font-size:11.5px;letter-spacing:-.02em}
+  .head{gap:6px 8px}
+  h1{font:700 clamp(14.5px,4vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .hbtns{gap:3px}
+  #saveb,#printb,#mode{height:30px;padding:0 7px;border-radius:15px;font-size:11px;letter-spacing:-.02em}
   .bi,#modemark{display:none}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
@@ -236,7 +236,7 @@ body.editing #placeview{margin-top:12px}
   <div class="hbtns">
     <button type="button" id="saveb" title="지금 화면의 시간표를 PNG 이미지로 저장" aria-label="이미지로 저장"><span class="bi" aria-hidden="true">🖼️ </span><span class="bt">저장</span></button>
     <button type="button" id="printb" title="인쇄" aria-label="인쇄"><span class="bi" aria-hidden="true">🖨️ </span><span class="bt">인쇄</span></button>
-    <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기"><span id="modemark" aria-hidden="true" hidden>✓ </span><span class="bt">관리자</span></button>
+    <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기"><span class="bt">관리자</span></button>
   </div>
 </div>
 
@@ -532,7 +532,6 @@ function setAdmin(on){
   admin=on;
   document.body.classList.toggle("editing",on);
   if(!on)pin="";
-  $("modemark").hidden=!on;
   $("mode").setAttribute("aria-pressed",on);
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
