@@ -108,12 +108,12 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:var(--card);color:var(--fg);width:100%}
 select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #edit select{background:var(--bg)}
-#info .row button{flex:1;padding:10px 4px}
+#info .row button{flex:1 1 0;min-width:0;padding:10px 4px;font-size:15px;white-space:nowrap}
 #info .plist{display:grid;gap:6px;margin:4px 0 2px}
 #info .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500;padding:11px 13px;text-align:left}
 #info .pick b{font-size:15px}
 #info .pick span{font-variant-numeric:tabular-nums;font-weight:600}
-#info .note{color:var(--mute);font-size:13px;margin:4px 0 2px}
+#info .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
 #ehint{margin:0}
 body.editing .cal.pcal .cell:hover{outline:2px dashed var(--off);outline-offset:-2px}
 
@@ -127,9 +127,9 @@ body.editing .cal.pcal .cell:hover{outline:2px dashed var(--off);outline-offset:
   .printonly{display:block!important}
   #printhead{font:700 22px/1.3 var(--display);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #000}
   #result,#placeview{margin:0}
-  .next{border-color:#000;border-radius:0;font-size:13px}
-  .next b{font-size:15px}
-  .next .time b{font-size:17px}
+  .next{border-color:#000;border-radius:0;font-size:14px}
+  .next b{font-size:16px}
+  .next .time b{font-size:18px}
   .next .label{background:#eee!important;color:#000!important}
   .next .date,.next .time{background:#f4f4f4!important}
   .cal{gap:0;border-color:#000;border-radius:0;margin-top:6px}
