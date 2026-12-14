@@ -3,7 +3,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>2026 대곡초 봉사자 시간표</title>
+<title>26 대곡초 봉사자 시간표</title>
 <!-- 웹폰트: Noto Sans KR은 굵기를 한 번에(wght@400;500;700) 받으면 같은 파일 하나가 내려와
      500·700이 실제로 굵게 그려지지 않습니다(전부 400처럼 보임).
      굵기별로 따로 받아야 700(굵은 글씨)이 진짜 굵기로 나옵니다. -->
@@ -31,7 +31,8 @@ main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;pad
 /* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
-h1{font:700 22px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
+h1{font:700 22px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all;cursor:pointer}
+h1:hover{color:var(--accent)}
 h2{font:400 20px var(--display);margin:0}
 #f{display:flex;gap:8px}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
@@ -283,7 +284,7 @@ body.editing #placeview{margin-top:12px}
 <main>
 <div id="printhead" class="printonly"></div>
 <div class="head">
-  <h1 data-key="title"></h1>
+  <h1 id="ttl" data-key="title" tabindex="0" title="누르면 첫 화면으로 돌아갑니다"></h1>
   <div class="hbtns">
     <button type="button" id="saveb" title="지금 화면의 시간표를 PNG 이미지로 저장" aria-label="이미지로 저장"><span class="bi" aria-hidden="true">🖼️ </span><span class="bt">이미지 저장</span></button>
     <button type="button" id="printb" title="인쇄" aria-label="인쇄"><span class="bi" aria-hidden="true">🖨️ </span><span class="bt">인쇄</span></button>
@@ -385,7 +386,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 let Y=2026,M=12;
 const day=d=>d+"일("+W[new Date(Y,M-1,d).getDay()]+")";
 const dateLabel=d=>{const x=new Date(Y,M-1,d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+W[x.getDay()]+")"};
-const DEF={title:"2026 대곡초 봉사자 시간표",go:"조회",
+const DEF={title:"26 대곡초 봉사자 시간표",go:"조회",
   suffix:"님",next1:"다음",today1:"오늘",next2:"일정",holiday:"휴일",none:"일정 없음",
   wd0:"월",wd1:"화",wd2:"수",wd3:"목",wd4:"금"};
 let texts={}, current="";
@@ -616,6 +617,20 @@ function setAdmin(on){
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
   if(on){admReset();setView(view);loadAll()}
   else{setView("person")}
+}
+/* 첫 화면으로 — 관리자 모드까지 끄고 일반 조회 상태(빈 입력창)로 되돌립니다.
+   상단 [관리자]를 한 번 더 누르거나 제목(‘26 대곡초 봉사자 시간표’)을 누르면 여기로 옵니다.
+   (예전 [관리자] 버튼은 켜기만 하고, 누를 때 보던 사람 시간표와 입력한 이름이
+    그대로 남아 있어 첫 화면으로 돌아온 것으로 보이지 않았습니다.) */
+function goHome(){
+  current="";sel=null;
+  if(admin||document.body.classList.contains("editing"))setAdmin(false);
+  else setView("person");
+  $("name").value="";
+  $("result").replaceChildren();$("result").hidden=true;
+  $("msg").textContent="";$("msg").hidden=true;
+  // 주소에 ?name=이 남아 있으면 새로 고칠 때 그 사람으로 다시 들어가므로 지웁니다.
+  try{const u=new URL(location.href);if(u.search){u.search="";history.replaceState(null,"",u.pathname+u.hash)}}catch(_){}
 }
 function setView(k){
   admClear();
@@ -1158,9 +1173,14 @@ window.addEventListener("beforeprint",()=>{
 
 /* ---------------- 암호 확인 ---------------- */
 $("mode").addEventListener("click",()=>{
-  if(editing()){setAdmin(false);return}
+  // 관리자 모드일 때 한 번 더 누르면 바로 해제하고 첫 화면으로 돌아갑니다.
+  if(admin){goHome();return}
   $("apin").value="";$("auth").hidden=false;noteMsg("amsg","",false);$("apin").focus();
 });
+/* 상단 제목을 눌러도 첫 화면으로 — 관리자 모드에서도 같은 동작입니다.
+   (관리자 모드의 문구 수정 대상에서는 제목을 뺐습니다. 아래 캡처 핸들러의 #ttl 예외와 짝입니다.) */
+$("ttl").addEventListener("click",goHome);
+$("ttl").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.isComposing){e.preventDefault();goHome()}});
 function verify(){
   const entered=$("apin").value;
   if(!entered){noteMsg("amsg","암호를 입력해 주세요.",false);return}
@@ -1181,7 +1201,7 @@ document.addEventListener("click",e=>{
   const text=e.target.closest("[data-key]"), who=e.target.closest("[data-rename]");
   if(!text&&!who)return;
   // 검색·보기 전환·관리자 도구는 문구 수정 대신 원래 기능대로 동작하게 둠
-  if(!who&&e.target.closest("#f,#admin,.monthbar,#printb,#saveb"))return;
+  if(!who&&e.target.closest("#f,#admin,.monthbar,#printb,#saveb,#ttl"))return;
   e.preventDefault();e.stopPropagation();
   if(who)openDialog({type:"name",name:who.dataset.rename},"이름 바꾸기 (시트 탭도 바뀜)",who.dataset.rename);
   else openDialog({type:"text",key:text.dataset.key},"문구 바꾸기",tx(text.dataset.key));
