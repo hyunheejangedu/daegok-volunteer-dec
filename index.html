@@ -28,7 +28,7 @@ main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;pad
 /* 메인 타이틀 — 본문·버튼·달력과 똑같은 고딕체로 통일합니다.
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
-h1{font:700 25px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance}
+h1{font:700 25px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
 @media (max-width:380px){h1{font-size:22px}}
 h2{font:400 20px var(--display);margin:0}
 .sub{color:var(--mute);margin:0 0 20px}
@@ -170,7 +170,7 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  #mode,#f,#msg,#admin,#adminbar,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .head,#mode,#f,#msg,#admin,#adminbar,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview{margin:0!important;padding:0!important}
