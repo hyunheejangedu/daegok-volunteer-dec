@@ -14,12 +14,12 @@
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
  
-:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;--work:#f1f7f4;
 --display:"Gowun Dodum","Noto Sans KR",sans-serif;
 /* 본문·버튼·달력·제목이 모두 같은 한글 고딕체를 쓰도록 폴백 순서를 하나로 맞춥니다. */
 --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#1c2b24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#1c2b24;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
@@ -63,8 +63,12 @@ li.past{opacity:.5}
 .cal .wd{font-weight:700;font-size:14px;background:var(--soft)}
 .cal .cell{min-height:104px}
 .cal .num{display:block;font-size:15px;font-weight:600;color:var(--mute);margin-bottom:5px}
-.cal .time{display:block;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+/* 시간 글씨는 테마 녹색 — 검정 글씨 사이에서 한눈에 들어오게 합니다. */
+.cal .time{display:block;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .cal .place{display:block;color:var(--mute);margin-top:2px;font-size:13px}
+/* 일하는 날(일정이 있는 칸)은 은은한 연녹색 바탕 — 빈 날·휴일은 흰 바탕 그대로 둡니다.
+   아래 .today 규칙이 뒤에 있어 오늘 칸은 연한 초록(--soft)+초록 테두리로 한 단계 더 도드라집니다. */
+.cal .work{background:var(--work)}
 .cal .today{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .cal .past>*{opacity:.5}
 body.editing [data-day]{cursor:pointer}
@@ -144,7 +148,7 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 .cal.pcal .cell{min-height:152px;padding:8px 3px}
 .cal.pcal .cell.live{cursor:pointer}
 .cal .who{display:block;font-weight:700;font-size:16px;line-height:1.3;margin-top:5px;color:var(--fg)}
-.cal .wtime{display:block;font-size:14.5px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cal .wtime{display:block;font-size:14.5px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent)}
 .cal .sub2{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
 /* 달력 PNG 미리보기 — 다운로드가 막히는 인앱 브라우저에서 길게 눌러 저장하는 대체 경로 */
@@ -160,11 +164,14 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);text-align:center}
 .printonly{display:none}
 
-/* -------- 월 선택 바 (전체 폭) -------- */
-.monthbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin:12px 0 0}
-.monthbar .step{flex:0 0 auto;width:42px;height:42px;padding:0;background:var(--bg);color:var(--fg);border-color:var(--line);font-size:15px;line-height:1;font-weight:700}
+/* -------- 월 선택 바 (전체 폭) --------
+   사용자 요청으로 높이를 기존(54px)의 절반 수준(약 32px)으로 줄였습니다.
+   ← 패딩 5→3px, 화살표 버튼 42→24px, 월 글씨 19→16px, 위 여백 12→8px.
+   이 행이 슬림해진 만큼 달력이 위로 올라와 화면 균형이 맞습니다. */
+.monthbar{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin:8px 0 0}
+.monthbar .step{flex:0 0 auto;width:32px;height:24px;padding:0;background:var(--bg);color:var(--fg);border-color:var(--line);border-radius:7px;font-size:11.5px;line-height:1;font-weight:700}
 .monthbar .step:disabled{opacity:.35;cursor:default}
-.monthbar select{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;font:400 19px/1.25 var(--display);padding:8px 2px;text-align:center;text-align-last:center;color:var(--fg)}
+.monthbar select{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;font:400 16px/1.2 var(--display);padding:3px 2px;text-align:center;text-align-last:center;color:var(--fg)}
 .monthbar select:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:8px}
 .monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
@@ -185,7 +192,7 @@ body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-of
    같은 값이 되도록 두 곳 모두 12px 하나로 맞춥니다. */
 body.editing .next{display:none!important}
 body.editing #result{margin-top:12px}
-body.editing #result .monthbar{margin-top:12px}
+body.editing #result .monthbar{margin-top:8px}
 body.editing #placeview{margin-top:12px}
 
 /* -------- 인쇄 --------
@@ -400,7 +407,11 @@ function show(name){
   for(let i=0;i<5;i++)cal.append(keyed("div","wd","wd"+i));
   for(const mon of weeks){
     for(let d=mon;d<mon+5;d++){
-      const inMonth=d>=1&&d<=last, c=el("div","cell"+(!inMonth?"":d===today?" today":d<today?" past":""));
+      const inMonth=d>=1&&d<=last;
+      const sd=(inMonth&&onData)?mine[d]:null;
+      // 일하는 날(일정이 있고 휴일이 아닌 칸)만 연녹색 바탕(.work)을 줍니다.
+      const busy=!!sd&&!sd.hol&&!!(sd.t||sd.p);
+      const c=el("div","cell"+(busy?" work":"")+(!inMonth?"":d===today?" today":d<today?" past":""));
       if(inMonth){
         c.append(el("span","num",d));
         if(onData){
@@ -756,10 +767,12 @@ function drawPlace(){
   for(let i=0;i<5;i++)cal.append(el("div","wd",tx("wd"+i)));
   for(const mon of weeks){
     for(let d=mon;d<mon+5;d++){
-      const c=el("div","cell");
-      if(d>=1&&d<=last){
+      const inMonth=d>=1&&d<=last;
+      // 이 장소에 이날 배정된 사람이 있으면 일하는 날 → 연녹색 바탕
+      const ps=(inMonth&&onData)?peopleAt(place,d):[];
+      const c=el("div","cell"+(ps.length?" work":""));
+      if(inMonth){
         c.append(el("span","num",d));
-        const ps=onData?peopleAt(place,d):[];
         if(ps.length){
           ps.forEach(x=>{
             c.append(el("span","who",x.name));
@@ -892,6 +905,7 @@ const PNG_W=1080, PNG_PAD=48, PNG_COLS=5, PNG_HDR=64;
 const INAPP=/KAKAOTALK|NAVER|LINE\/|Instagram|FBAN|FBAV|DaumApps|everytime/i;
 const pngFont=(size,weight)=>(weight||700)+" "+size+"px \"Noto Sans KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",sans-serif";
 // 한 칸에 들어갈 글줄(날짜 숫자 → 시간 → 장소 → 부가 문구 순서)
+// 시간 글씨는 화면과 같이 테마 녹색(#1f6b52)으로 그립니다.
 function pngCellLines(mine,d){
   const out=[{txt:String(d),size:30,weight:700,color:"#62736b"}];
   const s=mine[d];
@@ -899,15 +913,16 @@ function pngCellLines(mine,d){
   if(!s)return out;
   const parts=String(s.t||"").split("~");
   if(parts.length===2){
-    out.push({txt:parts[0]+"~",size:28,weight:700,color:"#17251f"});
-    out.push({txt:parts[1],size:28,weight:700,color:"#17251f"});
-  }else if(s.t)out.push({txt:String(s.t),size:26,weight:700,color:"#17251f"});
+    out.push({txt:parts[0]+"~",size:28,weight:700,color:"#1f6b52"});
+    out.push({txt:parts[1],size:28,weight:700,color:"#1f6b52"});
+  }else if(s.t)out.push({txt:String(s.t),size:26,weight:700,color:"#1f6b52"});
   String(s.p||"").split(" · ").filter(Boolean).forEach(x=>out.push({txt:x,size:24,weight:500,color:"#62736b"}));
   if(s.n)out.push({txt:String(s.n),size:22,weight:500,color:"#62736b"});
   return out;
 }
-// 지금 고른 달의 5열 달력을 캔버스에 그립니다. cellLines(날짜)가 그날 칸의 글줄을 돌려줍니다.
-function drawCalendarCanvas(title,cellLines){
+// 지금 고른 달의 5열 달력을 캔버스에 그립니다. cellLines(날짜)가 그날 칸의 글줄을 돌려주고,
+// isBusy(날짜)가 참인 날은 화면과 같은 연녹색 바탕("#f1f7f4")으로 칠합니다.
+function drawCalendarCanvas(title,cellLines,isBusy){
   if(!sel)return null;
   const y0=sel.y,m0=sel.m,last=new Date(y0,m0,0).getDate();
   const now=new Date(),diff=(now.getFullYear()-y0)*12+now.getMonth()-(m0-1);
@@ -949,6 +964,7 @@ function drawCalendarCanvas(title,cellLines){
         c.fillStyle="#e2f0ea";c.fillRect(x,yTop,colW,r.h);
         c.strokeStyle="#1f6b52";c.lineWidth=3;c.strokeRect(x+1.5,yTop+1.5,colW-3,r.h-3);
       }
+      else if(isBusy&&isBusy(cell.d)){c.fillStyle="#f1f7f4";c.fillRect(x,yTop,colW,r.h)}
     });
     yTop+=r.h;
   });
@@ -988,7 +1004,7 @@ function pngPlaceCellLines(d){
   if(ps.length){
     ps.forEach(x=>{
       out.push({txt:x.name,size:26,weight:700,color:"#17251f"});
-      out.push({txt:String(x.t),size:23,weight:600,color:"#17251f"});
+      out.push({txt:String(x.t),size:23,weight:600,color:"#1f6b52"});
       if(x.sub)out.push({txt:"("+x.sub+")",size:20,weight:500,color:"#62736b"});
     });
   }else if(isHoliday(d))out.push({txt:tx("holiday"),size:28,weight:700,color:"#b3452f"});
@@ -1010,14 +1026,14 @@ function saveCurrent(){
     if(!place||!placeList().length){toast("먼저 봉사자 일정을 불러와 주세요.");return}
     const dm=dmOf(allSched[volunteers[0]]||{});
     if(!sel||sel.y!==dm.y||sel.m!==dm.m){toast("이 달에는 등록된 일정이 없습니다.");return}
-    savePng({title:place+" · "+mname(sel),cell:pngPlaceCellLines,fname:sel.y+"년_"+sel.m+"월_"+place+"_시간표.png"},btn);
+    savePng({title:place+" · "+mname(sel),cell:pngPlaceCellLines,busy:d=>peopleAt(place,d).length>0,fname:sel.y+"년_"+sel.m+"월_"+place+"_시간표.png"},btn);
     return;
   }
   if(current&&S[current]){
     const dm=dmOf(S[current]);
     if(!sel||sel.y!==dm.y||sel.m!==dm.m){toast("이 달에는 등록된 일정이 없습니다.");return}
     const who=current;
-    savePng({title:who+" 님 · "+mname(sel),cell:d=>pngCellLines(S[who],d),fname:sel.y+"년_"+sel.m+"월_"+who+"_시간표.png"},btn);
+    savePng({title:who+" 님 · "+mname(sel),cell:d=>pngCellLines(S[who],d),busy:d=>{const s=S[who][d];return !!s&&!s.hol&&!!(s.t||s.p)},fname:sel.y+"년_"+sel.m+"월_"+who+"_시간표.png"},btn);
     return;
   }
   if(admin)admSay("먼저 봉사자 이름을 골라 주세요.",false);
@@ -1036,7 +1052,7 @@ async function savePng(job,btn){
   btn.disabled=true;
   try{
     if(document.fonts){try{await document.fonts.load('700 40px "Noto Sans KR"');await document.fonts.load('500 24px "Noto Sans KR"')}catch(_){}}
-    const cv=drawCalendarCanvas(job.title,job.cell);
+    const cv=drawCalendarCanvas(job.title,job.cell,job.busy);
     if(!cv)throw new Error("no timetable");
     const blob=await new Promise(res=>{try{cv.toBlob(res,"image/png")}catch(_){res(null)}});
     // 인앱 브라우저·다운로드 미지원 환경은 미리보기(길게 눌러 저장)로 넘깁니다.
