@@ -75,7 +75,7 @@ body.editing [data-day]{cursor:pointer}
 #mode{position:absolute;top:22px;right:max(16px,env(safe-area-inset-right,0px));width:auto;height:36px;padding:0 12px;border-radius:18px;background:var(--card);color:var(--fg);border-color:var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
 #mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #modehelp{margin:0 0 12px;color:var(--mute);font-size:13px}
-body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
+body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 #wrapplace[hidden]{display:none}
 
 /* -------- 관리자 도구 패널 -------- */
@@ -120,7 +120,8 @@ body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off)
   .cal{gap:0;border-color:#000;border-radius:0;margin-top:3mm}
   .cal>div{border:0.5px solid #999;font-size:8pt;padding:1.2mm 0.8mm}
   .cal .wd{background:#eee!important;font-size:9pt}
-  .cal .cell,.cal.pcal .cell{min-height:20mm}
+  .cal .cell{min-height:24mm}
+  .cal.pcal .cell{min-height:34mm}
   .cal .num{font-size:9pt;margin-bottom:1mm}
   .cal .time,.cal .who{font-size:8.5pt}
   .cal .wtime,.cal .sub2,.cal .place{font-size:7.5pt}
@@ -134,10 +135,11 @@ body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off)
 </style>
 </head><body>
 <main>
+<div id="printhead" class="printonly"></div>
 <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
 <h1 data-key="title"></h1>
 <p class="sub" data-key="sub"></p>
-<p id="modehelp" hidden>점선 표시를 누르면 문구와 이름을 고칠 수 있습니다. 시간과 장소는 날짜 칸을 누르세요.</p>
+<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 시간과 장소는 날짜 칸을 누르세요.</p>
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
 
@@ -161,7 +163,6 @@ body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off)
   <div class="cal pcal" id="pcal"></div>
 </section>
 
-<div id="printhead" class="printonly"></div>
 <section id="result" hidden></section>
 </main>
 
@@ -553,8 +554,7 @@ function drawPlace(){
         c.addEventListener("keydown",e=>{if(e.key==="Enter")showDay(d)});
       }else{
         c.style.background="var(--bg)";
-      }
-      cal.append(c);
+      }      cal.append(c);
     }
   }
 }
@@ -586,7 +586,7 @@ function showDay(d){
     const ul=el("ul");
     others.forEach(x=>{
       const li=el("li"),b=el("div");
-      b.append(el("span","t",x.t),el("span","p",x.place+" · "+x.name));
+      b.append(el("span","t",x.t),el("span","p",x.place));
       li.append(el("span","d",x.name),b);ul.append(li);
     });
     body.append(ul);
