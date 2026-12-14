@@ -104,35 +104,52 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
 .printonly{display:none}
 
+/* -------- 관리자: 장소 칩 · 날짜 편집 -------- */
+select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:var(--card);color:var(--fg);width:100%}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#edit select{background:var(--bg)}
+#info .row button{flex:1;padding:10px 4px}
+#info .plist{display:grid;gap:6px;margin:4px 0 2px}
+#info .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500;padding:11px 13px;text-align:left}
+#info .pick b{font-size:15px}
+#info .pick span{font-variant-numeric:tabular-nums;font-weight:600}
+#info .note{color:var(--mute);font-size:13px;margin:4px 0 2px}
+#ehint{margin:0}
+body.editing .cal.pcal .cell:hover{outline:2px dashed var(--off);outline-offset:-2px}
+
 /* -------- 인쇄 -------- */
 @media print{
-  @page{size:A4 portrait;margin:12mm}
-  :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#444;--line:#888;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
-  html,body{background:#fff!important;color:#000!important;font-size:11pt}
-  main{max-width:none;margin:0;padding:0}
+  @page{size:A4 portrait;margin:10mm}
+  :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#333;--line:#888;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
+  html,body{background:#fff!important;color:#000!important}
+  main{max-width:none;width:100%;margin:0;padding:0}
   #mode,#modehelp,#f,#msg,#admin,.modes,.places,#ptitle,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
-  #printhead{font:700 15pt/1.3 var(--display);margin:0 0 4mm;padding-bottom:2mm;border-bottom:1.5px solid #000}
+  #printhead{font:700 22px/1.3 var(--display);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #000}
   #result,#placeview{margin:0}
-  .next{border-color:#000;font-size:9.5pt}
-  .next b{font-size:10pt}
+  .next{border-color:#000;border-radius:0;font-size:13px}
+  .next b{font-size:15px}
+  .next .time b{font-size:17px}
   .next .label{background:#eee!important;color:#000!important}
   .next .date,.next .time{background:#f4f4f4!important}
-  .cal{gap:0;border-color:#000;border-radius:0;margin-top:3mm}
-  .cal>div{border:0.5px solid #999;font-size:8pt;padding:1.2mm 0.8mm}
-  .cal .wd{background:#eee!important;font-size:9pt}
-  .cal .cell{min-height:24mm}
-  .cal.pcal .cell{min-height:34mm}
-  .cal .num{font-size:9pt;margin-bottom:1mm}
-  .cal .time,.cal .who{font-size:8.5pt}
+  .cal{gap:0;border-color:#000;border-radius:0;margin-top:6px}
+  .cal>div{border:.5px solid #999;padding:7px 4px;font-size:13px}
+  .cal .wd{background:#eee!important;font-size:15px;padding:8px 4px}
+  .cal .cell,.cal.pcal .cell{min-height:135px;padding:8px 6px}
+  .cal .num{font-size:15px;font-weight:700;margin-bottom:6px}
+  .cal .time{font-size:14px;font-weight:600}
   .cal .cell .time{display:inline}
-  .cal .wtime,.cal .sub2,.cal .place{font-size:7.5pt}
+  .cal .who{font-size:16px;font-weight:700;line-height:1.3;margin-top:3px}
+  .cal .wtime{font-size:14px;font-weight:600;color:#000}
+  .cal .sub2{font-size:12px;color:#333}
+  .cal .place{font-size:13px}
   .cal .past>*{opacity:1}
   .cal .today{box-shadow:none!important;background:#fff!important}
-  li{break-inside:avoid;border-color:#ccc;padding:2mm 3mm}
+  li{break-inside:avoid;border-color:#ccc;padding:6px 8px}
   ul{border-color:#000;border-radius:0}
-  h3{margin:4mm 0 1.5mm;color:#000}
-  .hol{color:#000;font-weight:700}
+  h3{margin:10px 0 3px;color:#000;font-size:13px}
+  .hol{color:#000;font-weight:700;font-size:15px}
+  section,.plist{break-inside:avoid}
 }
 </style>
 </head><body>
@@ -141,7 +158,7 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
 <h1 data-key="title"></h1>
 <p class="sub" data-key="sub"></p>
-<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 시간과 장소는 날짜 칸을 누르세요.</p>
+<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 봉사자별 보기는 날짜 칸에서 시간·장소를, 장소별 달력은 날짜 칸에서 봉사자·시간·장소를 고칩니다.</p>
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
 
@@ -152,6 +169,7 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
   </div>
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자"></span>
+    <span class="chips" id="pchips" aria-label="장소 선택" hidden></span>
     <button type="button" class="act" id="addv">+ 봉사자 추가</button>
     <button type="button" class="act" id="delv" disabled>삭제</button>
     <button type="button" class="act" id="printb">🖨️ 인쇄</button>
@@ -161,7 +179,6 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 
 <section id="placeview" hidden aria-label="장소별 달력">
   <h2 id="ptitle"></h2>
-  <div class="places" id="places" role="group" aria-label="장소 선택"></div>
   <div class="cal pcal" id="pcal"></div>
 </section>
 
@@ -170,8 +187,10 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 
 <div id="edit" hidden><div role="dialog" aria-modal="true" aria-labelledby="etitle">
 <h2 id="etitle"></h2>
+<label id="wrapvol" hidden>봉사자<select id="evol"></select></label>
 <label><span id="elabel">시간</span><input id="etime"></label>
 <label id="wrapplace">장소<input id="eplace" placeholder="예: 돌봄1"></label>
+<p id="ehint" class="hint" role="note" hidden></p>
 <p id="emsg" role="status"></p>
 <div class="row"><button type="button" id="esave">저장</button><button type="button" class="plain" id="edel">삭제</button><button type="button" class="plain" id="ecancel">돌아가기</button></div>
 </div></div>
@@ -179,7 +198,7 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 <div id="info" hidden><div role="dialog" aria-modal="true" aria-labelledby="ititle">
 <h2 id="ititle"></h2>
 <div id="ibody"></div>
-<div class="row"><button type="button" class="plain" id="iclose">닫기</button></div>
+<div class="row"><button type="button" id="iadd">+ 일정 추가</button><button type="button" class="plain" id="iclose">닫기</button></div>
 </div></div>
 
 <div id="addbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="abtitle">
@@ -303,14 +322,36 @@ function editable(node,name,d){
   node.addEventListener("click",()=>{if(editing())openEdit(name,d)});
   node.addEventListener("keydown",e=>{if(e.key==="Enter"&&editing())openEdit(name,d)});
 }
-function openDialog(t,title,value,place){
-  target=t;const sched=t.type==="day";
+function openDialog(t,title,value,place,opts){
+  opts=opts||{};target=t;const sched=t.type==="day"||t.type==="passign";
   $("etitle").textContent=title;$("elabel").textContent=sched?"시간":"바꿀 내용";
   $("etime").value=value;$("etime").placeholder=sched?"예: 1:40~3:20 (휴일은 ‘휴일’ 입력)":"";
   $("wrapplace").hidden=!sched;$("edel").hidden=t.type==="name";
+  $("wrapvol").hidden=t.type!=="passign";
+  if(t.type==="passign"){
+    const sel=$("evol");sel.replaceChildren();
+    if(!opts.vol){const o=el("option",null,"— 봉사자 선택 —");o.value="";sel.append(o)}
+    volunteers.forEach(n=>{const o=el("option",null,n);o.value=n;sel.append(o)});
+    sel.value=opts.vol||"";sel.onchange=assignHint;
+  }
   $("edel").textContent=sched?"삭제":"원래대로";
   $("eplace").value=place||"";$("emsg").textContent="";
-  $("edit").hidden=false;$("etime").focus();
+  assignHint();
+  $("edit").hidden=false;(t.type==="passign"?$("evol"):$("etime")).focus();
+}
+// 장소별 달력에서 고칠 때 그 봉사자가 그날 이미 다른 일정을 갖고 있으면 미리 알려 줍니다.
+function assignHint(){
+  const h=$("ehint"),f=target;
+  if(!f||f.type!=="passign"){h.hidden=true;h.textContent="";return}
+  const nv=$("evol").value;
+  if(!nv){h.hidden=false;h.textContent="저장할 봉사자를 골라 주세요.";return}
+  if(nv===f.ov){h.hidden=true;h.textContent="";return}
+  const s=(allSched[nv]||{})[f.d];
+  if(!s){h.hidden=true;h.textContent="";return}
+  if(s.hol){h.hidden=false;h.textContent="‘"+nv+"’ 님은 이날 휴일로 되어 있습니다. 저장하면 휴일 표시가 지워집니다.";return}
+  const at=normPlaces(s.p||"")[0];
+  h.hidden=false;
+  h.textContent="‘"+nv+"’ 님은 이날 "+(at?at.place:"다른 곳")+" 일정("+s.t+")이 있습니다. 저장하면 그 자리에 이 일정이 들어갑니다.";
 }
 function openEdit(name,d){
   const s=S[name][d];
@@ -338,10 +379,17 @@ function save(value,place){
   });
 }
 $("esave").addEventListener("click",()=>{
+  if(target&&target.type==="passign"){saveAssign();return}
   save($("etime").value,$("eplace").value);
 });
-$("edel").addEventListener("click",()=>save("",""));
-$("ecancel").addEventListener("click",()=>{$("edit").hidden=true});
+$("edel").addEventListener("click",()=>{
+  if(target&&target.type==="passign"){deleteAssign();return}
+  save("","");
+});
+$("ecancel").addEventListener("click",()=>{
+  const f=target;$("edit").hidden=true;
+  if(f&&f.type==="passign"&&admin&&view==="place")openDay(f.d);
+});
 
 /* ---------------- 관리자 모드 ---------------- */
 let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
@@ -364,11 +412,17 @@ function setView(k){
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
   const pv=admin&&k==="place";
   $("placeview").hidden=!pv;
-  $("f").hidden=pv;
+  // 관리자 모드에서는 봉사자 조회창을 숨기고, 그 자리에 보기별 칩을 둡니다.
+  $("f").hidden=admin;
+  $("chips").hidden=pv;
+  $("pchips").hidden=!pv;
+  $("addv").hidden=pv;
+  $("delv").hidden=pv;
   if(pv){
     $("result").hidden=true;$("msg").hidden=true;
     drawPlace();
   }else{
+    drawChips();
     if(current)show(current);
     else{$("result").hidden=true}
   }
@@ -506,12 +560,12 @@ function peopleAt(pl,d){
     const s=allSched[n]&&allSched[n][d];
     if(!s||s.hol)return;
     const hit=normPlaces(s.p||"").find(x=>x.place===pl);
-    if(hit)out.push({name:n,t:s.t,sub:hit.sub});
+    if(hit)out.push({name:n,t:s.t,sub:hit.sub,raw:s.p||""});
   });
   return out;
 }
 function drawPlace(){
-  const box=$("places"), cal=$("pcal");
+  const box=$("pchips"), cal=$("pcal");
   const list=placeList();
   box.replaceChildren();cal.replaceChildren();
   if(!list.length){
@@ -521,7 +575,7 @@ function drawPlace(){
   }
   if(list.indexOf(place)<0)place=list[0];
   list.forEach(p=>{
-    const b=el("button",null,p);b.type="button";
+    const b=el("button","chip",p);b.type="button";
     b.setAttribute("aria-pressed",String(p===place));
     b.onclick=()=>{place=p;drawPlace()};
     box.append(b);
@@ -552,8 +606,9 @@ function drawPlace(){
         const today=diff===0?now.getDate():-1;
         if(d===today)c.classList.add("today");
         c.tabIndex=0;
-        c.addEventListener("click",()=>showDay(d));
-        c.addEventListener("keydown",e=>{if(e.key==="Enter")showDay(d)});
+        c.title="누르면 이날 이 장소 일정을 고칩니다";
+        c.addEventListener("click",()=>openDay(d));
+        c.addEventListener("keydown",e=>{if(e.key==="Enter")openDay(d)});
       }else{
         c.style.background="var(--bg)";
       }      cal.append(c);
@@ -563,19 +618,25 @@ function drawPlace(){
 function isHoliday(d){
   return volunteers.some(n=>{const s=allSched[n]&&allSched[n][d];return !!(s&&s.hol)});
 }
-function showDay(d){
+let dayOpen=null;
+function openDay(d){
+  dayOpen=d;
   $("ititle").textContent=dateLabel(d)+(place?" · "+place:"");
   const body=$("ibody");body.replaceChildren();
   const mine=peopleAt(place,d);
-  if(!mine.length)body.append(el("span","none",place+" 일정이 없는 날입니다."));
-  else{
-    const ul=el("ul");
+  if(!mine.length){
+    body.append(el("p","note",place+"에 배정된 봉사자가 없습니다. ‘+ 일정 추가’를 눌러 넣을 수 있습니다."));
+    if(isHoliday(d))body.append(el("p","note","이날은 휴일로 표시되어 있습니다."));
+  }else{
+    const wrap=el("div","plist");
     mine.forEach(x=>{
-      const li=el("li"),b=el("div");
-      b.append(el("span","t",x.t),el("span","p",x.sub?"("+x.sub+")":place));
-      li.append(el("span","d",x.name),b);ul.append(li);
+      const b=el("button","pick");b.type="button";
+      b.append(el("b",null,x.name),el("span",null,x.t+(x.sub?" ("+x.sub+")":"")));
+      b.onclick=()=>openAssign(d,{vol:x.name,t:x.t,raw:x.raw});
+      wrap.append(b);
     });
-    body.append(ul);
+    body.append(wrap);
+    body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다."));
   }
   const others=[];
   volunteers.forEach(n=>{
@@ -593,9 +654,60 @@ function showDay(d){
     });
     body.append(ul);
   }
-  $("info").hidden=false;$("iclose").focus();
+  $("info").hidden=false;$("iadd").focus();
+}
+function openAssign(d,cur){
+  openDialog({type:"passign",d,ov:cur?cur.vol:null},
+    dateLabel(d)+(place?" · "+place:""),
+    cur?cur.t:"",cur?cur.raw:(place||""),{vol:cur?cur.vol:""});
+  $("info").hidden=true;
+}
+function assignBusy(v){["esave","edel"].forEach(i=>$(i).disabled=v)}
+function assignRefresh(d){
+  post("getAllSchedules",[pin])
+    .then(r=>{applyAll(r)})
+    .catch(()=>{})
+    .then(()=>{assignBusy(false);$("edit").hidden=true;if(admin&&view==="place"){drawPlace();openDay(d)}});
+}
+function saveAssign(){
+  const f=target;
+  if(!f||f.type!=="passign")return;
+  const nv=$("evol").value,t=$("etime").value.trim(),pl=$("eplace").value.trim(),ov=f.ov,d=f.d;
+  if(!nv){$("emsg").textContent="봉사자를 선택해 주세요.";return}
+  if(!t){$("emsg").textContent="시간을 입력해 주세요.";return}
+  assignBusy(true);$("emsg").textContent="저장 중…";
+  // 봉사자가 바뀌면 기존 봉사자의 그날 칸을 먼저 비우고 새 봉사자 칸에 저장합니다.
+  const first=(ov&&ov!==nv)?post("saveSchedule",[ov,d,"","",pin]):Promise.resolve({ok:1});
+  first.then(r=>{
+    if(!r||r.error)throw new Error((r&&r.error)||"저장하지 못했습니다.");
+    return post("saveSchedule",[nv,d,t,pl,pin]);
+  }).then(r=>{
+    if(!r||r.error)throw new Error((r&&r.error)||"저장하지 못했습니다.");
+    if(r.days){S[nv]=r.days;allSched[nv]=r.days}
+    $("admmsg").textContent="‘"+nv+"’ 님 "+dateLabel(d)+(pl?" · "+pl:"")+" 저장했습니다.";
+    assignRefresh(d);
+  }).catch(e=>{
+    assignBusy(false);$("emsg").textContent=(e&&e.message)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.";
+    if(admin)loadAll();
+  });
+}
+function deleteAssign(){
+  const f=target;
+  if(!f||f.type!=="passign")return;
+  const who=f.ov||$("evol").value,d=f.d;
+  if(!who){$("edit").hidden=true;openDay(d);return}
+  assignBusy(true);$("emsg").textContent="삭제 중…";
+  post("saveSchedule",[who,d,"","",pin]).then(r=>{
+    if(!r||r.error)throw new Error((r&&r.error)||"삭제하지 못했습니다.");
+    if(r.days){S[who]=r.days;allSched[who]=r.days}
+    $("admmsg").textContent="‘"+who+"’ 님 "+dateLabel(d)+" 일정을 지웠습니다.";
+    assignRefresh(d);
+  }).catch(e=>{
+    assignBusy(false);$("emsg").textContent=(e&&e.message)||"삭제하지 못했습니다.";
+  });
 }
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
+$("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,null)});
 
 /* ---------------- 인쇄 제목 ---------------- */
 window.addEventListener("beforeprint",()=>{
@@ -639,7 +751,7 @@ document.addEventListener("click",e=>{
 let loading=false;
 function refresh(){
   const name=current;
-  if(loading||document.hidden||!$("edit").hidden)return;
+  if(loading||document.hidden||!$("edit").hidden||!$("info").hidden)return;
   if(admin&&view==="place"){loadAll();return}
   if(!name)return;
   loading=true;
