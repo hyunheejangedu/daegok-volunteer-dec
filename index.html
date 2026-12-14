@@ -21,7 +21,14 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#223a2e;--today:#2a4a3a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#223a2e;--today:#2a4a3a;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
-main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:padding-top .22s ease}
+/* 첫 화면(아직 아무것도 조회하지 않은 빈 화면 · `홈`으로 돌아온 화면)에서만
+   제목과 이름 입력창을 화면 위에서 약 1/3 지점에 둡니다.
+   body.home은 syncHome()이 붙이고 떼므로, 조회를 눌러 달력이 뜨거나 관리자 모드로 들어가면
+   곧바로 맨 위(padding-top 28px, 모바일 12px)로 올라가고, [홈]을 누르면 다시 내려옵니다.
+   (인쇄에서는 @media print의 padding:0!important가 이깁니다.) */
+body.home main{padding-top:clamp(90px,28vh,320px)}
+@media (prefers-reduced-motion:reduce){main{transition:none}}
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
    (예전에는 버튼이 main 위에 absolute로 떠 있어 제목과 높낮이가 살짝 어긋났습니다.) */
 .head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:0 0 4px}
@@ -474,7 +481,7 @@ function placeLines(p){
 }
 function show(name){
   const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
-  r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine;
+  r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine; syncHome();
   if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";if(admin)drawChips();return false}
   const dm=dmOf(mine);
   if(!sel)sel={y:dm.y,m:dm.m};
@@ -532,7 +539,11 @@ function show(name){
   return true;
 }
 const clean=()=>$("name").value.normalize("NFC").replace(/\s|님$/g,"");
-function message(text,busy){$("result").hidden=true;const m=$("msg");m.textContent=text;m.hidden=false;m.classList.toggle("busy",!!busy)}
+function message(text,busy){$("result").hidden=true;const m=$("msg");m.textContent=text;m.hidden=false;m.classList.toggle("busy",!!busy);syncHome()}
+/* 첫 화면(빈 화면)인지 — 이때만 제목·검색창을 화면 1/3 지점에 둡니다(body.home).
+   조회 결과(#result)나 안내 문구(#msg)가 뜨거나 관리자 모드로 들어가면 첫 화면이 아닙니다. */
+const atHome=()=>!admin&&!current&&$("result").hidden&&$("msg").hidden;
+function syncHome(){document.body.classList.toggle("home",atHome())}
 let target=null;
 const editing=()=>document.body.classList.contains("editing");
 function editable(node,name,d){
@@ -661,6 +672,7 @@ function goHome(){
   $("msg").textContent="";$("msg").hidden=true;
   // 주소에 ?name=이 남아 있으면 새로 고칠 때 그 사람으로 다시 들어가므로 지웁니다.
   try{const u=new URL(location.href);if(u.search){u.search="";history.replaceState(null,"",u.pathname+u.hash)}}catch(_){}
+  syncHome();  // 첫 화면 → 제목·검색창이 다시 화면 1/3 지점으로 내려옵니다.
 }
 function setView(k){
   admClear();
@@ -682,6 +694,7 @@ function setView(k){
     if(current)show(current);
     else{$("result").hidden=true}
   }
+  syncHome();
 }
 function applyAll(r){
   if(!r||r.error)return false;
@@ -1251,6 +1264,7 @@ function refresh(){
 setInterval(refresh,20000);
 document.addEventListener("visibilitychange",refresh);
 paint();
+syncHome();  // 첫 화면(빈 화면)이면 제목·검색창을 화면 1/3 지점에 둡니다. (?name= 링크는 바로 아래 lookup()이 풀어 줍니다)
 get("getTexts").then(t=>{texts=t||{};paint();if(current)show(current)}).catch(()=>{});
 function lookup(){
   const n=clean();
