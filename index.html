@@ -42,9 +42,6 @@ li:first-child{border-top:0}
 .hol{color:var(--off)}
 li.today{background:var(--soft)}
 li.past{opacity:.5}
-.modes{display:flex;gap:8px;margin:14px 0 4px}
-.modes button{flex:1;padding:8px;background:var(--card);color:var(--fg);border-color:var(--line)}
-.modes button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
 .cal>div{background:var(--card);padding:7px 2px;text-align:center;font-size:13px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .cal .wd{font-weight:700;font-size:14px;background:var(--soft)}
@@ -79,11 +76,11 @@ body.editing [data-day]{cursor:pointer}
 #mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #modehelp{margin:0 0 12px;color:var(--mute);font-size:13px}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
-body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editing #admin [data-key]:hover{outline:none}
+body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing #adminbar [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
 #wrapplace[hidden]{display:none}
 
 /* -------- 관리자 도구 패널 -------- */
-#admin{margin:0 0 16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:grid;gap:10px}
+#admin{margin:0 0 10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:grid;gap:10px}
 .adm-tabs{display:flex;gap:6px}
 .adm-tabs button{flex:1;background:var(--bg);color:var(--fg);border-color:var(--line);padding:8px 4px;font-size:14px}
 .adm-tabs button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
@@ -91,11 +88,13 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;min-width:0}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:500}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
-.adm-row .act{flex:0 0 auto;padding:8px 12px;font-size:13px}
+/* 관리자 버튼 줄 — 상단 박스 바깥, 박스 바로 아래 */
+#adminbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+#adminbar .act{flex:0 0 auto;padding:8px 12px;font-size:13px}
 #addv{background:var(--accent);color:var(--on)}
 #delv{background:var(--card);color:var(--off);border-color:var(--off)}
 #printb{background:var(--bg);color:var(--fg);border-color:var(--line);padding:8px 12px;font-size:13px;margin-left:auto}
-#admmsg{flex:1 1 100%}
+#admmsg{flex:1 1 100%;font-size:13px}
 #placeview{margin-top:4px}
 .places{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .places button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
@@ -106,6 +105,14 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 .cal .sub2{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
 .printonly{display:none}
+
+/* -------- 월 선택 바 (전체 폭) -------- */
+.monthbar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;margin:12px 0 0}
+.monthbar .step{flex:0 0 auto;width:42px;height:42px;padding:0;background:var(--bg);color:var(--fg);border-color:var(--line);font-size:15px;line-height:1;font-weight:700}
+.monthbar .step:disabled{opacity:.35;cursor:default}
+.monthbar select{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;font:400 19px/1.25 var(--display);padding:8px 2px;text-align:center;text-align-last:center;color:var(--fg)}
+.monthbar select:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
 /* -------- 관리자: 장소 칩 · 날짜 편집 -------- */
 select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:var(--card);color:var(--fg);width:100%}
@@ -128,7 +135,7 @@ body.editing .sub{display:none}
   :root{--bg:#fff;--card:#fff;--fg:#000;--mute:#333;--line:#888;--accent:#1f6b52;--on:#fff;--soft:#eee;--off:#000;--date:#f0f0f0}
   html,body{background:#fff!important;color:#000!important}
   main{max-width:none;width:100%;margin:0;padding:0}
-  #mode,#modehelp,#f,#msg,#admin,.modes,.places,#ptitle,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  #mode,#modehelp,#f,#msg,#admin,#adminbar,.monthbar,#pbar,.monthnote,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 22px/1.3 var(--display);margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #000}
   #result,#placeview{margin:0}
@@ -163,7 +170,7 @@ body.editing .sub{display:none}
 <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
 <h1 data-key="title"></h1>
 <p class="sub" data-key="sub"></p>
-<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 봉사자별 보기는 날짜 칸에서 시간·장소를, 장소별 달력은 날짜 칸에서 봉사자·시간을 고칩니다.</p>
+<p id="modehelp" hidden>제목·문구에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 봉사자별 보기는 날짜 칸에서 시간·장소를, 장소별 달력은 날짜 칸에서 봉사자·시간을 고칩니다. 봉사자 이름은 그 봉사자 칩을 한 번 더 누르면 바꿀 수 있습니다.</p>
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
 
@@ -175,15 +182,19 @@ body.editing .sub{display:none}
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자"></span>
     <span class="chips" id="pchips" aria-label="장소 선택" hidden></span>
-    <button type="button" class="act" id="addv">+ 봉사자 추가</button>
-    <button type="button" class="act" id="delv" disabled>삭제</button>
-    <button type="button" class="act" id="printb">🖨️ 인쇄</button>
-    <p id="admmsg" role="status"></p>
   </div>
 </section>
 
+<div id="adminbar" hidden aria-label="관리자 버튼">
+  <button type="button" class="act" id="addv">+ 봉사자 추가</button>
+  <button type="button" class="act" id="delv" disabled>삭제</button>
+  <button type="button" class="act" id="printb">🖨️ 인쇄</button>
+  <p id="admmsg" role="status"></p>
+</div>
+
 <section id="placeview" hidden aria-label="장소별 달력">
-  <h2 id="ptitle"></h2>
+  <div id="pbar"></div>
+  <p id="pnote" class="monthnote" hidden>해당 월의 등록된 일정이 없습니다.</p>
   <div class="cal pcal" id="pcal"></div>
 </section>
 
@@ -246,75 +257,91 @@ let Y=2026,M=12;
 const day=d=>d+"일("+W[new Date(Y,M-1,d).getDay()]+")";
 const dateLabel=d=>{const x=new Date(Y,M-1,d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+W[x.getDay()]+")"};
 const DEF={title:"2026 대곡초 봉사자 시간표",sub:"이름을 입력하면 본인 일정이 나옵니다.",go:"조회",
-  suffix:"님",next1:"다음",today1:"오늘",next2:"일정",cal:"달력",list:"목록",holiday:"휴일",none:"일정 없음",
+  suffix:"님",next1:"다음",today1:"오늘",next2:"일정",holiday:"휴일",none:"일정 없음",
   wd0:"월",wd1:"화",wd2:"수",wd3:"목",wd4:"금"};
 let texts={}, current="";
 const tx=k=>texts[k]||DEF[k];
 const keyed=(tag,cls,k)=>{const e=el(tag,cls,tx(k));e.dataset.key=k;return e};
 const paint=()=>document.querySelectorAll("[data-key]").forEach(e=>e.textContent=tx(e.dataset.key));
+/* ---------------- 보는 달 (월 선택) ---------------- */
+// 화면에 보는 달입니다. 봉사자를 바꾸면 그 사람 시간표의 달로 돌아갑니다.
+let sel=null;
+// 시트 탭이 담고 있는 달 (12월 시간표면 {y:2026,m:12})
+function dmOf(days){const m=(days&&days[0]&&days[0].month)||12;return {y:m>=9?2026:2027,m:m}}
+const mname=o=>o.y+"년 "+o.m+"월";
+// 지금 달부터 6개월까지 고를 수 있습니다.
+const MS=6;
+function monthOptions(dm){
+  const out=[];let y=dm.y,m=dm.m;
+  for(let i=0;i<MS;i++){out.push({y:y,m:m});if(++m>12){m=1;y++}}
+  return out;
+}
+function monthBar(dm,redraw){
+  const bar=el("div","monthbar"), opts=monthOptions(dm);
+  let idx=opts.findIndex(o=>sel&&o.y===sel.y&&o.m===sel.m);
+  if(!sel||idx<0){sel={y:dm.y,m:dm.m};idx=0}
+  const prev=el("button","step","◀"), next=el("button","step","▶"), pick=el("select");
+  prev.type="button";next.type="button";
+  prev.setAttribute("aria-label","이전 달");next.setAttribute("aria-label","다음 달");
+  pick.setAttribute("aria-label","보는 달");
+  opts.forEach((o,i)=>{const op=el("option",null,mname(o));op.value=String(i);pick.append(op)});
+  pick.value=String(idx);
+  pick.addEventListener("change",()=>{sel=opts[Number(pick.value)]||{y:dm.y,m:dm.m};redraw()});
+  prev.disabled=idx<=0;next.disabled=idx>=opts.length-1;
+  prev.addEventListener("click",()=>{if(idx>0){sel=opts[idx-1];redraw()}});
+  next.addEventListener("click",()=>{if(idx<opts.length-1){sel=opts[idx+1];redraw()}});
+  bar.append(prev,pick,next);
+  return bar;
+}
 function show(name){
   const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
   r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine;
   if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";if(admin)drawChips();return false}
-  M=(mine[0]&&mine[0].month)||12;Y=M>=9?2026:2027;
+  const dm=dmOf(mine);
+  if(!sel)sel={y:dm.y,m:dm.m};
+  Y=sel.y;M=sel.m;
+  // 시트에 이 달 일정이 있는지 (없으면 빈 달력과 안내만 보여 줍니다)
+  const onData=sel.y===dm.y&&sel.m===dm.m;
   const last=new Date(Y,M,0).getDate(), now=new Date(), diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
   const today=diff===0?now.getDate():(diff<0?1:99);
-  
   const weeks=[];
   for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
-  const head=el("h2"), who=el("span",null,name);who.dataset.rename=name;
-  head.append(who," ",keyed("span",null,"suffix")," · "+M+"월");r.append(head);
-  const nx=Object.keys(mine).map(Number).sort((a,b)=>a-b).find(d=>d>=1&&d>=today&&d<=last&&!mine[d].hol);
-  if(nx){
-    const s=mine[nx], b=el("div","next");
-    const col=(cls,...items)=>{const c=el("div",cls);items.forEach(([tag,text,k])=>{const n=el(tag,null,text);if(k)n.dataset.key=k;c.append(n)});b.append(c)};
-    const k=nx===today?"today1":"next1";col("label",["b",tx(k),k],["b",tx("next2"),"next2"]);
-    col("date",["b",M+"월 "+nx+"일"],["span","("+W[new Date(Y,M-1,nx).getDay()]+"요일)"]);
-    col("time",["b",s.t],["span",s.p.replace(/ · (.+)$/," ($1)")],...(s.n?[["span",s.n]]:[]));
-    editable(b,name,nx);r.append(b);
+  if(onData){
+    const nx=Object.keys(mine).map(Number).sort((a,b)=>a-b).find(d=>d>=1&&d>=today&&d<=last&&!mine[d].hol);
+    if(nx){
+      const s=mine[nx], b=el("div","next");
+      const col=(cls,...items)=>{const c=el("div",cls);items.forEach(([tag,text,k])=>{const n=el(tag,null,text);if(k)n.dataset.key=k;c.append(n)});b.append(c)};
+      const k=nx===today?"today1":"next1";col("label",["b",tx(k),k],["b",tx("next2"),"next2"]);
+      col("date",["b",M+"월 "+nx+"일"],["span","("+W[new Date(Y,M-1,nx).getDay()]+"요일)"]);
+      col("time",["b",s.t],["span",s.p.replace(/ · (.+)$/," ($1)")],...(s.n?[["span",s.n]]:[]));
+      editable(b,name,nx);r.append(b);
+    }
   }
-  const modes=el("div","modes"), list=el("div"), cal=el("div","cal");
-  const btns=["cal","list"].map(k=>{const b=keyed("button",null,k);b.type="button";b.onclick=()=>setMode(k);modes.append(b);return [k,b]});
-  function setMode(k){
-    list.hidden=k==="cal";cal.hidden=k!=="cal";
-    btns.forEach(([key,b])=>b.setAttribute("aria-pressed",key===k));
-    try{localStorage.setItem("view",k)}catch(_){}
-  }
+  r.append(monthBar(dm,()=>show(name)));
+  if(!onData)r.append(el("p","monthnote","해당 월의 등록된 일정이 없습니다."));
+  const cal=el("div","cal");
   for(let i=0;i<5;i++)cal.append(keyed("div","wd","wd"+i));
   for(const mon of weeks){
     for(let d=mon;d<mon+5;d++){
       const inMonth=d>=1&&d<=last, c=el("div","cell"+(!inMonth?"":d===today?" today":d<today?" past":""));
       if(inMonth){
         c.append(el("span","num",d));
-        editable(c,name,d);
-        const s=mine[d];
-        if(s&&s.hol)c.append(keyed("span","hol","holiday"));
-        else if(s){
-          const [a,z]=s.t.split("~");
-          c.append(el("span","time",a),el("span","time","~"+z));
-          s.p.split(" · ").forEach(x=>c.append(el("span","place",x)));
-          if(s.n)c.append(el("span","place",s.n));
+        if(onData){
+          editable(c,name,d);
+          const s=mine[d];
+          if(s&&s.hol)c.append(keyed("span","hol","holiday"));
+          else if(s){
+            const [a,z]=s.t.split("~");
+            c.append(el("span","time",a),el("span","time","~"+z));
+            s.p.split(" · ").forEach(x=>c.append(el("span","place",x)));
+            if(s.n)c.append(el("span","place",s.n));
+          }
         }
-      }else if(d===last+1){editable(c,name,d);if(mine[d]&&mine[d].hol)c.append(keyed("span","hol","holiday"))}
+      }else if(onData&&d===last+1){editable(c,name,d);if(mine[d]&&mine[d].hol)c.append(keyed("span","hol","holiday"))}
       cal.append(c);
     }
   }
-  r.append(modes,list,cal);
-  let saved="cal";try{saved=localStorage.getItem("view")||"cal"}catch(_){}
-  setMode(saved);
-  weeks.map(mon=>[Math.max(mon,1),Math.min(mon+4,last)]).forEach(([a,z],i)=>{
-    DEF["week"+(i+1)]=(i+1)+"주차 · "+a+"일~"+z+"일";
-    list.append(keyed("h3",null,"week"+(i+1)));
-    const ul=el("ul");
-    for(let d=a;d<=z;d++){
-      const li=el("li",d===today?"today":d<today?"past":""), box=el("div"), s=mine[d];
-      if(s&&s.hol)box.append(keyed("span","hol","holiday"));
-      else if(s){box.append(el("span","t",s.t),el("span","p",s.p));if(s.n)box.append(el("span","p",s.n))}
-      else box.append(keyed("span","none","none"));
-      li.append(el("span","d",day(d)),box);ul.append(li);editable(li,name,d);
-    }
-    list.append(ul);
-  });
+  r.append(cal);
   if(admin)drawChips();
   return true;
 }
@@ -433,6 +460,7 @@ function setAdmin(on){
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("modehelp").hidden=!on;
   $("admin").hidden=!on;
+  $("adminbar").hidden=!on;
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
   if(on){admReset();setView(view);loadAll()}
   else{setView("person")}
@@ -482,8 +510,13 @@ function drawChips(){
     b.setAttribute("aria-pressed",String(n===current));
     b.onclick=()=>{
       admClear();
+      // 이미 그 사람 시간표를 보고 있을 때 칩을 한 번 더 누르면 이름을 바꿉니다.
+      if(admin&&view==="person"&&n===current){
+        openDialog({type:"name",name:n},"이름 바꾸기 (시트 탭도 바뀝니다)",n);return;
+      }
       setView("person");$("name").value=n;
       try{localStorage.setItem("name",n)}catch(_){}
+      sel=null;  // 봉사자를 바꾸면 그 사람 시간표의 달로 다시 맞춥니다.
       if(S[n])show(n);else{$("result").hidden=true;lookup()}
     };
     box.append(b);
@@ -600,8 +633,9 @@ function drawPlace(){
   const box=$("pchips"), cal=$("pcal");
   const list=placeList();
   box.replaceChildren();cal.replaceChildren();
+  $("pnote").hidden=true;
   if(!list.length){
-    $("ptitle").textContent="장소별 달력";
+    $("pbar").replaceChildren();
     cal.append(el("div","cell","표시할 장소가 없습니다."));
     return;
   }
@@ -612,10 +646,11 @@ function drawPlace(){
     b.onclick=()=>{admClear();place=p;drawPlace()};
     box.append(b);
   });
-  const any=allSched[volunteers[0]]||{};
-  M=(any[0]&&any[0].month)||12;Y=M>=9?2026:2027;
-  // 상단 <h1>과 겹치지 않도록 장소별 달력 제목에는 봉사자별 보기와 같은 형식(장소 · 월)만 씁니다.
-  $("ptitle").textContent=place+" · "+M+"월";
+  const dm=dmOf(allSched[volunteers[0]]||{});
+  $("pbar").replaceChildren(monthBar(dm,drawPlace));
+  const onData=sel.y===dm.y&&sel.m===dm.m;
+  Y=sel.y;M=sel.m;
+  $("pnote").hidden=onData;
   const last=new Date(Y,M,0).getDate();
   const weeks=[];
   for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
@@ -625,7 +660,7 @@ function drawPlace(){
       const c=el("div","cell");
       if(d>=1&&d<=last){
         c.append(el("span","num",d));
-        const ps=peopleAt(place,d);
+        const ps=onData?peopleAt(place,d):[];
         if(ps.length){
           ps.forEach(x=>{
             c.append(el("span","who",x.name));
@@ -637,16 +672,18 @@ function drawPlace(){
             c.append(w);
             if(x.sub)c.append(el("span","sub2","("+x.sub+")"));
           });
-        }else if(isHoliday(d)){
+        }else if(onData&&isHoliday(d)){
           c.append(el("span","hol",tx("holiday")));
         }
         const now=new Date(),diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
         const today=diff===0?now.getDate():-1;
         if(d===today)c.classList.add("today");
-        c.tabIndex=0;
-        c.title="누르면 이날 이 장소 일정을 고칩니다";
-        c.addEventListener("click",()=>openDay(d));
-        c.addEventListener("keydown",e=>{if(e.key==="Enter")openDay(d)});
+        if(onData){
+          c.tabIndex=0;
+          c.title="누르면 이날 이 장소 일정을 고칩니다";
+          c.addEventListener("click",()=>openDay(d));
+          c.addEventListener("keydown",e=>{if(e.key==="Enter")openDay(d)});
+        }
       }else{
         c.style.background="var(--bg)";
       }      cal.append(c);
@@ -780,7 +817,7 @@ document.addEventListener("click",e=>{
   const text=e.target.closest("[data-key]"), who=e.target.closest("[data-rename]");
   if(!text&&!who)return;
   // 검색·보기 전환·관리자 도구는 문구 수정 대신 원래 기능대로 동작하게 둠
-  if(!who&&e.target.closest("#f,.modes,#admin,.places"))return;
+  if(!who&&e.target.closest("#f,#admin,#adminbar,.monthbar"))return;
   e.preventDefault();e.stopPropagation();
   if(who)openDialog({type:"name",name:who.dataset.rename},"이름 바꾸기 (시트 탭도 바뀜)",who.dataset.rename);
   else openDialog({type:"text",key:text.dataset.key},"문구 바꾸기",tx(text.dataset.key));
@@ -814,6 +851,7 @@ function lookup(){
     .then(days=>{
       $("go").disabled=false;
       if(days)S[n]=days;else delete S[n];
+      sel=null;  // 다른 이름을 조회하면 그 사람 시간표의 달부터 보여 줍니다.
       if(show(n)){try{localStorage.setItem("name",n)}catch(_){}$("name").blur()}
     })
     .catch(()=>{$("go").disabled=false;message("시간표를 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.")});
