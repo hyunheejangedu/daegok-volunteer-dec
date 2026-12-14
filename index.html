@@ -1,513 +1,320 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>12월 늘봄 봉사자 시간표</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: #f4f6fa;
-      color: #1e293b;
-      line-height: 1.45;
-      padding: 18px 12px 40px;
-      -webkit-text-size-adjust: 100%;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .header { text-align: center; margin-bottom: 16px; }
-    .badge {
-      display: inline-block;
-      background: #e0edff;
-      color: #1d4ed8;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-    h1 { font-size: 20px; font-weight: 800; color: #0f172a; }
-    .sub { font-size: 13px; color: #64748b; margin-top: 3px; }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      padding: 10px 4px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #334155;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .tab-btn.active {
-      background: #2563eb;
-      border-color: #2563eb;
-      color: #ffffff;
-    }
-
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .view-group {
-      display: inline-flex;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 3px;
-    }
-    .view-btn {
-      border: none;
-      background: transparent;
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .view-btn.active {
-      background: #e0edff;
-      color: #1d4ed8;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      overflow: hidden;
-      border: 1px solid #e2e8f0;
-    }
-
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: 44px repeat(5, minmax(0, 1fr));
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .cal-weekday {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #64748b;
-      padding: 8px 2px;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-    .cal-week-label {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      font-size: 10.5px;
-      color: #94a3b8;
-      font-weight: 700;
-      padding-top: 7px;
-      border-right: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
-      background: #fbfcfe;
-    }
-    .cal-cell {
-      min-width: 0;
-      min-height: 82px;
-      padding: 6px 5px;
-      border-right: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      cursor: pointer;
-      background: #ffffff;
-    }
-    .cal-cell:nth-child(6n) { border-right: none; }
-    .cal-cell.blank { background: #f8fafc; cursor: default; }
-    .cal-cell.is-work { background: #f0f7ff; }
-    .cal-cell.is-holiday { background: #fef2f2; }
-    .cal-cell.is-today { box-shadow: inset 0 0 0 2px #f59e0b; }
-    .cal-cell.is-selected { box-shadow: inset 0 0 0 2px #2563eb; }
-    .cal-cell.is-today.is-selected { box-shadow: inset 0 0 0 2px #2563eb, 0 0 0 2px #fde68a inset; }
-
-    .cal-day-num {
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .cal-cell.is-holiday .cal-day-num { color: #dc2626; }
-    .today-dot {
-      display: inline-block;
-      background: #f59e0b;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 700;
-      border-radius: 999px;
-      padding: 1px 4px;
-      line-height: 1.3;
-    }
-    .cal-time {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #1d4ed8;
-      word-break: keep-all;
-    }
-    .cal-place {
-      font-size: 10.5px;
-      color: #334155;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-    .cal-off { font-size: 11px; color: #94a3b8; }
-    .cal-holiday { font-size: 11px; font-weight: 700; color: #dc2626; }
-
-    .detail-box {
-      margin-top: 12px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 13px 15px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .detail-date {
-      font-size: 13px;
-      font-weight: 800;
-      color: #1d4ed8;
-      margin-bottom: 4px;
-    }
-    .detail-text {
-      font-size: 14.5px;
-      color: #0f172a;
-      white-space: pre-line;
-      font-weight: 500;
-    }
-
-    .day-item {
-      display: flex;
-      gap: 12px;
-      padding: 12px 16px;
-      border-top: 1px solid #e2e8f0;
-      align-items: flex-start;
-    }
-    .day-item:first-child { border-top: none; }
-    .date-box {
-      min-width: 78px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #1e40af;
-    }
-    .work-box {
-      flex: 1;
-      font-size: 14px;
-      color: #0f172a;
-      white-space: pre-line;
-    }
-    .off { color: #94a3b8; }
-    .status {
-      text-align: center;
-      padding: 28px 12px;
-      color: #64748b;
-      font-size: 14px;
-    }
-    .status button {
-      margin-top: 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #1d4ed8;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 7px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .footer {
-      text-align: center;
-      font-size: 11.5px;
-      color: #94a3b8;
-      margin-top: 16px;
-      line-height: 1.6;
-    }
-    @media (min-width: 640px) {
-      .cal-cell { min-height: 98px; padding: 8px; }
-      .cal-time, .cal-place { font-size: 12px; }
-    }
-    @media (max-width: 480px) {
-      .cal-weekdays { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .cal-weekdays .cal-weekday:first-child { display: none; }
-      .cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .cal-week-label { display: none; }
-      .cal-cell:nth-child(6n) { border-right: 1px solid #e2e8f0; }
-      .cal-cell:nth-child(5n) { border-right: none; }
-      .cal-cell { min-height: 74px; padding: 5px 3px; }
-      .cal-time, .cal-place { font-size: 10px; }
-      .tab-btn { font-size: 13px; padding: 9px 2px; }
-      .date-box { min-width: 68px; font-size: 12.5px; }
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="header">
-      <div class="badge">대곡초 늘봄교실 · 2026년 12월</div>
-      <h1>12월 봉사자 시간표</h1>
-      <p class="sub">이름을 선택하면 12월 달력으로 근무 일정을 바로 확인할 수 있습니다.</p>
-    </div>
-
-    <div class="tabs" id="tabs"></div>
-
-    <div class="toolbar" id="toolbar" style="display:none;">
-      <div class="card-title" id="cardTitle"></div>
-      <div class="view-group">
-        <button class="view-btn active" data-view="calendar" onclick="setView('calendar')">달력 보기</button>
-        <button class="view-btn" data-view="list" onclick="setView('list')">목록 보기</button>
-      </div>
-    </div>
-
-    <div class="card" id="result">
-      <div class="status">시간표를 불러오는 중입니다...</div>
-    </div>
-    <div class="detail-box" id="detailBox" style="display:none;"></div>
-
-    <div class="footer" id="footer"></div>
-  </div>
-
-  <script>
-    // 12월 봉사자 시간표 JSON API (Apps Script 웹 앱 · 읽기 전용)
-    var API_URL = 'https://script.google.com/macros/s/AKfycbw1X4JNC-Dbr432uSE2sAGfMkVS3PMe8Iu-efk4ML11qLl0AapnSLRjYHR30w6QJVOZCQ/exec';
-
-    var WEEKDAYS = ['월', '화', '수', '목', '금'];
-    var YEAR = 2026;
-    var MONTH = 12; // 1~12
-
-    var ALL = null;            // API 응답 전체
-    var currentName = null;    // 선택된 봉사자
-    var currentView = 'calendar';
-    var selectedDay = null;
-
-    function $(id) { return document.getElementById(id); }
-
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function classify(text) {
-      var t = String(text == null ? '' : text).trim();
-      if (!t) return 'empty';
-      if (t.toLowerCase() === 'x') return 'off';
-      if (t.indexOf('휴일') !== -1) return 'holiday';
-      return 'work';
-    }
-
-    function todayDay() {
-      var now = new Date();
-      if (now.getFullYear() === YEAR && now.getMonth() + 1 === MONTH) return now.getDate();
-      return -1;
-    }
-
-    function findVolunteer(name) {
-      if (!ALL || !ALL.data) return null;
-      for (var i = 0; i < ALL.data.length; i++) {
-        if (ALL.data[i].name === name) return ALL.data[i];
-      }
-      return null;
-    }
-
-    function renderTabs(names) {
-      var html = '';
-      for (var i = 0; i < names.length; i++) {
-        var n = names[i];
-        html += '<button class="tab-btn" data-name="' + escapeHtml(n) + '" onclick="selectName(\'' + escapeHtml(n) + '\')">' + escapeHtml(n) + '</button>';
-      }
-      $('tabs').innerHTML = html;
-    }
-
-    function setActive(name) {
-      var btns = document.querySelectorAll('.tab-btn');
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('active', btns[i].getAttribute('data-name') === name);
-      }
-    }
-
-    function setView(view) {
-      currentView = view;
-      var btns = document.querySelectorAll('.view-btn');
-      for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('active', btns[i].getAttribute('data-view') === view);
-      }
-      renderCurrent();
-    }
-
-    function selectName(name) {
-      if (!findVolunteer(name)) return;
-      currentName = name;
-      selectedDay = null;
-      setActive(name);
-      $('toolbar').style.display = 'flex';
-      $('cardTitle').textContent = name + ' 님 ' + (ALL.month || '12월') + ' 근무 일정';
-      renderCurrent();
-      try {
-        var url = location.pathname + '?name=' + encodeURIComponent(name);
-        history.replaceState(null, '', url);
-      } catch (e) { /* file:// 등에서는 무시 */ }
-    }
-
-    function renderCurrent() {
-      if (!ALL || !currentName) return;
-      var vol = findVolunteer(currentName);
-      var box = $('result');
-      var detailBox = $('detailBox');
-
-      if (!vol || !vol.ok) {
-        $('toolbar').style.display = 'none';
-        box.innerHTML = '<div class="status">' + escapeHtml((vol && vol.message) || '시간표를 불러오지 못했습니다.') + '</div>';
-        return;
-      }
-
-      if (currentView === 'list') {
-        detailBox.style.display = 'none';
-        var html = '';
-        for (var i = 0; i < vol.list.length; i++) {
-          var item = vol.list[i];
-          var kind = classify(item.content);
-          var display = kind === 'empty' ? '일정 없음' : (kind === 'off' ? '휴무 (X)' : item.content);
-          html += '<div class="day-item">'
-            + '<div class="date-box">' + MONTH + '/' + item.date + ' (' + item.day + ')</div>'
-            + '<div class="work-box ' + (kind === 'work' ? '' : 'off') + '">' + escapeHtml(display) + '</div>'
-            + '</div>';
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>봉사자 시간표</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun&#43;Dodum&amp;family=Noto&#43;Sans&#43;KR:wght@400;500;700&amp;display=swap">
+<style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<style>
+ 
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;
+--display:"Gowun Dodum","Noto Sans KR",sans-serif;--body:"Noto Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:400 28px/1.3 var(--display);margin:0 0 4px;padding-right:48px}
+h2{font:400 20px var(--display);margin:0}
+.sub{color:var(--mute);margin:0 0 20px}
+#f{display:flex;gap:8px}
+input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
+input{flex:1;min-width:0;background:var(--card);color:var(--fg)}
+button{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#msg{color:var(--off);margin:10px 0 0}
+#result{margin-top:28px}
+.next{color:var(--fg);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.5fr) minmax(0,2.5fr);text-align:center;font-size:13px;line-height:1.5}
+.next>div{display:flex;flex-direction:column;justify-content:center;padding:10px 4px;word-break:keep-all;overflow-wrap:anywhere}
+.next .label{background:var(--accent);color:var(--on)}
+.next .date,.next .time{background:var(--date)}
+.next .time{border-left:1px solid var(--card)}
+.next b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.next .time b{font-size:17px}
+h3{font-size:13px;color:var(--mute);font-weight:500;margin:20px 0 6px}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+li:first-child{border-top:0}
+.d{font-weight:500}
+.t{font-weight:700;font-variant-numeric:tabular-nums;font-size:18px}
+.p{color:var(--mute);font-size:14px;display:block}
+.none{color:var(--mute);font-size:14px}
+.hol{color:var(--off)}
+li.today{background:var(--soft)}
+li.past{opacity:.5}
+.modes{display:flex;gap:8px;margin:14px 0 4px}
+.modes button{flex:1;padding:8px;background:var(--card);color:var(--fg);border-color:var(--line)}
+.modes button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.cal>div{background:var(--card);padding:6px 2px;text-align:center;font-size:11px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.cal .wd{font-weight:700;font-size:13px;background:var(--soft)}
+.cal .cell{min-height:92px}
+.cal .num{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.cal .time{display:block;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.cal .place{display:block;color:var(--mute);margin-top:2px}
+.cal .today{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .past>*{opacity:.5}
+body.editing [data-day]{cursor:pointer}
+[data-day]:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#edit{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#edit>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px;box-sizing:border-box}
+#edit label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#edit input{width:100%;box-sizing:border-box;background:var(--bg)}
+#edit .row{display:flex;gap:8px}
+#edit .row button{flex:1;padding:10px 4px}
+#edit button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+#emsg,#amsg{color:var(--off);margin:0;font-size:14px}
+#auth{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+#auth>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px}
+#auth label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#auth input{width:100%;background:var(--bg)}
+#auth .row{display:flex;gap:8px}
+#auth .row button{flex:1;padding:10px 4px}
+#auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+#mode{position:absolute;top:24px;right:max(16px,env(safe-area-inset-right,0px));width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--fg);border-color:var(--line);font-size:18px;line-height:1}
+#mode[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}
+#modehelp{margin:0 0 12px;color:var(--mute);font-size:13px}
+body.editing [data-key],body.editing [data-rename]{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
+#wrapplace[hidden]{display:none}
+</style>
+</head><body>
+<main>
+<button type="button" id="mode" aria-pressed="false" aria-label="수정 모드 켜기">✏️</button>
+<h1 data-key="title"></h1>
+<p class="sub" data-key="sub"></p>
+<p id="modehelp" hidden>점선 표시를 누르면 문구와 이름을 고칠 수 있습니다. 시간과 장소는 날짜 칸을 누르세요.</p>
+<div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
+<p id="msg" role="status" hidden></p>
+<section id="result" hidden></section>
+</main>
+<div id="edit" hidden><div role="dialog" aria-modal="true" aria-labelledby="etitle">
+<h2 id="etitle"></h2>
+<label><span id="elabel">시간</span><input id="etime"></label>
+<label id="wrapplace">장소<input id="eplace" placeholder="예: 돌봄1"></label>
+<p id="emsg" role="status"></p>
+<div class="row"><button type="button" id="esave">저장</button><button type="button" class="plain" id="edel">삭제</button><button type="button" class="plain" id="ecancel">돌아가기</button></div>
+</div></div>
+<div id="auth" hidden><div role="dialog" aria-modal="true" aria-labelledby="atitle">
+<h2 id="atitle">수정 암호 확인</h2>
+<label>암호를 입력하면 수정할 수 있습니다.<input id="apin" type="password" autocomplete="off"></label>
+<p id="amsg" role="status"></p>
+<div class="row"><button type="button" id="aok">확인</button><button type="button" class="plain" id="acancel">돌아가기</button></div>
+</div></div>
+<script>
+const S={}; 
+const API="https://script.google.com/macros/s/AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg/exec";
+const apiJson=(url,opt)=>fetch(url,Object.assign({cache:"no-store",redirect:"follow"},opt||{}))
+  .then(res=>{if(!res.ok)throw new Error("HTTP "+res.status);return res.text()})
+  .then(t=>{try{return JSON.parse(t)}catch(_){throw new Error("응답을 읽지 못했습니다.")}});
+function get(fn,params){
+  const u=new URL(API);u.searchParams.set("fn",fn);
+  Object.keys(params||{}).forEach(k=>u.searchParams.set(k,params[k]));
+  return apiJson(u.toString());
+}
+function post(fn,args){
+  return apiJson(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args})});
+}
+const W="일월화수목금토";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+let Y=2026,M=12;
+const day=d=>d+"일("+W[new Date(Y,M-1,d).getDay()]+")";
+const dateLabel=d=>{const x=new Date(Y,M-1,d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+W[x.getDay()]+")"};
+const DEF={title:"봉사자 시간표",sub:"이름을 입력하면 본인 일정이 나옵니다.",go:"조회",
+  suffix:"님",next1:"다음",today1:"오늘",next2:"일정",cal:"달력",list:"목록",holiday:"휴일",none:"일정 없음",
+  wd0:"월",wd1:"화",wd2:"수",wd3:"목",wd4:"금"};
+let texts={}, current="";
+const tx=k=>texts[k]||DEF[k];
+const keyed=(tag,cls,k)=>{const e=el(tag,cls,tx(k));e.dataset.key=k;return e};
+const paint=()=>document.querySelectorAll("[data-key]").forEach(e=>e.textContent=tx(e.dataset.key));
+function show(name){
+  const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
+  r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine;
+  if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";return false}
+  M=(mine[0]&&mine[0].month)||12;Y=M>=9?2026:2027;
+  const last=new Date(Y,M,0).getDate(), now=new Date(), diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
+  const today=diff===0?now.getDate():(diff<0?1:99);
+  
+  const weeks=[];
+  for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
+  const head=el("h2"), who=el("span",null,name);who.dataset.rename=name;
+  head.append(who," ",keyed("span",null,"suffix")," · "+M+"월");r.append(head);
+  const nx=Object.keys(mine).map(Number).sort((a,b)=>a-b).find(d=>d>=1&&d>=today&&d<=last&&!mine[d].hol);
+  if(nx){
+    const s=mine[nx], b=el("div","next");
+    const col=(cls,...items)=>{const c=el("div",cls);items.forEach(([tag,text,k])=>{const n=el(tag,null,text);if(k)n.dataset.key=k;c.append(n)});b.append(c)};
+    const k=nx===today?"today1":"next1";col("label",["b",tx(k),k],["b",tx("next2"),"next2"]);
+    col("date",["b",M+"월 "+nx+"일"],["span","("+W[new Date(Y,M-1,nx).getDay()]+"요일)"]);
+    col("time",["b",s.t],["span",s.p.replace(/ · (.+)$/," ($1)")],...(s.n?[["span",s.n]]:[]));
+    editable(b,name,nx);r.append(b);
+  }
+  const modes=el("div","modes"), list=el("div"), cal=el("div","cal");
+  const btns=["cal","list"].map(k=>{const b=keyed("button",null,k);b.type="button";b.onclick=()=>setMode(k);modes.append(b);return [k,b]});
+  function setMode(k){
+    list.hidden=k==="cal";cal.hidden=k!=="cal";
+    btns.forEach(([key,b])=>b.setAttribute("aria-pressed",key===k));
+    try{localStorage.setItem("view",k)}catch(_){}
+  }
+  for(let i=0;i<5;i++)cal.append(keyed("div","wd","wd"+i));
+  for(const mon of weeks){
+    for(let d=mon;d<mon+5;d++){
+      const inMonth=d>=1&&d<=last, c=el("div","cell"+(!inMonth?"":d===today?" today":d<today?" past":""));
+      if(inMonth){
+        c.append(el("span","num",d));
+        editable(c,name,d);
+        const s=mine[d];
+        if(s&&s.hol)c.append(keyed("span","hol","holiday"));
+        else if(s){
+          const [a,z]=s.t.split("~");
+          c.append(el("span","time",a),el("span","time","~"+z));
+          s.p.split(" · ").forEach(x=>c.append(el("span","place",x)));
+          if(s.n)c.append(el("span","place",s.n));
         }
-        box.innerHTML = html;
-        return;
-      }
-
-      // 달력 보기
-      var byDay = {};
-      var firstWork = null;
-      for (var j = 0; j < vol.list.length; j++) {
-        var it = vol.list[j];
-        byDay[it.date] = it;
-        if (firstWork === null && classify(it.content) === 'work') firstWork = it.date;
-      }
-      var td = todayDay();
-      if (selectedDay === null || !byDay[selectedDay]) {
-        selectedDay = byDay[td] ? td : (firstWork !== null ? firstWork : 1);
-      }
-
-      var html2 = '<div class="cal-weekdays"><div class="cal-weekday"></div>';
-      for (var w = 0; w < 5; w++) html2 += '<div class="cal-weekday">' + WEEKDAYS[w] + '</div>';
-      html2 += '</div><div class="cal-grid">';
-
-      var weeks = vol.weeks || [];
-      for (var wi = 0; wi < weeks.length; wi++) {
-        html2 += '<div class="cal-week-label">' + (wi + 1) + '주</div>';
-        for (var d = 0; d < 5; d++) {
-          var cell = weeks[wi][d];
-          if (!cell) {
-            html2 += '<div class="cal-cell blank"></div>';
-            continue;
-          }
-          var kindC = classify(cell.content);
-          var cls = 'cal-cell'
-            + (kindC === 'work' ? ' is-work' : '')
-            + (kindC === 'holiday' ? ' is-holiday' : '')
-            + (cell.date === td ? ' is-today' : '')
-            + (cell.date === selectedDay ? ' is-selected' : '');
-          html2 += '<div class="' + cls + '" onclick="selectDay(' + cell.date + ')">';
-          html2 += '<div class="cal-day-num">' + cell.date + (cell.date === td ? '<span class="today-dot">오늘</span>' : '') + '</div>';
-          if (kindC === 'empty') {
-            html2 += '<div class="cal-off">-</div>';
-          } else if (kindC === 'off') {
-            html2 += '<div class="cal-off">휴무</div>';
-          } else if (kindC === 'holiday') {
-            html2 += '<div class="cal-holiday">' + escapeHtml(cell.content) + '</div>';
-          } else {
-            var lines = String(cell.content).split(/\r?\n/);
-            for (var li = 0; li < lines.length; li++) {
-              var line = lines[li].trim();
-              if (!line) continue;
-              html2 += '<div class="' + (li === 0 ? 'cal-time' : 'cal-place') + '">' + escapeHtml(line) + '</div>';
-            }
-          }
-          html2 += '</div>';
-        }
-      }
-      html2 += '</div>';
-      box.innerHTML = html2;
-
-      var sel = byDay[selectedDay];
-      if (sel) {
-        var kindS = classify(sel.content);
-        var displayS = kindS === 'empty' ? '일정 없음' : (kindS === 'off' ? '휴무 (X)' : sel.content);
-        detailBox.style.display = 'block';
-        detailBox.innerHTML = '<div class="detail-date">' + escapeHtml(vol.name) + ' 님 · ' + MONTH + '/' + sel.date + ' (' + sel.day + ')</div>'
-          + '<div class="detail-text">' + escapeHtml(displayS) + '</div>';
-      } else {
-        detailBox.style.display = 'none';
-      }
+      }else if(d===last+1){editable(c,name,d);if(mine[d]&&mine[d].hol)c.append(keyed("span","hol","holiday"))}
+      cal.append(c);
     }
-
-    function selectDay(dayNum) {
-      selectedDay = dayNum;
-      renderCurrent();
+  }
+  r.append(modes,list,cal);
+  let saved="cal";try{saved=localStorage.getItem("view")||"cal"}catch(_){}
+  setMode(saved);
+  weeks.map(mon=>[Math.max(mon,1),Math.min(mon+4,last)]).forEach(([a,z],i)=>{
+    DEF["week"+(i+1)]=(i+1)+"주차 · "+a+"일~"+z+"일";
+    list.append(keyed("h3",null,"week"+(i+1)));
+    const ul=el("ul");
+    for(let d=a;d<=z;d++){
+      const li=el("li",d===today?"today":d<today?"past":""), box=el("div"), s=mine[d];
+      if(s&&s.hol)box.append(keyed("span","hol","holiday"));
+      else if(s){box.append(el("span","t",s.t),el("span","p",s.p));if(s.n)box.append(el("span","p",s.n))}
+      else box.append(keyed("span","none","none"));
+      li.append(el("span","d",day(d)),box);ul.append(li);editable(li,name,d);
     }
+    list.append(ul);
+  });
+  return true;
+}
+const clean=()=>$("name").value.normalize("NFC").replace(/\s|님$/g,"");
+function message(text){$("result").hidden=true;$("msg").textContent=text;$("msg").hidden=false}
+let target=null;
+const editing=()=>document.body.classList.contains("editing");
+function editable(node,name,d){
+  node.dataset.day=d;node.tabIndex=editing()?0:-1;
+  node.addEventListener("click",()=>{if(editing())openEdit(name,d)});
+  node.addEventListener("keydown",e=>{if(e.key==="Enter"&&editing())openEdit(name,d)});
+}
+function openDialog(t,title,value,place){
+  target=t;const sched=t.type==="day";
+  $("etitle").textContent=title;$("elabel").textContent=sched?"시간":"바꿀 내용";
+  $("etime").value=value;$("etime").placeholder=sched?"예: 1:40~3:20 (휴일은 ‘휴일’ 입력)":"";
+  $("wrapplace").hidden=!sched;$("edel").hidden=t.type==="name";
+  $("edel").textContent=sched?"삭제":"원래대로";
+  $("eplace").value=place||"";$("emsg").textContent="";
+  $("edit").hidden=false;$("etime").focus();
+}
+function openEdit(name,d){
+  const s=S[name][d];
+  openDialog({type:"day",name,d},name+" 님 · "+dateLabel(d),s&&!s.hol?s.t:"",s&&!s.hol?s.p:"");
+}
+function call(fn,args,done){
+  const busy=v=>["esave","edel"].forEach(i=>$(i).disabled=v);
+  busy(true);$("emsg").textContent="저장 중…";
+  post(fn,[...args,pin])
+    .then(r=>{
+      busy(false);
+      if(!r||r.error){$("emsg").textContent=(r&&r.error)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.";return}
+      $("edit").hidden=true;done(r);
+    })
+    .catch(()=>{busy(false);$("emsg").textContent="저장하지 못했습니다. 다시 조회해 확인해 주세요."});
+}
+function save(value,place){
+  const t=target;
+  if(t.type==="day")call("saveSchedule",[t.name,t.d,value,place],r=>{S[t.name]=r.days;show(t.name)});
+  else if(t.type==="text")call("saveText",[t.key,value],r=>{texts=r.texts;paint();if(current)show(current)});
+  else call("renameVolunteer",[t.name,value],r=>{
+    S[r.name]=S[t.name];delete S[t.name];$("name").value=r.name;
+    try{localStorage.setItem("name",r.name)}catch(_){}
+    show(r.name);
+  });
+}
+$("esave").addEventListener("click",()=>{
+  save($("etime").value,$("eplace").value);
+});
+$("edel").addEventListener("click",()=>save("",""));
+$("ecancel").addEventListener("click",()=>{$("edit").hidden=true});
 
-    function showError(msg) {
-      $('toolbar').style.display = 'none';
-      $('detailBox').style.display = 'none';
-      $('result').innerHTML = '<div class="status">' + escapeHtml(msg)
-        + '<br><button onclick="load()">다시 불러오기</button></div>';
-    }
+let pin=""; 
+function setEditing(on){
+  document.body.classList.toggle("editing",on);
+  if(!on)pin="";
+  $("mode").textContent=on?"✅":"✏️";
+  $("mode").setAttribute("aria-pressed",on);
+  $("mode").setAttribute("aria-label",on?"수정 모드 끄기":"수정 모드 켜기");
+  $("modehelp").hidden=!on;
+  document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
+}
+$("mode").addEventListener("click",()=>{
+  if(editing()){setEditing(false);return}
+  $("apin").value="";$("amsg").textContent="";$("auth").hidden=false;$("apin").focus();
+});
+function verify(){
+  const entered=$("apin").value;
+  if(!entered){$("amsg").textContent="암호를 입력해 주세요.";return}
+  $("aok").disabled=true;$("amsg").textContent="확인 중…";
+  post("verifyPin",[entered])
+    .then(r=>{
+      $("aok").disabled=false;
+      if(!r||r.error){$("amsg").textContent=(r&&r.error)||"확인하지 못했습니다.";return}
+      pin=entered;$("auth").hidden=true;setEditing(true);
+    })
+    .catch(()=>{$("aok").disabled=false;$("amsg").textContent="확인하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+}
+$("aok").addEventListener("click",verify);
+$("apin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)verify()});
+$("acancel").addEventListener("click",()=>{$("auth").hidden=true});
+document.addEventListener("click",e=>{
+  if(!document.body.classList.contains("editing")||e.target.closest("#edit"))return;
+  const text=e.target.closest("[data-key]"), who=e.target.closest("[data-rename]");
+  if(!text&&!who)return;
+  e.preventDefault();e.stopPropagation();
+  if(who)openDialog({type:"name",name:who.dataset.rename},"이름 바꾸기 (시트 탭도 바뀜)",who.dataset.rename);
+  else openDialog({type:"text",key:text.dataset.key},"문구 바꾸기",tx(text.dataset.key));
+},true);
 
-    function load() {
-      $('result').innerHTML = '<div class="status">시간표를 불러오는 중입니다...</div>';
-      var url = API_URL + (API_URL.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
-      fetch(url, { cache: 'no-store' })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (!data || !data.ok) {
-            showError((data && data.message) || '시간표를 불러오지 못했습니다.');
-            return;
-          }
-          ALL = data;
-          renderTabs(data.volunteers || []);
-          $('footer').innerHTML = '기준: ' + escapeHtml(data.month || '12월') + ' · 시트 갱신 ' + escapeHtml(data.updatedAt || '')
-            + '<br>화면을 새로 고치면 최신 시간표로 바뀝니다.';
-          var wanted = '';
-          try { wanted = new URLSearchParams(location.search).get('name') || ''; } catch (e) { wanted = ''; }
-          var target = findVolunteer(wanted) ? wanted : (data.volunteers && data.volunteers[0]) || '';
-          if (target) selectName(target);
-        })
-        .catch(function () {
-          showError('네트워크 오류로 시간표를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
-        });
-    }
-
-    load();
-  </script>
-</body>
-</html>
+let loading=false;
+function refresh(){
+  const name=current;
+  if(!name||loading||document.hidden||!$("edit").hidden)return;
+  loading=true;
+  get("getSchedule",{name:name})
+    .then(days=>{
+      loading=false;
+      if(name!==current||!$("edit").hidden)return;
+      if(!days){delete S[name];show(name)}
+      else if(JSON.stringify(days)!==JSON.stringify(S[name])){S[name]=days;show(name)}
+    })
+    .catch(()=>{loading=false});
+}
+setInterval(refresh,20000);
+document.addEventListener("visibilitychange",refresh);
+paint();
+get("getTexts").then(t=>{texts=t||{};paint();if(current)show(current)}).catch(()=>{});
+function lookup(){
+  const n=clean();
+  if(!n){message("이름을 입력해 주세요.");return}
+  $("go").disabled=true;message("불러오는 중…");
+  get("getSchedule",{name:n})
+    .then(days=>{
+      $("go").disabled=false;
+      if(days)S[n]=days;else delete S[n];
+      if(show(n)){try{localStorage.setItem("name",n)}catch(_){}$("name").blur()}
+    })
+    .catch(()=>{$("go").disabled=false;message("시간표를 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.")});
+}
+$("go").addEventListener("click",lookup);
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)lookup()});
+let startName="";
+try{startName=(new URLSearchParams(location.search).get("name")||"").trim().normalize("NFC")}catch(_){}
+if(startName)$("name").value=startName;
+else{try{const n=localStorage.getItem("name");if(n)$("name").value=n}catch(_){}}
+if($("name").value)lookup();
+</script>
+</body></html>
