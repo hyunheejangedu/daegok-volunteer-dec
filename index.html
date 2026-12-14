@@ -32,9 +32,7 @@ main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;pad
    Gowun Dodum 같은 감성/명조 서체는 쓰지 않고,
    Noto Sans KR → 애플 SD 고딕 → 맑은 고딕 → sans-serif 순서와 700 굵기를 본문과 똑같이 씁니다. */
 h1{font:700 25px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;margin:0;flex:1 1 auto;min-width:0;text-wrap:balance;word-break:keep-all}
-@media (max-width:380px){h1{font-size:22px}}
 h2{font:400 20px var(--display);margin:0}
-.sub{color:var(--mute);margin:0 0 20px}
 #f{display:flex;gap:8px}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:12px 14px}
 input{flex:1;min-width:0;background:var(--card);color:var(--fg)}
@@ -91,13 +89,29 @@ body.editing [data-day]{cursor:pointer}
 #auth .row button{flex:1;padding:10px 4px}
 #auth button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
 #mode{position:static;flex:0 0 auto;width:auto;height:38px;padding:0 14px;border-radius:19px;background:var(--card);color:var(--fg);border-color:var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
-@media (max-width:380px){#mode{height:34px;padding:0 11px;border-radius:17px;font-size:12.5px}}
 #mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 /* 인쇄 버튼은 '관리자 모드' 버튼 바로 왼쪽에 같은 알약 모양·같은 높이로 둡니다.
    일반 조회 모드에서는 hidden 속성으로 아예 보이지 않습니다. */
 #printb{height:38px;padding:0 13px;border-radius:19px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
 #printb:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
-@media (max-width:380px){#printb{height:34px;padding:0 11px;border-radius:17px;font-size:12.5px}}
+/* -------- 모바일(360~430px) 상단 헤더 --------
+   좁은 폰에서 제목이 한 줄을 다 차지해 [🖨️ 인쇄] [관리자 모드]가 아래 줄로 떨어지던 문제를 고칩니다.
+   @media (max-width:520px)에서는 헤더를 한 줄 고정(nowrap)으로 두고,
+   제목은 17.5~18.5px·한 줄(nowrap), 버튼은 높이 30px·글씨 12px·좌우 패딩 9px로 조입니다.
+   관리자 버튼의 '✅ ' 표시는 좁은 폭에서 숨겨(켜짐은 초록 배경으로 보입니다),
+   360px 폰(본문 폭 328px)에서는 '인쇄' 글자까지 숨겨 🖨️ 아이콘만 남깁니다.
+   → 360px 가용 폭 328px에서 제목 + 버튼 2개가 겹침·줄바꿈 없이 한 줄에 들어갑니다. */
+@media (max-width:520px){
+  .head{flex-wrap:nowrap;gap:6px 8px}
+  h1{font:700 clamp(17.5px,4.9vw,18.5px)/1.25 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  .hbtns{gap:4px}
+  #mode,#printb{height:30px;padding:0 9px;border-radius:15px;font-size:12px;letter-spacing:-.02em;flex:0 0 auto}
+  #modemark{display:none}
+}
+@media (max-width:380px){
+  #printlabel{display:none}
+  #printb{padding:0 8px}
+}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
 #wrapplace[hidden]{display:none}
@@ -140,6 +154,20 @@ body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editi
 .cal .wtime{display:block;font-size:14.5px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
 .cal .sub2{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
+/* 달력 아래 '이미지로 저장' 버튼 — 인쇄물에는 나오지 않습니다. */
+.savebar{display:flex;justify-content:center;margin-top:14px}
+.savebtn{height:40px;padding:0 18px;border-radius:999px;background:var(--card);color:var(--accent);border:1.5px solid var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
+.savebtn:hover:not(:disabled){background:var(--soft)}
+.savebtn:disabled{opacity:.6;cursor:default}
+/* PNG 미리보기 — 다운로드가 막히는 인앱 브라우저에서 길게 눌러 저장하는 대체 경로 */
+#pngbox{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:25}
+#pngbox>div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px;display:grid;gap:10px;max-height:88vh;overflow:auto}
+#pngbox p{margin:0;color:var(--mute);font-size:13px;line-height:1.45;word-break:keep-all}
+#pngbox img{display:block;width:100%;max-height:56vh;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
+#pngbox .row{display:flex;gap:8px}
+#pngbox .row>*{flex:1;display:flex;align-items:center;justify-content:center;padding:11px 4px;border-radius:10px;font:700 15px var(--body);text-decoration:none}
+#pngbox #plink{background:var(--accent);color:var(--on);border:1px solid var(--accent)}
+#pngbox button.plain{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .printonly{display:none}
 
 /* -------- 월 선택 바 (전체 폭) -------- */
@@ -162,8 +190,6 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #info .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
 #ehint{margin:0}
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
-/* 관리자 모드에서는 상단 안내 문구("이름을 입력하면 본인 일정이 나옵니다.")를 숨깁니다. */
-body.editing .sub{display:none}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
    숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
    같은 값이 되도록 두 곳 모두 12px 하나로 맞춥니다. */
@@ -184,7 +210,7 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#printb,#f,#msg,#admin,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .head,#mode,#printb,#f,#msg,#admin,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,.savebar,#pngbox,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview{margin:0!important;padding:0!important}
@@ -218,11 +244,10 @@ body.editing #placeview{margin-top:12px}
 <div class="head">
   <h1 data-key="title"></h1>
   <div class="hbtns">
-    <button type="button" id="printb" hidden title="인쇄" aria-label="인쇄">🖨️ 인쇄</button>
-    <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
+    <button type="button" id="printb" hidden title="인쇄" aria-label="인쇄"><span aria-hidden="true">🖨️</span><span id="printlabel"> 인쇄</span></button>
+    <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기"><span id="modemark" aria-hidden="true" hidden>✅ </span>관리자 모드</button>
   </div>
 </div>
-<p class="sub" data-key="sub"></p>
 
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
@@ -230,7 +255,7 @@ body.editing #placeview{margin-top:12px}
 <section id="admin" hidden aria-label="관리자 도구">
   <div class="adm-tabs" role="group" aria-label="보기 전환">
     <button type="button" data-view="person" aria-pressed="true">봉사자별 보기</button>
-    <button type="button" data-view="place" aria-pressed="false">장소별 달력</button>
+    <button type="button" data-view="place" aria-pressed="false">장소별 보기</button>
   </div>
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자">
@@ -240,12 +265,12 @@ body.editing #placeview{margin-top:12px}
         <button type="button" class="mini" id="delv" title="선택한 봉사자 삭제" aria-label="선택한 봉사자 삭제" disabled>−</button>
       </span>
     </span>
-    <span class="chips" id="pchips" aria-label="장소 선택" hidden></span>
+    <span class="chips" id="pchips" aria-label="장소 선택" hidden><span class="chiplist" id="pclist"></span></span>
   </div>
   <p id="admmsg" role="status"></p>
 </section>
 
-<section id="placeview" hidden aria-label="장소별 달력">
+<section id="placeview" hidden aria-label="장소별 보기">
   <div id="pbar"></div>
   <p id="pnote" class="monthnote" hidden>해당 월의 등록된 일정이 없습니다.</p>
   <div class="cal pcal" id="pcal"></div>
@@ -275,6 +300,13 @@ body.editing #placeview{margin-top:12px}
 <label>이름<input id="aname" placeholder="예: 홍길동" autocomplete="off"></label>
 <p id="amsg2" role="status"></p>
 <div class="row"><button type="button" id="asave">추가</button><button type="button" class="plain" id="acancel2">돌아가기</button></div>
+</div></div>
+
+<div id="pngbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="pbtitle">
+<h2 id="pbtitle">이미지 저장</h2>
+<p>아래 그림을 길게 누르고 ‘이미지 저장’을 고르면 사진첩에 저장됩니다. 아래 버튼으로 파일을 내려받을 수도 있습니다.</p>
+<img id="pimg" alt="시간표 이미지 미리보기">
+<div class="row"><a id="plink" download="timetable.png">파일로 내려받기</a><button type="button" class="plain" id="pclose">닫기</button></div>
 </div></div>
 
 <div id="confirm" hidden><div role="dialog" aria-modal="true" aria-labelledby="ctitle">
@@ -309,7 +341,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 let Y=2026,M=12;
 const day=d=>d+"일("+W[new Date(Y,M-1,d).getDay()]+")";
 const dateLabel=d=>{const x=new Date(Y,M-1,d);return (x.getMonth()+1)+"월 "+x.getDate()+"일("+W[x.getDay()]+")"};
-const DEF={title:"2026 대곡초 봉사자 시간표",sub:"이름을 입력하면 본인 일정이 나옵니다.",go:"조회",
+const DEF={title:"2026 대곡초 봉사자 시간표",go:"조회",
   suffix:"님",next1:"다음",today1:"오늘",next2:"일정",holiday:"휴일",none:"일정 없음",
   wd0:"월",wd1:"화",wd2:"수",wd3:"목",wd4:"금"};
 let texts={}, current="";
@@ -396,6 +428,15 @@ function show(name){
     }
   }
   r.append(cal);
+  // 이 달 일정이 있을 때만 달력 아래에 '이미지로 저장' 버튼을 둡니다.
+  if(onData){
+    const bar=el("div","savebar");
+    const b=el("button","savebtn","🖼️ 이미지로 저장");b.type="button";
+    b.title="지금 보고 있는 달력을 PNG 이미지로 저장합니다";
+    b.setAttribute("aria-label",name+" 님 "+M+"월 시간표를 PNG 이미지로 저장");
+    b.addEventListener("click",()=>savePng(name,b));
+    bar.append(b);r.append(bar);
+  }
   if(admin)drawChips();
   return true;
 }
@@ -509,7 +550,7 @@ function setAdmin(on){
   admin=on;
   document.body.classList.toggle("editing",on);
   if(!on)pin="";
-  $("mode").textContent=on?"✅ 관리자 모드":"관리자 모드";
+  $("modemark").hidden=!on;
   $("mode").setAttribute("aria-pressed",on);
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
@@ -701,7 +742,8 @@ function peopleAt(pl,d){
   return out;
 }
 function drawPlace(){
-  const box=$("pchips"), cal=$("pcal");
+  // 장소 목록도 봉사자 이름 목록(.chiplist)과 같은 구조·정렬을 써야 | 세로선이 같은 줄에 보입니다.
+  const box=$("pclist"), cal=$("pcal");
   const list=placeList();
   box.replaceChildren();cal.replaceChildren();
   $("pnote").hidden=true;
@@ -719,6 +761,8 @@ function drawPlace(){
     box.append(b);
   });
   seatSeps(box);
+  // 탭 전환 직후(숨김→표시)에는 폭이 아직 잡히지 않아 세로선 판정이 어긋날 수 있어 한 번 더 맞춥니다.
+  requestAnimationFrame(()=>seatSeps(box));
   const dm=dmOf(allSched[volunteers[0]]||{});
   $("pbar").replaceChildren(monthBar(dm,drawPlace));
   const onData=sel.y===dm.y&&sel.m===dm.m;
@@ -858,6 +902,143 @@ function deleteAssign(){
 }
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
 $("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,null)});
+
+/* ---------------- 일정 PNG로 저장 ----------------
+   화면을 그대로 캡처하면 기기·폰트마다 여백이 틀어지므로,
+   지금 보고 있는 봉사자의 달력을 캔버스에 직접 그려 1080px 폭 PNG를 만듭니다.
+   (외부 라이브러리 없이 canvas.toBlob → <a download>) */
+const PNG_W=1080, PNG_PAD=48, PNG_COLS=5, PNG_HDR=64;
+const INAPP=/KAKAOTALK|NAVER|LINE\/|Instagram|FBAN|FBAV|DaumApps|everytime/i;
+const pngFont=(size,weight)=>(weight||700)+" "+size+"px \"Noto Sans KR\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",sans-serif";
+// 한 칸에 들어갈 글줄(날짜 숫자 → 시간 → 장소 → 부가 문구 순서)
+function pngCellLines(mine,d){
+  const out=[{txt:String(d),size:30,weight:700,color:"#62736b"}];
+  const s=mine[d];
+  if(s&&s.hol){out.push({txt:tx("holiday"),size:30,weight:700,color:"#b3452f"});return out}
+  if(!s)return out;
+  const parts=String(s.t||"").split("~");
+  if(parts.length===2){
+    out.push({txt:parts[0]+"~",size:28,weight:700,color:"#17251f"});
+    out.push({txt:parts[1],size:28,weight:700,color:"#17251f"});
+  }else if(s.t)out.push({txt:String(s.t),size:26,weight:700,color:"#17251f"});
+  String(s.p||"").split(" · ").filter(Boolean).forEach(x=>out.push({txt:x,size:24,weight:500,color:"#62736b"}));
+  if(s.n)out.push({txt:String(s.n),size:22,weight:500,color:"#62736b"});
+  return out;
+}
+// 지금 화면과 같은 달·같은 봉사자의 달력을 캔버스에 그립니다. (그릴 수 없으면 null)
+function drawTimetableCanvas(name){
+  const mine=S[name];
+  if(!mine||!sel)return null;
+  const dm=dmOf(mine);
+  if(sel.y!==dm.y||sel.m!==dm.m)return null;
+  const y0=sel.y,m0=sel.m,last=new Date(y0,m0,0).getDate();
+  const now=new Date(),diff=(now.getFullYear()-y0)*12+now.getMonth()-(m0-1);
+  const today=diff===0?now.getDate():0;
+  const weeks=[];
+  for(let mon=1-(new Date(y0,m0-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
+  const gridW=PNG_W-PNG_PAD*2, colW=gridW/PNG_COLS;
+  const rows=weeks.map(mon=>{
+    const cells=[];
+    for(let i=0;i<PNG_COLS;i++){
+      const d=mon+i,inMonth=d>=1&&d<=last;
+      cells.push({d,inMonth,lines:inMonth?pngCellLines(mine,d):[]});
+    }
+    const need=Math.max.apply(null,cells.map(c=>c.lines.reduce((a,l)=>a+l.size*1.42,0)+30));
+    return {cells,h:Math.max(need,142)};
+  });
+  const gridH=PNG_HDR+rows.reduce((a,r)=>a+r.h,0);
+  const titleY=PNG_PAD+22, gridTop=PNG_PAD+46+24, H=gridTop+gridH+66;
+  const cv=document.createElement("canvas");
+  cv.width=PNG_W;cv.height=H;
+  const c=cv.getContext("2d");
+  c.fillStyle="#ffffff";c.fillRect(0,0,PNG_W,H);
+  c.textBaseline="middle";c.textAlign="left";c.fillStyle="#17251f";
+  c.font=pngFont(40,700);
+  const title=name+" 님 · "+mname({y:y0,m:m0});
+  let fs=40;
+  while(c.measureText(title).width>gridW&&fs>26){fs-=2;c.font=pngFont(fs,700)}
+  c.fillText(title,PNG_PAD,titleY);
+  // 월~금 머리글
+  c.fillStyle="#e2f0ea";c.fillRect(PNG_PAD,gridTop,gridW,PNG_HDR);
+  c.textAlign="center";c.font=pngFont(28,700);c.fillStyle="#17251f";
+  ["월","화","수","목","금"].forEach((w,i)=>c.fillText(w,PNG_PAD+colW*(i+.5),gridTop+PNG_HDR/2));
+  // 오늘·빈 칸 바탕
+  let yTop=gridTop+PNG_HDR;
+  rows.forEach(r=>{
+    r.cells.forEach((cell,i)=>{
+      const x=PNG_PAD+colW*i;
+      if(!cell.inMonth){c.fillStyle="#f4f7f5";c.fillRect(x,yTop,colW,r.h)}
+      else if(today&&cell.d===today){
+        c.fillStyle="#e2f0ea";c.fillRect(x,yTop,colW,r.h);
+        c.strokeStyle="#1f6b52";c.lineWidth=3;c.strokeRect(x+1.5,yTop+1.5,colW-3,r.h-3);
+      }
+    });
+    yTop+=r.h;
+  });
+  // 격자
+  c.strokeStyle="#cfdad4";c.lineWidth=1.5;
+  for(let i=0;i<=PNG_COLS;i++){const x=PNG_PAD+colW*i;c.beginPath();c.moveTo(x,gridTop);c.lineTo(x,gridTop+gridH);c.stroke()}
+  c.beginPath();c.moveTo(PNG_PAD,gridTop);c.lineTo(PNG_PAD+gridW,gridTop);c.stroke();
+  c.beginPath();c.moveTo(PNG_PAD,gridTop+PNG_HDR);c.lineTo(PNG_PAD+gridW,gridTop+PNG_HDR);c.stroke();
+  let yLine=gridTop+PNG_HDR;
+  rows.forEach(r=>{yLine+=r.h;c.beginPath();c.moveTo(PNG_PAD,yLine);c.lineTo(PNG_PAD+gridW,yLine);c.stroke()});
+  c.strokeStyle="#17251f";c.lineWidth=2.5;c.strokeRect(PNG_PAD,gridTop,gridW,gridH);
+  // 칸 안 글씨
+  let yCell=gridTop+PNG_HDR;
+  rows.forEach(r=>{
+    r.cells.forEach((cell,i)=>{
+      if(!cell.lines.length)return;
+      const cx=PNG_PAD+colW*(i+.5);
+      const total=cell.lines.reduce((a,l)=>a+l.size*1.42,0);
+      let ty=yCell+(r.h-total)/2;
+      cell.lines.forEach(l=>{
+        c.font=pngFont(l.size,l.weight);c.fillStyle=l.color;
+        c.fillText(l.txt,cx,ty+l.size*0.71);
+        ty+=l.size*1.42;
+      });
+    });
+    yCell+=r.h;
+  });
+  // 아래 꼬리말
+  c.textAlign="left";c.font=pngFont(22,500);c.fillStyle="#62736b";
+  c.fillText(tx("title"),PNG_PAD,H-34);
+  return cv;
+}
+const pngFileName=name=>Y+"년_"+M+"월_"+name+"_시간표.png";
+function showPngPreview(cv,fname){
+  let url="";
+  try{url=cv.toDataURL("image/png")}catch(_){return false}
+  $("pimg").src=url;
+  $("plink").href=url;$("plink").download=fname;
+  $("pngbox").hidden=false;
+  return true;
+}
+async function savePng(name,btn){
+  const old=btn.textContent;
+  btn.disabled=true;btn.textContent="만드는 중…";
+  try{
+    if(document.fonts){try{await document.fonts.load('700 40px "Noto Sans KR"');await document.fonts.load('500 24px "Noto Sans KR"')}catch(_){}}
+    const cv=drawTimetableCanvas(name);
+    if(!cv)throw new Error("no timetable");
+    const fname=pngFileName(name);
+    const blob=await new Promise(res=>{try{cv.toBlob(res,"image/png")}catch(_){res(null)}});
+    // 인앱 브라우저·다운로드 미지원 환경은 미리보기(길게 눌러 저장)로 넘깁니다.
+    if(!blob||INAPP.test(navigator.userAgent)){
+      if(!showPngPreview(cv,fname))throw new Error("no preview");
+      btn.textContent=old;btn.disabled=false;return;
+    }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download=fname;
+    document.body.append(a);a.click();a.remove();
+    btn.textContent="✅ 저장했습니다";
+    setTimeout(()=>{btn.textContent=old;btn.disabled=false},1800);
+  }catch(_){
+    btn.textContent="저장하지 못했습니다";
+    setTimeout(()=>{btn.textContent=old;btn.disabled=false},2200);
+  }
+}
+$("pclose").addEventListener("click",()=>{$("pngbox").hidden=true});
 
 /* ---------------- 인쇄 제목 ---------------- */
 window.addEventListener("beforeprint",()=>{
