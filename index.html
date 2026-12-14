@@ -65,7 +65,7 @@ li.past{opacity:.5}
 .cal .num{display:block;font-size:15px;font-weight:600;color:var(--mute);margin-bottom:5px;text-align:left}
 /* 시간 글씨는 테마 녹색 — 검정 글씨 사이에서 한눈에 들어오게 합니다. */
 .cal .time{display:block;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--accent)}
-.cal .place{display:block;color:var(--mute);margin-top:2px;font-size:13px}
+.cal .place{display:block;color:var(--mute);margin-top:2px;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
 /* 일하는 날(일정이 있는 칸)은 은은한 연녹색 바탕 — 빈 날·휴일은 흰 바탕 그대로 둡니다.
    아래 .today 규칙이 뒤에 있어 오늘 칸은 연한 초록(--soft)+초록 테두리로 한 단계 더 도드라집니다. */
 .cal .work{background:var(--work)}
@@ -422,6 +422,25 @@ function monthBar(dm,redraw){
   bar.append(prev,pick,next);
   return bar;
 }
+/* ---------------- 장소 표기 ----------------
+   수업과 장소가 함께 적힌 일정('돌봄2수업 · 달빛관2', '돌봄2수업-달빛관2')은
+   수업 이름은 괄호 밖에 그대로 두고 장소만 괄호 안에 넣어 두 줄로 보여 줍니다.
+     '돌봄2수업 · 달빛관2' → '돌봄2수업' / '(달빛관2)'   (한 줄에 통째로 감싸면 좁은 폰 칸을 넘칩니다)
+   장소 하나만 있는 일정('돌봄1')은 지금처럼 '(돌봄1)'로 감쌉니다.
+   '1-1' 같은 교실 이름의 '-'는 나누지 않고, 앞이 '수업'으로 끝날 때만 수업-장소로 봅니다. */
+function placeLines(p){
+  const bare=x=>String(x).trim().replace(/^[\(（]|[）\)]$/g,"");
+  const segs=[];
+  String(p||"").split(" · ").forEach(x=>{
+    const s=bare(x);if(!s)return;
+    const m=s.match(/^(.+?수업)\s*[-–—]\s*(.+)$/);
+    if(m)segs.push(m[1],m[2]);else segs.push(s);
+  });
+  if(!segs.length)return [];
+  // 함께 적힌 장소가 없으면(수업만 있는 경우) 예전처럼 통째로 괄호로 감쌉니다.
+  if(!segs.some(s=>!/수업$/.test(s)))return segs.map(s=>"("+s+")");
+  return segs.map(s=>/수업$/.test(s)?s:"("+s+")");
+}
 function show(name){
   const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
   r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine;
@@ -468,7 +487,8 @@ function show(name){
             const [a,z]=s.t.split("~");
             c.append(el("span","time",a),el("span","time","~"+z));
             // 장소는 괄호 안에 — 시간 아래 '(돌봄1)' 형태로 보여 줍니다. (이미 괄호가 있으면 중복되지 않게)
-            s.p.split(" · ").forEach(x=>c.append(el("span","place","("+x.replace(/^[\(（]|[）\)]$/g,"")+")")));
+            // 수업+장소가 함께 있으면 수업은 괄호 없이, 장소만 괄호 안에 두 줄로 나옵니다.
+            placeLines(s.p).forEach(x=>c.append(el("span","place",x)));
             if(s.n)c.append(el("span","place",s.n));
           }
         }
@@ -963,8 +983,8 @@ function pngCellLines(mine,d){
     out.push({txt:parts[0]+"~",size:28,weight:700,color:"#1f6b52"});
     out.push({txt:parts[1],size:28,weight:700,color:"#1f6b52"});
   }else if(s.t)out.push({txt:String(s.t),size:26,weight:700,color:"#1f6b52"});
-  // 장소는 달력 칸과 같이 괄호 안에 '(돌봄1)' 형태로 그립니다.
-  String(s.p||"").split(" · ").filter(Boolean).forEach(x=>out.push({txt:"("+x.replace(/^[\(（]|[）\)]$/g,"")+")",size:24,weight:500,color:"#62736b"}));
+  // 장소는 달력 칸과 같은 규칙으로 그립니다 — '(돌봄1)' / 수업+장소는 '돌봄2수업' + '(달빛관2)'.
+  placeLines(s.p).forEach(t=>out.push({txt:t,size:24,weight:500,color:"#62736b"}));
   if(s.n)out.push({txt:String(s.n),size:22,weight:500,color:"#62736b"});
   return out;
 }
