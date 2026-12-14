@@ -67,6 +67,9 @@ body.editing [data-day]{cursor:pointer}
 #info .none{display:block;margin:4px 0 8px}
 #ctext{white-space:pre-line;margin:0;color:var(--fg);font-size:14px}
 #emsg,#amsg,#amsg2,#admmsg{color:var(--off);margin:0;font-size:14px}
+#admmsg.ok{color:var(--accent);font-weight:600}
+#emsg.busy,#amsg.busy,#amsg2.busy{color:var(--mute)}
+#msg.busy{color:var(--mute)}
 #auth{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 #auth>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px}
 #auth .row{display:flex;gap:8px}
@@ -97,10 +100,10 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 .places{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .places button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
 .places button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-.cal.pcal .cell{min-height:132px;cursor:pointer}
-.cal .who{display:block;font-weight:700;font-size:13.5px;margin-top:4px;color:var(--fg)}
-.cal .wtime{display:block;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--mute)}
-.cal .sub2{display:block;font-size:11.5px;color:var(--mute)}
+.cal.pcal .cell{min-height:152px;padding:8px 3px;cursor:pointer}
+.cal .who{display:block;font-weight:700;font-size:16px;line-height:1.3;margin-top:5px;color:var(--fg)}
+.cal .wtime{display:block;font-size:14.5px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cal .sub2{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
 .printonly{display:none}
 
@@ -316,7 +319,7 @@ function show(name){
   return true;
 }
 const clean=()=>$("name").value.normalize("NFC").replace(/\s|님$/g,"");
-function message(text){$("result").hidden=true;$("msg").textContent=text;$("msg").hidden=false}
+function message(text,busy){$("result").hidden=true;const m=$("msg");m.textContent=text;m.hidden=false;m.classList.toggle("busy",!!busy)}
 let target=null;
 const editing=()=>document.body.classList.contains("editing");
 function editable(node,name,d){
@@ -337,7 +340,7 @@ function openDialog(t,title,value,place,opts){
     sel.value=opts.vol||"";sel.onchange=assignHint;
   }
   $("edel").textContent=sched?"삭제":"원래대로";
-  $("eplace").value=place||"";$("emsg").textContent="";
+  $("eplace").value=place||"";noteMsg("emsg","",false);
   assignHint();
   $("edit").hidden=false;(t.type==="passign"?$("evol"):$("etime")).focus();
 }
@@ -361,14 +364,14 @@ function openEdit(name,d){
 }
 function call(fn,args,done){
   const busy=v=>["esave","edel"].forEach(i=>$(i).disabled=v);
-  busy(true);$("emsg").textContent="저장 중…";
+  busy(true);noteMsg("emsg","저장 중…",true);
   post(fn,[...args,pin])
     .then(r=>{
       busy(false);
-      if(!r||r.error){$("emsg").textContent=(r&&r.error)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.";return}
+      if(!r||r.error){noteMsg("emsg",(r&&r.error)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.",false);return}
       $("edit").hidden=true;done(r);
     })
-    .catch(()=>{busy(false);$("emsg").textContent="저장하지 못했습니다. 다시 조회해 확인해 주세요."});
+    .catch(()=>{busy(false);noteMsg("emsg","저장하지 못했습니다. 다시 조회해 확인해 주세요.",false)});
 }
 function save(value,place){
   const t=target;
@@ -396,6 +399,26 @@ $("ecancel").addEventListener("click",()=>{
 /* ---------------- 관리자 모드 ---------------- */
 let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
 
+/* 관리자 안내 문구: 성공은 초록으로 2.5초 뒤 사라지고, 오류는 빨간 글씨로 남깁니다. */
+let admTimer=null;
+function admSay(text,ok){
+  const m=$("admmsg");if(!m)return;
+  if(admTimer){clearTimeout(admTimer);admTimer=null}
+  m.textContent=text||"";
+  m.classList.toggle("ok",!!ok);
+  if(ok&&text)admTimer=setTimeout(()=>{m.textContent="";m.classList.remove("ok");admTimer=null},2500);
+}
+function admClear(){
+  if(admTimer){clearTimeout(admTimer);admTimer=null}
+  const m=$("admmsg");if(!m)return;
+  m.textContent="";m.classList.remove("ok");
+}
+/* 대화상자 안의 안내: '저장 중…' 같은 진행 문구는 회색, 오류는 빨간색 */
+function noteMsg(id,text,busy){
+  const e=$(id);if(!e)return;
+  e.textContent=text||"";e.classList.toggle("busy",!!busy);
+}
+
 function setAdmin(on){
   admin=on;
   document.body.classList.toggle("editing",on);
@@ -406,10 +429,11 @@ function setAdmin(on){
   $("modehelp").hidden=!on;
   $("admin").hidden=!on;
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
-  if(on){$("admmsg").textContent="";setView(view);loadAll()}
+  if(on){admClear();setView(view);loadAll()}
   else{setView("person")}
 }
 function setView(k){
+  if(admTimer)admClear();
   view=k;
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
   const pv=admin&&k==="place";
@@ -452,6 +476,7 @@ function drawChips(){
     const b=el("button","chip",n);b.type="button";
     b.setAttribute("aria-pressed",String(n===current));
     b.onclick=()=>{
+      admClear();
       setView("person");$("name").value=n;
       try{localStorage.setItem("name",n)}catch(_){}
       if(S[n])show(n);else{$("result").hidden=true;lookup()}
@@ -461,16 +486,16 @@ function drawChips(){
   $("delv").disabled=!current||volunteers.length<=1;
 }
 function openAdd(){
-  $("aname").value="";$("amsg2").textContent="";$("addbox").hidden=false;$("aname").focus();
+  $("aname").value="";noteMsg("amsg2","",false);$("addbox").hidden=false;$("aname").focus();
 }
 function doAdd(){
   const n=$("aname").value.trim();
-  if(!n){$("amsg2").textContent="이름을 입력해 주세요.";return}
-  $("asave").disabled=true;$("amsg2").textContent="만드는 중…";
+  if(!n){noteMsg("amsg2","이름을 입력해 주세요.",false);return}
+  $("asave").disabled=true;noteMsg("amsg2","만드는 중…",true);
   post("addVolunteer",[n,pin])
     .then(r=>{
       $("asave").disabled=false;
-      if(!r||r.error){$("amsg2").textContent=(r&&r.error)||"추가하지 못했습니다.";return}
+      if(!r||r.error){noteMsg("amsg2",(r&&r.error)||"추가하지 못했습니다.",false);return}
       $("addbox").hidden=true;
       applyAll(r);
       const wanted=n.replace(/\s|님$/g,"").normalize("NFC");
@@ -478,9 +503,9 @@ function doAdd(){
       setView("person");$("name").value=added;
       try{localStorage.setItem("name",added)}catch(_){}
       show(added);
-      $("admmsg").textContent="‘"+added+"’ 님 시간표를 새로 만들었습니다.";
+      admSay("‘"+added+"’ 님 시간표를 새로 만들었습니다.",true);
     })
-    .catch(()=>{$("asave").disabled=false;$("amsg2").textContent="추가하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+    .catch(()=>{$("asave").disabled=false;noteMsg("amsg2","추가하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
 }
 function askDelete(){
   if(!current)return;
@@ -494,16 +519,16 @@ function doDelete(){
   post("deleteVolunteer",[gone,pin])
     .then(r=>{
       $("cok").disabled=false;
-      if(!r||r.error){$("confirm").hidden=true;$("admmsg").textContent=(r&&r.error)||"삭제하지 못했습니다.";return}
+      if(!r||r.error){$("confirm").hidden=true;admSay((r&&r.error)||"삭제하지 못했습니다.",false);return}
       $("confirm").hidden=true;
       delete S[gone];
       current="";$("name").value="";
       $("result").replaceChildren();$("result").hidden=true;
       applyAll(r);
-      $("admmsg").textContent="‘"+gone+"’ 님 시간표를 삭제했습니다.";
+      admSay("‘"+gone+"’ 님 시간표를 삭제했습니다.",true);
       if(admin&&view==="place")drawPlace();
     })
-    .catch(()=>{$("cok").disabled=false;$("confirm").hidden=true;$("admmsg").textContent="삭제하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+    .catch(()=>{$("cok").disabled=false;$("confirm").hidden=true;admSay("삭제하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
 }
 $("addv").addEventListener("click",openAdd);
 $("delv").addEventListener("click",askDelete);
@@ -579,12 +604,13 @@ function drawPlace(){
   list.forEach(p=>{
     const b=el("button","chip",p);b.type="button";
     b.setAttribute("aria-pressed",String(p===place));
-    b.onclick=()=>{place=p;drawPlace()};
+    b.onclick=()=>{admClear();place=p;drawPlace()};
     box.append(b);
   });
   const any=allSched[volunteers[0]]||{};
   M=(any[0]&&any[0].month)||12;Y=M>=9?2026:2027;
-  $("ptitle").textContent=tx("title")+" · "+place+" ("+M+"월)";
+  // 상단 <h1>과 겹치지 않도록 장소별 달력 제목에는 봉사자별 보기와 같은 형식(장소 · 월)만 씁니다.
+  $("ptitle").textContent=place+" · "+M+"월";
   const last=new Date(Y,M,0).getDate();
   const weeks=[];
   for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
@@ -598,7 +624,12 @@ function drawPlace(){
         if(ps.length){
           ps.forEach(x=>{
             c.append(el("span","who",x.name));
-            c.append(el("span","wtime",x.t));
+            // 시간은 '1:40~3:20'에서 '~' 뒤로만 줄이 바뀌게 해 좁은 폰에서도 칸을 넘치지 않게 합니다.
+            const w=el("span","wtime"),parts=String(x.t).trim().split("~");
+            if(parts.length===2){
+              w.append(document.createTextNode(parts[0]+"~"),document.createElement("wbr"),document.createTextNode(parts[1]));
+            }else w.textContent=String(x.t);
+            c.append(w);
             if(x.sub)c.append(el("span","sub2","("+x.sub+")"));
           });
         }else if(isHoliday(d)){
@@ -675,9 +706,9 @@ function saveAssign(){
   const f=target;
   if(!f||f.type!=="passign")return;
   const nv=$("evol").value,t=$("etime").value.trim(),pl=$("eplace").value.trim(),ov=f.ov,d=f.d;
-  if(!nv){$("emsg").textContent="봉사자를 선택해 주세요.";return}
-  if(!t){$("emsg").textContent="시간을 입력해 주세요.";return}
-  assignBusy(true);$("emsg").textContent="저장 중…";
+  if(!nv){noteMsg("emsg","봉사자를 선택해 주세요.",false);return}
+  if(!t){noteMsg("emsg","시간을 입력해 주세요.",false);return}
+  assignBusy(true);noteMsg("emsg","저장 중…",true);
   // 봉사자가 바뀌면 기존 봉사자의 그날 칸을 먼저 비우고 새 봉사자 칸에 저장합니다.
   const first=(ov&&ov!==nv)?post("saveSchedule",[ov,d,"","",pin]):Promise.resolve({ok:1});
   first.then(r=>{
@@ -686,10 +717,10 @@ function saveAssign(){
   }).then(r=>{
     if(!r||r.error)throw new Error((r&&r.error)||"저장하지 못했습니다.");
     if(r.days){S[nv]=r.days;allSched[nv]=r.days}
-    $("admmsg").textContent="‘"+nv+"’ 님 "+dateLabel(d)+(pl?" · "+pl:"")+" 저장했습니다.";
+    admSay("‘"+nv+"’ 님 "+dateLabel(d)+(pl?" · "+pl:"")+" 저장했습니다.",true);
     assignRefresh(d);
   }).catch(e=>{
-    assignBusy(false);$("emsg").textContent=(e&&e.message)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.";
+    assignBusy(false);noteMsg("emsg",(e&&e.message)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.",false);
     if(admin)loadAll();
   });
 }
@@ -698,14 +729,14 @@ function deleteAssign(){
   if(!f||f.type!=="passign")return;
   const who=f.ov||$("evol").value,d=f.d;
   if(!who){$("edit").hidden=true;openDay(d);return}
-  assignBusy(true);$("emsg").textContent="삭제 중…";
+  assignBusy(true);noteMsg("emsg","삭제 중…",true);
   post("saveSchedule",[who,d,"","",pin]).then(r=>{
     if(!r||r.error)throw new Error((r&&r.error)||"삭제하지 못했습니다.");
     if(r.days){S[who]=r.days;allSched[who]=r.days}
-    $("admmsg").textContent="‘"+who+"’ 님 "+dateLabel(d)+" 일정을 지웠습니다.";
+    admSay("‘"+who+"’ 님 "+dateLabel(d)+" 일정을 지웠습니다.",true);
     assignRefresh(d);
   }).catch(e=>{
-    assignBusy(false);$("emsg").textContent=(e&&e.message)||"삭제하지 못했습니다.";
+    assignBusy(false);noteMsg("emsg",(e&&e.message)||"삭제하지 못했습니다.",false);
   });
 }
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
@@ -722,19 +753,19 @@ window.addEventListener("beforeprint",()=>{
 /* ---------------- 암호 확인 ---------------- */
 $("mode").addEventListener("click",()=>{
   if(editing()){setAdmin(false);return}
-  $("apin").value="";$("amsg").textContent="";$("auth").hidden=false;$("apin").focus();
+  $("apin").value="";$("auth").hidden=false;noteMsg("amsg","",false);$("apin").focus();
 });
 function verify(){
   const entered=$("apin").value;
-  if(!entered){$("amsg").textContent="암호를 입력해 주세요.";return}
-  $("aok").disabled=true;$("amsg").textContent="확인 중…";
+  if(!entered){noteMsg("amsg","암호를 입력해 주세요.",false);return}
+  $("aok").disabled=true;noteMsg("amsg","확인 중…",true);
   post("verifyPin",[entered])
     .then(r=>{
       $("aok").disabled=false;
-      if(!r||r.error){$("amsg").textContent=(r&&r.error)||"확인하지 못했습니다.";return}
+      if(!r||r.error){noteMsg("amsg",(r&&r.error)||"확인하지 못했습니다.",false);return}
       pin=entered;$("auth").hidden=true;setAdmin(true);
     })
-    .catch(()=>{$("aok").disabled=false;$("amsg").textContent="확인하지 못했습니다. 잠시 후 다시 눌러 주세요."});
+    .catch(()=>{$("aok").disabled=false;noteMsg("amsg","확인하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
 }
 $("aok").addEventListener("click",verify);
 $("apin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)verify()});
@@ -773,7 +804,7 @@ get("getTexts").then(t=>{texts=t||{};paint();if(current)show(current)}).catch(()
 function lookup(){
   const n=clean();
   if(!n){message("이름을 입력해 주세요.");return}
-  $("go").disabled=true;message("불러오는 중…");
+  $("go").disabled=true;message("불러오는 중…",true);
   get("getSchedule",{name:n})
     .then(days=>{
       $("go").disabled=false;
