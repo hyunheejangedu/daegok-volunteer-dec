@@ -14,12 +14,12 @@
 <style>*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
 <style>
  
-:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;--work:#eaf5ef;
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17251f;--mute:#62736b;--line:#d8e1dc;--accent:#1f6b52;--on:#fff;--soft:#e2f0ea;--off:#b3452f;--date:#cfe8dc;--time:#ffe9a8;--work:#e6f3ec;--today:#d3e9dc;
 --display:"Gowun Dodum","Noto Sans KR",sans-serif;
 /* 본문·버튼·달력·제목이 모두 같은 한글 고딕체를 쓰도록 폴백 순서를 하나로 맞춥니다. */
 --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#203029;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#203029;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#223a2e;--today:#2a4a3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e8f0ec;--mute:#94a69d;--line:#2b3a33;--accent:#6fcaa6;--on:#0d1d16;--soft:#1d342b;--off:#f09a85;--date:#234539;--time:#4a3d12;--work:#223a2e;--today:#2a4a3a;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
 main{position:relative;max-width:520px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* 상단 헤더 — 제목(h1)과 '관리자 모드' 버튼을 한 줄 flex에 두고 수직 가운데를 맞칩니다.
@@ -69,7 +69,7 @@ li.past{opacity:.5}
 /* 일하는 날(일정이 있는 칸)은 은은한 연녹색 바탕 — 빈 날·휴일은 흰 바탕 그대로 둡니다.
    아래 .today 규칙이 뒤에 있어 오늘 칸은 연한 초록(--soft)+초록 테두리로 한 단계 더 도드라집니다. */
 .cal .work{background:var(--work)}
-.cal .today{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .today{background:var(--today);box-shadow:inset 0 0 0 2px var(--accent)}
 .cal .past>*{opacity:.5}
 body.editing [data-day]{cursor:pointer}
 [data-day]:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
@@ -960,7 +960,7 @@ function pngCellLines(mine,d){
   return out;
 }
 // 지금 고른 달의 5열 달력을 캔버스에 그립니다. cellLines(날짜)가 그날 칸의 글줄을 돌려주고,
-// isBusy(날짜)가 참인 날은 화면과 같은 연녹색 바탕("#f1f7f4")으로 칠합니다.
+// isBusy(날짜)가 참인 날은 화면과 같은 연녹색 바탕("#e6f3ec")으로 칠합니다.
 function drawCalendarCanvas(title,cellLines,isBusy){
   if(!sel)return null;
   const y0=sel.y,m0=sel.m,last=new Date(y0,m0,0).getDate();
@@ -1000,10 +1000,10 @@ function drawCalendarCanvas(title,cellLines,isBusy){
       const x=PNG_PAD+colW*i;
       if(!cell.inMonth){c.fillStyle="#f4f7f5";c.fillRect(x,yTop,colW,r.h)}
       else if(today&&cell.d===today){
-        c.fillStyle="#e2f0ea";c.fillRect(x,yTop,colW,r.h);
+        c.fillStyle="#d3e9dc";c.fillRect(x,yTop,colW,r.h);
         c.strokeStyle="#1f6b52";c.lineWidth=3;c.strokeRect(x+1.5,yTop+1.5,colW-3,r.h-3);
       }
-      else if(isBusy&&isBusy(cell.d)){c.fillStyle="#f1f7f4";c.fillRect(x,yTop,colW,r.h)}
+      else if(isBusy&&isBusy(cell.d)){c.fillStyle="#e6f3ec";c.fillRect(x,yTop,colW,r.h)}
     });
     yTop+=r.h;
   });
