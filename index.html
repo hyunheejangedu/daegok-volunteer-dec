@@ -76,6 +76,7 @@ body.editing [data-day]{cursor:pointer}
 #mode[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #modehelp{margin:0 0 12px;color:var(--mute);font-size:13px}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
+body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editing #admin [data-key]:hover{outline:none}
 #wrapplace[hidden]{display:none}
 
 /* -------- 관리자 도구 패널 -------- */
@@ -627,6 +628,8 @@ document.addEventListener("click",e=>{
   if(!document.body.classList.contains("editing")||e.target.closest("#edit"))return;
   const text=e.target.closest("[data-key]"), who=e.target.closest("[data-rename]");
   if(!text&&!who)return;
+  // 검색·보기 전환·관리자 도구는 문구 수정 대신 원래 기능대로 동작하게 둠
+  if(!who&&e.target.closest("#f,.modes,#admin,.places"))return;
   e.preventDefault();e.stopPropagation();
   if(who)openDialog({type:"name",name:who.dataset.rename},"이름 바꾸기 (시트 탭도 바뀜)",who.dataset.rename);
   else openDialog({type:"text",key:text.dataset.key},"문구 바꾸기",tx(text.dataset.key));
