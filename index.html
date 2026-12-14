@@ -46,12 +46,12 @@ li.past{opacity:.5}
 .modes button{flex:1;padding:8px;background:var(--card);color:var(--fg);border-color:var(--line)}
 .modes button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
-.cal>div{background:var(--card);padding:6px 2px;text-align:center;font-size:11px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
-.cal .wd{font-weight:700;font-size:13px;background:var(--soft)}
-.cal .cell{min-height:92px}
-.cal .num{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-.cal .time{display:block;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
-.cal .place{display:block;color:var(--mute);margin-top:2px}
+.cal>div{background:var(--card);padding:7px 2px;text-align:center;font-size:13px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.cal .wd{font-weight:700;font-size:14px;background:var(--soft)}
+.cal .cell{min-height:104px}
+.cal .num{display:block;font-size:15px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.cal .time{display:block;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.cal .place{display:block;color:var(--mute);margin-top:2px;font-size:13px}
 .cal .today{background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .cal .past>*{opacity:.5}
 body.editing [data-day]{cursor:pointer}
@@ -97,10 +97,10 @@ body.editing #f [data-key]:hover,body.editing .modes [data-key]:hover,body.editi
 .places{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .places button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
 .places button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-.cal.pcal .cell{min-height:118px;cursor:pointer}
-.cal .who{display:block;font-weight:700;font-size:12px;margin-top:3px;color:var(--fg)}
-.cal .wtime{display:block;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mute)}
-.cal .sub2{display:block;font-size:10px;color:var(--mute)}
+.cal.pcal .cell{min-height:132px;cursor:pointer}
+.cal .who{display:block;font-weight:700;font-size:13.5px;margin-top:4px;color:var(--fg)}
+.cal .wtime{display:block;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.cal .sub2{display:block;font-size:11.5px;color:var(--mute)}
 .cal.pcal .today{box-shadow:inset 0 0 0 2px var(--accent)}
 .printonly{display:none}
 
@@ -160,7 +160,7 @@ body.editing .sub{display:none}
 <button type="button" id="mode" aria-pressed="false" aria-label="관리자 모드 켜기">관리자 모드</button>
 <h1 data-key="title"></h1>
 <p class="sub" data-key="sub"></p>
-<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 봉사자별 보기는 날짜 칸에서 시간·장소를, 장소별 달력은 날짜 칸에서 봉사자·시간·장소를 고칩니다.</p>
+<p id="modehelp" hidden>제목·문구·이름에 마우스를 올리면 점선이 생기고, 누르면 고칠 수 있습니다. 봉사자별 보기는 날짜 칸에서 시간·장소를, 장소별 달력은 날짜 칸에서 봉사자·시간을 고칩니다.</p>
 <div id="f"><input id="name" aria-label="이름" placeholder="이름 (예: 홍길동)" autocomplete="name"><button id="go" type="button" data-key="go"></button></div>
 <p id="msg" role="status" hidden></p>
 
