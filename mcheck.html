@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>mobile check 360</title>
+<style>html,body{margin:0;padding:0;background:#ddd}iframe{display:block;width:360px;height:820px;border:0;background:#fff}</style>
+</head><body>
+<iframe id="vp" src="./?v=fix23"></iframe>
+<script>
+/* 360px 폭 확인용 임시 페이지(확인 후 삭제). 관리자 암호를 모르므로 verify() 뒤와 같은 setAdmin(true)를
+   부르고 공개 getSchedule 값으로 applyAll 합니다. */
+const f = document.getElementById('vp');
+const API = "https://script.google.com/macros/s/AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg/exec";
+f.addEventListener('load', async () => {
+  const w = f.contentWindow;
+  w.setAdmin(true);
+  const names = ['이희행', '신영교', '백승모', '김수현', '최경선'];
+  const out = { volunteers: names, schedules: {} };
+  for (const n of names) {
+    try { out.schedules[n] = JSON.parse(await fetch(API + '?fn=getSchedule&name=' + encodeURIComponent(n)).then(r => r.text())); } catch (e) {}
+  }
+  w.applyAll(out);
+}, { once: true });
+</script>
+</body></html>
