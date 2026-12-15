@@ -159,15 +159,20 @@ body.editing #ttl:hover{outline:none;cursor:default}
 .adm-tabs button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
 .adm-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 /* 봉사자·장소 선택 목록 — 동그란 타원 대신 세로선(|)으로 구분하는 텍스트 목록 */
-.chips{display:flex;flex-wrap:wrap;align-items:flex-start;flex:1 1 auto;min-width:0;padding:0 1px}
-.chiplist{display:flex;flex-wrap:wrap;align-items:center;flex:1 1 auto;min-width:0}
+.chips{display:flex;flex-wrap:wrap;align-items:flex-start;flex:1 1 auto;min-width:0;padding:0}
+/* 이름 목록 칸을 관리자 박스 안쪽 폭까지 넓게 펼칩니다(좌우 패딩 8~10px 중 5px만 남김).
+   아래쪽에는 6px 여유를 더 두어 목록과 그 아래 요소가 붙어 보이지 않게 합니다. */
+.chiplist{display:flex;flex-wrap:wrap;align-items:center;flex:1 1 auto;min-width:0;padding:2px 0 6px}
+#admin .adm-row{margin:0 -5px}
 /* 봉사자 줄은 한 줄 고정 — 이름이 많으면 이름만 여러 줄로 접힙니다.
    (예전에 이 줄 오른쪽 끝에 있던 + / − 버튼은 달력 아래 #volacts 로 옮겼습니다.) */
 #chips{flex-wrap:nowrap}
-.chip{border:0;background:none;color:var(--mute);border-radius:7px;padding:5px 7px;font-size:15px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
+.chip{border:0;background:none;color:var(--mute);border-radius:7px;padding:7px 8px;font-size:15px;font-weight:500;line-height:1.4;letter-spacing:-.01em}
 .chip:hover{background:var(--soft);color:var(--fg)}
 .chip[aria-pressed="true"],.chip[aria-pressed="true"]:hover{background:none;color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.sep{color:var(--mute);opacity:.45;font-size:13px;line-height:1;padding:0 1px;pointer-events:none;user-select:none}
+/* 이름 사이 세로선 좌우 여백 — 0 1px → 0 4px로 넓혀 이름끼리 답답하지 않게 했습니다.
+   360px에서 5명(약 300px)이 한 줄에 그대로 들어가는 값입니다. */
+.sep{color:var(--mute);opacity:.45;font-size:13px;line-height:1;padding:0 4px;pointer-events:none;user-select:none}
 /* -------- 달력 아래 봉사자 관리 버튼 (#volacts) --------
    관리자 모드 + 봉사자별 보기에서만 보입니다. 장소별 보기·일반 조회 모드·인쇄에서는 나오지 않습니다.
    상단 이름 목록은 이름만 남겨 여유 있게 두고, 추가·삭제는 달력 아래에서 글자로 분명하게 누릅니다. */
@@ -313,7 +318,7 @@ body.editing #placeview{margin-top:12px}
   #admin{padding:8px;gap:7px;margin-bottom:8px}
   .adm-tabs button{padding:5px 4px;font-size:12.5px}
   .adm-row{gap:5px}
-  .chip{padding:3px 5px;font-size:13.5px}
+  .chip{padding:6px 5px;font-size:13.5px}
   /* 달력 아래 관리 버튼은 한 줄에 낮게 — 달력 위쪽 배치에는 손대지 않습니다. */
   #volacts{gap:6px;margin-top:10px;padding:8px;border-radius:10px}
   #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
