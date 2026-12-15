@@ -280,7 +280,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 /* -------- 복사·붙여넣기 (관리자: 일정 내용을 복사해 다른 날짜에 붙이기) --------
    관리자 모드에서 날짜 칸의 내용(봉사자·시간·장소)을 [복사]해 두고 [붙여넣기]로 다른 날에 채웁니다.
-   .cbtn은 목록 줄 오른쪽에 붙는 작은 [복사] 버튼 — 장소별 날짜 창(.prow)과 날짜별 보기(.drow)에 씁니다.
+   .cbtn은 목록 줄 오른쪽에 붙는 작은 [복사] 버튼 — 장소별 날짜 창(.prow)에서만 씁니다.
    인쇄에는 복사·붙여넣기 버튼이 나오지 않습니다(@media print의 .cbtn 규칙). */
 .cbtn{flex:0 0 auto;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;line-height:1.2;padding:7px 9px;white-space:nowrap}
 .cbtn:hover,.cbtn:active{background:var(--soft);border-color:var(--accent)}
@@ -294,8 +294,6 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* 복사해 둔 일정 안내(추가 창) — 무엇이 채워질지 미리 보여 줍니다. */
 .cpsrc{color:var(--mute);font-size:12.5px;line-height:1.4;margin:0;word-break:keep-all;overflow-wrap:anywhere}
 /* 날짜별 보기 — 이름·시간·장소 오른쪽에 [복사]를 세로 가운데로 둡니다. */
-.drow.cp{grid-template-columns:minmax(0,1fr) auto auto}
-.drow .cbtn{grid-column:3;grid-row:1/3;align-self:center}
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
    숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
@@ -330,7 +328,6 @@ body.editing #placeview{margin-top:12px}
   .drow .dp{font-size:12pt;color:#000}
   /* 복사·붙여넣기 버튼은 종이에 찍지 않습니다(날짜별 보기는 [복사] 칸도 함께 걷어냅니다). */
   .cbtn,.cprow,.cpsrc{display:none!important}
-  .drow.cp{grid-template-columns:minmax(0,1fr) auto}
   .daynone{font-size:12pt;color:#000;text-align:left}
 
   /* 달력 — 두 인쇄 모드가 똑같은 값 하나를 쓰도록 맞춘 규격
@@ -404,7 +401,6 @@ body.editing #placeview{margin-top:12px}
   /* 장소별 날짜 창에서 [일정 추가]·[붙여넣기]·[닫기] 세 버튼이 360px 한 줄에 들어오게 조입니다. */
   #info .row button{flex:1 1 auto;padding:10px 6px;font-size:13.5px;letter-spacing:-.02em}
   #info .prow .cbtn{font-size:11.5px;padding:6px 7px}
-  .drow .cbtn{font-size:11.5px;padding:6px 7px}
   body.editing #result .monthbar{margin-top:6px}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
@@ -1423,22 +1419,6 @@ function openDay(d){
     body.append(wrap);
     body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다. [복사]를 누르면 이 일정을 다른 날짜에 붙일 수 있습니다."));
   }
-  const others=[];
-  volunteers.forEach(n=>{
-    const s=daysIn(n,ym)[d];
-    if(!s||s.hol||s.t==="휴일")return;
-    normPlaces(s.p||"").forEach(x=>{if(x.place!==place)others.push({name:n,place:x.place,t:s.t})});
-  });
-  if(others.length){
-    body.append(el("h3",null,"이날 다른 장소"));
-    const ul=el("ul");
-    others.forEach(x=>{
-      const li=el("li"),b=el("div");
-      b.append(el("span","t",x.t),el("span","p",x.place));
-      li.append(el("span","d",x.name),b);ul.append(li);
-    });
-    body.append(ul);
-  }
   $("info").hidden=false;$("iadd").focus();
   syncPaste();  // 복사해 둔 일정이 있으면 [붙여넣기] 활성
 }
@@ -1596,11 +1576,10 @@ function drawDay(){
   if(n){
     const list=el("div","dlist");
     info.list.forEach(x=>{
-      const r=el("div","drow cp");
+      const r=el("div","drow");
       r.append(el("span","dn",x.name),el("span","dt",x.t));
       const pl=placeLines(x.p).join(" ");
       if(pl)r.append(el("span","dp",pl));
-      r.append(copyBtn({name:x.name,t:x.t,p:x.p},x.name));
       list.append(r);
     });
     body.append(list);
