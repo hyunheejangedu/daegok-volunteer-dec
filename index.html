@@ -1002,6 +1002,8 @@ function delRows(){
       rows.push({name:n,d,t:s.t||"",p:s.p||""});
     });
   });
+  // 날짜 순서로 보여 주고, 같은 날이면 이름 순서 — 장소별 보기에서 그 달 일정을 훑어보기 좋게.
+  rows.sort((a,b)=>a.d-b.d||cmpName(a.name,b.name));
   return rows;
 }
 function drawDelList(){
