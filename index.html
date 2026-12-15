@@ -275,6 +275,25 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #delbox>div{display:flex;flex-direction:column;overflow:hidden}
 #delbox>div>*{flex:0 0 auto}
 #ehint{margin:0}
+
+/* -------- 복사·붙여넣기 (관리자: 일정 내용을 복사해 다른 날짜에 붙이기) --------
+   관리자 모드에서 날짜 칸의 내용(봉사자·시간·장소)을 [복사]해 두고 [붙여넣기]로 다른 날에 채웁니다.
+   .cbtn은 목록 줄 오른쪽에 붙는 작은 [복사] 버튼 — 장소별 날짜 창(.prow)과 날짜별 보기(.drow)에 씁니다.
+   인쇄에는 복사·붙여넣기 버튼이 나오지 않습니다(@media print의 .cbtn 규칙). */
+.cbtn{flex:0 0 auto;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;line-height:1.2;padding:7px 9px;white-space:nowrap}
+.cbtn:hover,.cbtn:active{background:var(--soft);border-color:var(--accent)}
+/* 장소별 날짜 창의 봉사자 줄 — 일정(누르면 고치기)이 폭을 다 쓰고 [복사]는 오른쪽에 붙습니다. */
+#info .prow{display:flex;gap:6px;align-items:stretch}
+#info .prow .pick{flex:1 1 auto;width:auto;min-width:0}
+/* 편집 창·추가 창의 [복사] [붙여넣기] 줄 — 저장/돌아가기 줄과 같은 모양으로 나란히 */
+#edit .cprow,#addbox .cprow{display:flex;gap:8px}
+#edit .cprow button,#addbox .cprow button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:14px;white-space:nowrap}
+#edit .cprow button.plain,#addbox .cprow button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+/* 복사해 둔 일정 안내(추가 창) — 무엇이 채워질지 미리 보여 줍니다. */
+.cpsrc{color:var(--mute);font-size:12.5px;line-height:1.4;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+/* 날짜별 보기 — 이름·시간·장소 오른쪽에 [복사]를 세로 가운데로 둡니다. */
+.drow.cp{grid-template-columns:minmax(0,1fr) auto auto}
+.drow .cbtn{grid-column:3;grid-row:1/3;align-self:center}
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
    숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
@@ -307,6 +326,9 @@ body.editing #placeview{margin-top:12px}
   .drow{border:1px solid #000;border-radius:0;background:#fff!important;padding:2mm 3mm}
   .drow .dn,.drow .dt{font-size:13.5pt;color:#000}
   .drow .dp{font-size:12pt;color:#000}
+  /* 복사·붙여넣기 버튼은 종이에 찍지 않습니다(날짜별 보기는 [복사] 칸도 함께 걷어냅니다). */
+  .cbtn,.cprow,.cpsrc{display:none!important}
+  .drow.cp{grid-template-columns:minmax(0,1fr) auto}
   .daynone{font-size:12pt;color:#000;text-align:left}
 
   /* 달력 — 두 인쇄 모드가 똑같은 값 하나를 쓰도록 맞춘 규격
@@ -377,6 +399,10 @@ body.editing #placeview{margin-top:12px}
   /* 달력 아래 관리 버튼은 한 줄에 낮게 — 달력 위쪽 배치에는 손대지 않습니다. */
   #volacts{gap:6px;margin-top:10px;padding:8px;border-radius:10px}
   #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
+  /* 장소별 날짜 창에서 [일정 추가]·[붙여넣기]·[닫기] 세 버튼이 360px 한 줄에 들어오게 조입니다. */
+  #info .row button{padding:10px 2px;font-size:13.5px;letter-spacing:-.02em}
+  #info .prow .cbtn{font-size:11.5px;padding:6px 7px}
+  .drow .cbtn{font-size:11.5px;padding:6px 7px}
   body.editing #result .monthbar{margin-top:6px}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
@@ -442,6 +468,7 @@ body.editing #placeview{margin-top:12px}
 <label><span id="elabel">시간</span><input id="etime"></label>
 <label id="wrapplace">장소<input id="eplace" placeholder="예: 돌봄1"></label>
 <p id="ehint" class="hint" role="note" hidden></p>
+<div class="cprow" id="cprow"><button type="button" class="plain" id="ecopy">복사</button><button type="button" class="plain" id="epaste">붙여넣기</button></div>
 <p id="emsg" role="status"></p>
 <div class="row"><button type="button" id="esave">저장</button><button type="button" class="plain" id="edel">삭제</button><button type="button" class="plain" id="ecancel">돌아가기</button></div>
 </div></div>
@@ -449,11 +476,13 @@ body.editing #placeview{margin-top:12px}
 <div id="info" hidden><div role="dialog" aria-modal="true" aria-labelledby="ititle">
 <h2 id="ititle"></h2>
 <div id="ibody"></div>
-<div class="row"><button type="button" id="iadd">+ 일정 추가</button><button type="button" class="plain" id="iclose">닫기</button></div>
+<div class="row"><button type="button" id="iadd">+ 일정 추가</button><button type="button" class="plain" id="ipaste">붙여넣기</button><button type="button" class="plain" id="iclose">닫기</button></div>
 </div></div>
 
 <div id="addbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="abtitle">
 <h2 id="abtitle">일정 추가</h2>
+<div class="cprow"><button type="button" class="plain" id="apaste">붙여넣기</button></div>
+<p id="apastesrc" class="cpsrc" role="note" hidden></p>
 <label>날짜<select id="adate"></select></label>
 <label>봉사자<select id="avol"></select></label>
 <label id="anewwrap" hidden>새 봉사자 이름<input id="anew" placeholder="예: 홍길동" autocomplete="off"></label>
@@ -685,6 +714,8 @@ function openDialog(t,title,value,place,opts){
     sel.value=opts.vol||"";sel.onchange=assignHint;
   }
   $("edel").textContent=sched?"삭제":"원래대로";
+  // 복사·붙여넣기는 날짜·일정 칸을 고칠 때만 나옵니다(이름·문구 바꾸기 창에는 없음).
+  $("cprow").hidden=!sched;syncPaste();
   $("eplace").value=place||"";noteMsg("emsg","",false);
   assignHint();
   $("edit").hidden=false;(t.type==="passign"?$("evol"):$("etime")).focus();
@@ -740,6 +771,23 @@ $("ecancel").addEventListener("click",()=>{
   const f=target;$("edit").hidden=true;
   if(f&&f.type==="passign"&&admin&&view==="place")openDay(f.d);
 });
+/* 편집 창의 [복사] — 지금 칸에 적힌 봉사자·시간·장소를 그대로 복사합니다. */
+$("ecopy").addEventListener("click",()=>{
+  const nm=(target&&target.type==="passign")?$("evol").value:((target&&target.name)||"");
+  copySlot({name:nm,t:$("etime").value,p:$("eplace").value});
+});
+/* 편집 창의 [붙여넣기] — 복사해 둔 시간·장소를 입력칸에 채웁니다(저장을 눌러야 시트에 반영). */
+$("epaste").addEventListener("click",()=>{
+  if(!copiedSlot)return;
+  $("etime").value=copiedSlot.t||"";
+  if(!$("wrapplace").hidden)$("eplace").value=copiedSlot.p||"";
+  if(target&&target.type==="passign"){
+    const sel=$("evol");
+    if(copiedSlot.name&&[].some.call(sel.options,o=>o.value===copiedSlot.name))sel.value=copiedSlot.name;
+    assignHint();
+  }
+  toast("붙여넣었습니다. 저장을 누르면 반영됩니다.",true);
+});
 
 /* ---------------- 관리자 모드 ---------------- */
 let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
@@ -767,6 +815,69 @@ function admClear(){
 function noteMsg(id,text,busy){
   const e=$(id);if(!e)return;
   e.textContent=text||"";e.classList.toggle("busy",!!busy);
+}
+
+/* ---------------- 일정 복사·붙여넣기 (관리자 모드) ----------------
+   날짜 칸의 내용(봉사자 이름·시간·장소)을 [복사]해 두고, 다른 날짜 칸이나 다른 보기,
+   카톡·메모 같은 바깥 앱에 [붙여넣기]할 수 있게 합니다.
+   - 앱 안 복사본은 변수 copiedSlot={name,t,p}에 담아 두므로 모달을 닫거나
+     보기(장소별/봉사자별/날짜별)를 바꿔도 그대로 남습니다.
+   - 동시에 같은 글자를 클립보드에도 넣어 바깥 앱에 붙일 수 있게 합니다.
+     클립보드 쓰기는 권한 거부·구형 브라우저에서 실패할 수 있으므로 try/catch로 감싸고,
+     실패해도 앱 안 복사·붙여넣기는 그대로 동작합니다. */
+let copiedSlot=null;
+/* 복사된 일정을 사람이 읽는 한 줄로 — 예: 신영교 · 1:40~3:20 (돌봄1) */
+function slotText(x){
+  if(!x)return "";
+  const n=String(x.name||"").trim(),t=String(x.t||"").trim(),p=String(x.p||"").trim();
+  return (n?n+" · ":"")+t+(p?" ("+p+")":"");
+}
+/* 글자를 클립보드로 — 실패해도 조용히 넘어갑니다(앱 안 복사가 본체). */
+function copyToClipboard(text){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(()=>{});
+      return true;
+    }
+  }catch(_){}
+  // 클립보드 API가 없는 환경(구형·비보안 연결)은 임시 입력칸으로 한 번 시도합니다.
+  try{
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta);ta.select();
+    const ok=document.execCommand("copy");
+    ta.remove();return ok;
+  }catch(_){return false}
+}
+/* [붙여넣기] 버튼 상태 — 복사해 둔 일정이 있을 때만 누를 수 있게 하고, 무엇이 붙는지 알려 줍니다. */
+function syncPaste(){
+  const has=!!copiedSlot,txt=has?slotText(copiedSlot):"";
+  ["epaste","ipaste","apaste"].forEach(id=>{
+    const b=$(id);if(!b)return;
+    b.disabled=!has;
+    b.title=has?"복사한 일정을 채웁니다: "+txt:"먼저 다른 날짜의 일정을 [복사]해 주세요";
+  });
+  const src=$("apastesrc");
+  if(src){src.hidden=!has;src.textContent=has?"복사한 일정: "+txt:""}
+}
+/* 일정 하나를 복사 — 비어 있는 칸은 복사하지 않습니다(붙여넣어도 채울 것이 없음). */
+function copySlot(x){
+  const v={name:String((x&&x.name)||"").trim(),t:String((x&&x.t)||"").trim(),p:String((x&&x.p)||"").trim()};
+  if(!v.t&&!v.p){toast("복사할 일정이 없습니다.");return false}
+  copiedSlot=v;
+  copyToClipboard(slotText(v));
+  syncPaste();
+  toast("복사됨: "+slotText(v),true);
+  return true;
+}
+/* 목록 줄에 붙는 작은 [복사] 버튼 */
+function copyBtn(x,label){
+  const b=el("button","cbtn","복사");b.type="button";
+  b.setAttribute("aria-label",label+" 일정 복사");
+  b.title="‘"+x.name+"’ 님 "+(x.t||"")+" 일정을 복사합니다";
+  b.addEventListener("click",e=>{e.stopPropagation();copySlot(x)});
+  return b;
 }
 
 function setAdmin(on){
@@ -929,6 +1040,7 @@ function openAdd(){
   $("aplace").value=(admin&&view==="place")?place:"";
   noteMsg("amsg2","",false);
   addHint();
+  syncPaste();  // [붙여넣기] 버튼 활성 여부 + 복사해 둔 일정 안내
   $("addbox").hidden=false;
   $("atime").focus();
 }
@@ -1202,13 +1314,15 @@ function openDay(d){
   }else{
     const wrap=el("div","plist");
     mine.forEach(x=>{
+      const row=el("div","prow");
       const b=el("button","pick");b.type="button";
       b.append(el("b",null,x.name),el("span",null,x.t+(x.sub?" ("+x.sub+")":"")));
       b.onclick=()=>openAssign(d,{vol:x.name,t:x.t,raw:x.raw});
-      wrap.append(b);
+      row.append(b,copyBtn({name:x.name,t:x.t,p:x.raw},x.name));
+      wrap.append(row);
     });
     body.append(wrap);
-    body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다."));
+    body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다. [복사]를 누르면 이 일정을 다른 날짜에 붙일 수 있습니다."));
   }
   const others=[];
   volunteers.forEach(n=>{
@@ -1227,6 +1341,7 @@ function openDay(d){
     body.append(ul);
   }
   $("info").hidden=false;$("iadd").focus();
+  syncPaste();  // 복사해 둔 일정이 있으면 [붙여넣기] 활성
 }
 function openAssign(d,cur){
   openDialog({type:"passign",d,ov:cur?cur.vol:null},
@@ -1280,6 +1395,26 @@ function deleteAssign(){
 }
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
 $("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,null)});
+/* 장소별 날짜 창의 [붙여넣기] — 복사해 둔 봉사자·시간·장소가 채워진 편집 창을 열어 바로 저장하게 합니다.
+   장소는 복사해 둔 장소를 그대로 넣고(다른 장소면 칸에서 바로 고칠 수 있음),
+   복사한 이름이 이 시간표의 봉사자가 아니면 봉사자 칸을 비우고 안내합니다. */
+$("ipaste").addEventListener("click",()=>{
+  if(!copiedSlot||dayOpen===null)return;
+  const nv=copiedSlot.name,known=!!nv&&volunteers.indexOf(nv)>=0;
+  if(nv&&!known)toast("‘"+nv+"’ 님은 이 시간표에 없습니다. 봉사자를 골라 주세요.");
+  openAssign(dayOpen,{vol:known?nv:"",t:copiedSlot.t,raw:copiedSlot.p||place});
+});
+/* 일정 추가 창의 [붙여넣기] — 복사해 둔 봉사자·시간·장소를 한 번에 채웁니다. */
+$("apaste").addEventListener("click",()=>{
+  if(!copiedSlot)return;
+  const s=$("avol"),nv=copiedSlot.name;
+  if(nv&&volunteers.indexOf(nv)>=0){s.value=nv;$("anewwrap").hidden=true;$("anew").value=""}
+  else if(nv){s.value="__new";$("anewwrap").hidden=false;$("anew").value=nv}
+  $("atime").value=copiedSlot.t||"";
+  $("aplace").value=copiedSlot.p||"";
+  addHint();
+  toast("붙여넣었습니다. 날짜를 고르고 저장을 누르면 반영됩니다.",true);
+});
 
 /* ---------------- 관리자: 날짜별 보기 ----------------
    고른 하루에 봉사하는 사람을 한 번에 모아 보여 줍니다.
@@ -1360,10 +1495,11 @@ function drawDay(){
   if(n){
     const list=el("div","dlist");
     info.list.forEach(x=>{
-      const r=el("div","drow");
+      const r=el("div","drow cp");
       r.append(el("span","dn",x.name),el("span","dt",x.t));
       const pl=placeLines(x.p).join(" ");
       if(pl)r.append(el("span","dp",pl));
+      r.append(copyBtn({name:x.name,t:x.t,p:x.p},x.name));
       list.append(r);
     });
     body.append(list);
@@ -1642,6 +1778,7 @@ function refresh(){
 setInterval(refresh,20000);
 document.addEventListener("visibilitychange",refresh);
 paint();
+syncPaste();  // 처음에는 복사해 둔 일정이 없으므로 [붙여넣기] 버튼을 비활성으로 둡니다.
 syncHome();  // 첫 화면(빈 화면)이면 제목·검색창을 화면 1/3 지점에 둡니다. (?name= 링크는 바로 아래 lookup()이 풀어 줍니다)
 get("getTexts").then(t=>{texts=t||{};paint();if(current)show(current)}).catch(()=>{});
 function lookup(){
