@@ -315,6 +315,11 @@ body.blockmode .cal .cell[data-bday]{cursor:crosshair}
 .cal .cell.bsel{background:var(--soft);outline:2px solid var(--accent);outline-offset:-2px}
 .cal .cell.bsel.banchor{outline-style:double;outline-width:4px}
 .cal .cell.bcopied{outline:2px dashed var(--off);outline-offset:-2px}
+/* 채우기 손잡이 — 선택한 영역 오른쪽 아래 칸 모서리의 작은 사각형(엑셀과 같음).
+   끌면 오른쪽·아래로 늘어난 칸이 .bfillarea(점선)로 미리 보입니다. */
+.cal .cell{position:relative}
+.bfill{display:block;position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:3px;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--accent);cursor:crosshair;touch-action:none;z-index:3}
+.cal .cell.bfillarea{background:var(--today);outline:2px dashed var(--accent);outline-offset:-2px}
 body.bsdrag .cal .cell{user-select:none;-webkit-user-select:none}
 /* 화면 아래 블럭 도구 바 — 선택한 범위·복사해 둔 블럭과 [복사][붙여넣기][해제]를 보여 줍니다. */
 #blockbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:18;width:min(500px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -352,7 +357,8 @@ body.editing #placeview{margin-top:12px}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
   .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth,#blockbar{display:none!important}
   /* 블럭 선택 표시(초록·점선 테두리)도 종이에는 찍지 않습니다. */
-  .cal .cell.bsel,.cal .cell.bsel.banchor,.cal .cell.bcopied{outline:0!important;background:#fff!important}
+  .cal .cell.bsel,.cal .cell.bsel.banchor,.cal .cell.bcopied,.cal .cell.bfillarea{outline:0!important;background:#fff!important}
+  .bfill{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview,#dayview{margin:0!important;padding:0!important}
@@ -450,6 +456,7 @@ body.editing #placeview{margin-top:12px}
   #blockbar .bsub{font-size:10.5px}
   #blockbar .bbtns{gap:5px}
   #blockbar .bbtns button{padding:8px 4px;font-size:12.5px;letter-spacing:-.02em}
+  .bfill{width:16px;height:16px}
   body.hasbsel #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
