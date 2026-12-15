@@ -150,16 +150,17 @@ input.masked{-webkit-text-security:disc;text-security:disc}
 @media (max-width:361px){
   .monthbar select{font-size:14px}
 }
-/* 320px대 관리자 모드 — [범위]까지 네 칸이 한 줄에 들어오도록 월 글씨를 한 단계 줄입니다. */
+/* 320px대 관리자 모드 — [이미지 저장]·[인쇄]·[편집] 세 버튼이 한 줄에 들어오도록 월 글씨를 한 단계 줄입니다.
+   (v29: [편집]이 인쇄 옆에 붙어 버튼이 하나 늘어 admin 클래스 기준으로 조입니다.) */
 @media (max-width:361px){
-  body.editing .monthbar select{font-size:13px}
-  body.editing .cacts button,body.editing .monthbar .rangetog{font-size:9px;padding:0 3px;letter-spacing:-.04em}
+  body.admin .monthbar select{font-size:13px}
+  body.admin .cacts button,body.admin .monthbar .rangetog{font-size:9px;padding:0 3px;letter-spacing:-.04em}
 }
 /* 340px 아래 — 월 이름('2027년 12월')이 잘리지 않도록 화살표·버튼을 조금 더 줄입니다. */
 @media (max-width:340px){
-  body.editing .monthbar select{font-size:12px}
-  body.editing .monthbar .step{width:28px}
-  body.editing .cacts button,body.editing .monthbar .rangetog{font-size:8.5px;padding:0 3px}
+  body.admin .monthbar select{font-size:12px}
+  body.admin .monthbar .step{width:28px}
+  body.admin .cacts button,body.admin .monthbar .rangetog{font-size:8.5px;padding:0 3px}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
@@ -199,6 +200,12 @@ body.editing #ttl:hover{outline:none;cursor:default}
 #volacts #delv{background:var(--card);color:var(--off);border:1.5px solid var(--off)}
 #volacts #delv:hover:not(:disabled){background:var(--soft)}
 #volacts #delv:disabled{opacity:.4;cursor:default}
+/* [범위] — 편집을 켰을 때만 달력 아래 관리 줄에 나오는 블럭(범위) 선택 버튼.
+   월 선택 바에 [편집]이 들어와 자리가 좁아져, 달력 아래 [＋ 추가][삭제] 옆으로 옮겼습니다. */
+#volacts #rangetog{background:var(--card);color:var(--fg);border:1.5px solid var(--line)}
+#volacts #rangetog:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+#volacts #rangetog[aria-pressed="true"],#volacts #rangetog[aria-pressed="true"]:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#volacts #rangetog[hidden]{display:none}
 #admmsg{font-size:13px;margin:0}
 #admmsg:empty{display:none}
 #placeview{margin-top:4px}
@@ -245,13 +252,19 @@ body.editing #ttl:hover{outline:none;cursor:default}
 .cacts button{position:static;width:auto;flex:0 0 auto;height:24px;padding:0 7px;border-radius:8px;background:var(--card);color:var(--fg);border:1px solid var(--line);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
 .cacts button:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 .cacts button:disabled{opacity:.55;cursor:default}
+/* 월 선택 바 [인쇄] 바로 오른쪽의 [편집] — 관리자 모드에서만 나오는 버튼입니다.
+   관리자 암호로 들어와도 이 버튼을 켜야 날짜 칸이 편집됩니다(현희 님 요청, v29).
+   꺼짐 = 흰 바탕 + 초록 테두리, 켜짐 = 초록 바탕에 '편집 중'. */
+.cacts .edittog{background:var(--card);color:var(--accent);border:1.5px solid var(--accent);font-weight:800}
+.cacts .edittog:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.cacts .edittog[aria-pressed="true"],.cacts .edittog[aria-pressed="true"]:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
 /* -------- 관리자: 날짜별 보기 (그날 봉사하는 사람 전체) --------
    고른 하루에 봉사하는 봉사자를 이름·시간·장소로 모두 모아 보여 줍니다.
    날짜 바는 월 선택 바(.monthbar)와 같은 모양·높이를 그대로 씁니다 — 화면이 흔들리지 않습니다. */
 #dayview{margin-top:4px}
-body.editing #dayview{margin-top:12px}
+body.admin #dayview{margin-top:12px}
 .daybar input[type="date"]{flex:1 1 auto;width:auto;min-width:0;height:24px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:500 15px/1.2 var(--body);padding:0 2px;text-align:center;letter-spacing:-.01em}
 .daybar input[type="date"]:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
 .daybar .todayb{flex:0 0 auto;height:24px;padding:0 7px;border-radius:8px;background:var(--card);color:var(--accent);border:1px solid var(--accent);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
@@ -338,10 +351,10 @@ body.hasbsel #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
    숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
    같은 값이 되도록 두 곳 모두 12px 하나로 맞춥니다. */
-body.editing .next{display:none!important}
-body.editing #result{margin-top:12px}
-body.editing #result .monthbar{margin-top:8px}
-body.editing #placeview{margin-top:12px}
+body.admin .next{display:none!important}
+body.admin #result{margin-top:12px}
+body.admin #result .monthbar{margin-top:8px}
+body.admin #placeview{margin-top:12px}
 
 /* -------- 인쇄 --------
    용지·여백은 @page로 완전히 고정하고, 봉사자별 인쇄와 장소별 인쇄가
@@ -443,14 +456,13 @@ body.editing #placeview{margin-top:12px}
   #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
   /* 장소별 날짜 창에서 [일정 추가]·[붙여넣기]·[닫기] 세 버튼이 360px 한 줄에 들어오게 조입니다. */
   #info .row button{flex:1 1 auto;padding:10px 6px;font-size:13.5px;letter-spacing:-.02em}
-  body.editing #result .monthbar{margin-top:6px}
-  /* [범위] 버튼과 블럭 도구 바 — 320~360px에서도 월 선택 바가 넘치지 않게 조입니다. */
+  body.admin #result .monthbar{margin-top:6px}
+  /* [편집] 버튼과 블럭 도구 바 — 320~360px에서도 월 선택 바가 넘치지 않게 조입니다. */
   .monthbar .rangetog{height:24px;padding:0 5px;font-size:10px;letter-spacing:-.03em}
-  /* 관리자 모드에서는 [범위]가 한 칸 더 들어와 월 이름이 잘릴 수 있으므로,
-     관리자일 때만 오른쪽 [이미지 저장]·[인쇄]와 [범위] 글씨를 조금 더 좀혀 월 이름을 온전히 보입니다.
+  /* 관리자 모드에서는 오른쪽에 [편집]이 한 칸 더 들어와 월 이름이 잘릴 수 있으므로,
+     관리자일 때만 오른쪽 [이미지 저장]·[인쇄]·[편집] 글씨를 조금 더 좀혀 월 이름을 온전히 보입니다.
      (일반 조회 화면의 두 버튼 크기는 v27 그대로입니다.) */
-  body.editing .cacts button{font-size:9.5px;padding:0 4px}
-  body.editing .monthbar .rangetog{font-size:9.5px;padding:0 4px}
+  body.admin .cacts button{font-size:9.5px;padding:0 4px}
   #blockbar{padding:7px 8px;gap:5px;border-radius:12px}
   #blockbar .binfo{font-size:12px}
   #blockbar .bsub{font-size:10.5px}
@@ -509,13 +521,15 @@ body.editing #placeview{margin-top:12px}
 
 <section id="result" hidden></section>
 
-<!-- 달력 아래 관리 버튼 — 관리자 모드의 장소별·봉사자별 보기에서만 (setView가 표시를 정합니다) -->
+<!-- 달력 아래 관리 버튼 — 관리자 모드의 장소별·봉사자별 보기에서만 (setView가 표시를 정합니다)
+     [범위]는 [편집]을 켰을 때만 나옵니다(블럭 선택). -->
 <section id="volacts" hidden aria-label="일정 관리">
   <button type="button" id="addv" title="날짜·봉사자·시간·장소를 넣어 일정을 추가합니다" aria-label="일정 추가">+ 추가</button>
   <button type="button" id="delv" title="등록된 일정을 골라 삭제합니다" aria-label="일정 삭제">삭제</button>
+  <button type="button" id="rangetog" class="rangetog" aria-pressed="false" hidden title="블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하거나, 날짜 칸을 길게 누르세요" aria-label="범위 선택 켜기">범위</button>
 </section>
 
-<!-- 블럭 도구 바 — 관리자 모드에서 날짜 칸을 블럭으로 잡았을 때 화면 아래에 뜽니다.
+<!-- 블럭 도구 바 — [편집]을 켠 관리자 모드에서 날짜 칸을 블럭으로 잡았을 때 화면 아래에 뜽니다.
      [복사]·[붙여넣기]는 Ctrl+C·Ctrl+V와 같은 동작이고 [해제]는 Esc와 같습니다. -->
 <div id="blockbar" role="region" aria-label="블럭 선택" hidden>
   <div class="binfo" id="binfo"></div>
@@ -696,7 +710,18 @@ function calActs(){
   save.title="지금 화면의 시간표를 PNG 이미지로 저장";save.setAttribute("aria-label","이미지로 저장");
   save.addEventListener("click",()=>saveCurrent(save));
   box.append(save,mkPrint());
+  // 관리자 모드에서만 [인쇄] 바로 오른쪽에 [편집]을 넣습니다(현희 님 요청: “인쇄옆에 편집버튼”).
+  if(admin)box.append(editToggle());
   return box;
+}
+/* [편집] 버튼 — 관리자 모드에 들어와도 처음에는 꺼져 있고, 이 버튼을 눌러야 날짜 칸이 편집됩니다. */
+function editToggle(){
+  const b=el("button","edittog",editMode?"편집 중":"편집");b.type="button";
+  b.setAttribute("aria-pressed",String(editMode));
+  b.title=editMode?"편집 끄기 — 달력은 조회만 됩니다":"편집 켜기 — 날짜 칸을 눌러 고칩니다";
+  b.setAttribute("aria-label",editMode?"편집 끄기":"편집 켜기");
+  b.addEventListener("click",()=>setEditMode(!editMode));
+  return b;
 }
 function monthBar(dm,redraw,extra){
   // 지금 보는 달(sel)이 목록에 없으면 넣어 둡니다 — 달을 바꿔도 화면이 되돌아가지 않게.
@@ -714,9 +739,8 @@ function monthBar(dm,redraw,extra){
   prev.disabled=idx<=0;next.disabled=idx>=opts.length-1;
   prev.addEventListener("click",()=>{if(idx>0){sel=opts[idx-1];redraw()}});
   next.addEventListener("click",()=>{if(idx<opts.length-1){sel=opts[idx+1];redraw()}});
-  // 관리자 모드에서는 월 선택 바 안에 [범위] 버튼을 함께 둡니다(터치로 블럭 잡기).
+  // [편집]만 인쇄 옆에 두고, [범위]는 달력 아래 관리 줄(#volacts)에서 편집을 켰을 때 보입니다.
   bar.append(prev,pick,next);
-  if(admin)bar.append(rangeToggle());
   bar.append(calActs());
   return bar;
 }
@@ -766,7 +790,7 @@ function show(name){
     }
   }
   r.append(monthBar(dm,()=>show(name),dataMonths()));
-  if(!has)r.append(el("p","monthnote",admin?"이 달에는 등록된 일정이 없습니다. 날짜 칸을 눌러 추가할 수 있습니다.":"해당 월의 등록된 일정이 없습니다."));
+  if(!has)r.append(el("p","monthnote",admin?(editMode?"이 달에는 등록된 일정이 없습니다. 날짜 칸을 눌러 추가할 수 있습니다.":"이 달에는 등록된 일정이 없습니다. [편집]을 켜면 날짜 칸을 눌러 추가할 수 있습니다."):"해당 월의 등록된 일정이 없습니다."));
   const cal=el("div","cal");
   cal.dataset.weeks=String(weeks.length);
   for(let i=0;i<5;i++)cal.append(keyed("div","wd","wd"+i));
@@ -915,6 +939,9 @@ $("ecancel").addEventListener("click",()=>{
 
 /* ---------------- 관리자 모드 ---------------- */
 let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
+/* [편집] — 관리자 모드 안에서도 이 버튼을 켜야 달력 날짜 칸이 편집됩니다(현희 님 요청, v29).
+   editMode가 켜졌을 때만 body.editing이 붙고, 빨간/강조 테두리·수정 팝업·블럭 선택·범위 버튼이 살아납니다. */
+let editMode=false;
 
 /* 관리자 안내 문구: 성공은 초록으로 2.5초 뒤 사라지고, 오류는 빨간 글씨로 남깁니다. */
 let admTimer=null;
@@ -1082,7 +1109,7 @@ function paintBlock(){
   }
   // 채우기 손잡이 — 선택한 영역의 오른쪽 아래 칸 모서리(끄는 동안에는 그대로 둡니다).
   if(!fillDrag)document.querySelectorAll(".bfill").forEach(h=>h.remove());
-  if(cal&&days.length&&admin&&!blockBusyNow&&!fillDrag){
+  if(cal&&days.length&&editMode&&!blockBusyNow&&!fillDrag){
     const last=days[days.length-1];
     const c=cal.querySelector('.cell[data-bday="'+last.d+'"]');
     if(c&&!c.querySelector(".bfill")){
@@ -1097,7 +1124,7 @@ function paintBlock(){
   }
   document.body.classList.toggle("hasbsel",!!days.length);
   const bar=$("blockbar");if(!bar)return;
-  const on=admin&&(days.length>0||blockMode||!!fillDrag);
+  const on=editMode&&(days.length>0||blockMode||!!fillDrag);
   bar.hidden=!on;
   if(!on)return;
   const info=$("binfo"),sub=$("bsub");
@@ -1138,24 +1165,20 @@ function extendBlock(d){
   blk.fr=p.r;blk.fc=p.c;blk.open=false;paintBlock();return true;
 }
 function clearBlock(){blk=null;paintBlock()}
-/* 월 선택 바의 [범위] — 관리자 모드에서만 넣습니다. */
-function rangeToggle(){
-  const b=el("button","rangetog","범위");b.type="button";
-  b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하거나, 날짜 칸을 길게 누르세요";
-  b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
-  b.setAttribute("aria-pressed",String(blockMode));
-  b.addEventListener("click",()=>setBlockMode(!blockMode));
-  return b;
-}
-function setBlockMode(on){
-  blockMode=!!on;
-  document.body.classList.toggle("blockmode",blockMode);
-  // 봉사자별·장소별 두 달력의 [범위] 버튼이 같이 바뀌도록 모두 찾습니다(숨은 달력 포함).
+/* [범위] 선택 버튼의 상태만 맞춥니다 — 버튼은 #volacts에 하나 두고 setEditMode·setBlockMode가 보입니다. */
+function syncRangeTog(){
   document.querySelectorAll(".rangetog").forEach(b=>{
+    b.hidden=!editMode;
     b.setAttribute("aria-pressed",String(blockMode));
     b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하거나, 날짜 칸을 길게 누르세요";
     b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
   });
+}
+function setBlockMode(on){
+  if(!editMode&&on)return;   // 편집이 꺼져 있으면 블럭 선택도 켜지 않습니다.
+  blockMode=!!on;
+  document.body.classList.toggle("blockmode",blockMode);
+  syncRangeTog();
   paintBlock();
   if(blockMode)toast("범위 선택: 첫 날짜와 끝 날짜를 탭하세요.",true);
 }
@@ -1163,7 +1186,7 @@ function setBlockMode(on){
 function bindBlockCal(box){
   if(!box)return;
   box.addEventListener("pointerdown",e=>{
-    if(!admin||e.button!==0||!e.isPrimary)return;
+    if(!editMode||e.button!==0||!e.isPrimary)return;
     const c=e.target.closest&&e.target.closest(".cell[data-bday]");
     if(!c)return;
     const d=Number(c.dataset.bday);
@@ -1189,11 +1212,11 @@ function bindBlockCal(box){
   });
   /* 롱프레스 때 브라우저의 길게 누르기 메뉴(윈도우우 클릭·터치 콜아웃)를 막습니다. */
   box.addEventListener("contextmenu",e=>{
-    if(!admin)return;
+    if(!editMode)return;
     if(e.target.closest&&e.target.closest(".cell[data-bday]"))e.preventDefault();
   });
   box.addEventListener("pointerover",e=>{
-    if(!admin||!blockDrag)return;
+    if(!editMode||!blockDrag)return;
     const c=e.target.closest&&e.target.closest(".cell[data-bday]");
     if(!c)return;
     const d=Number(c.dataset.bday);
@@ -1204,7 +1227,7 @@ function bindBlockCal(box){
     }else extendBlock(d);
   });
   box.addEventListener("click",e=>{
-    if(!admin)return;
+    if(!editMode)return;
     const c=e.target.closest&&e.target.closest(".cell[data-bday]");
     if(!c)return;
     if(lpFired){lpFired=false;return}          // 롱프레스 뒤의 클릭
@@ -1366,7 +1389,7 @@ function fillArea(f){
   return out;
 }
 function startFill(e){
-  if(!admin||blockBusyNow)return;
+  if(!editMode||blockBusyNow)return;
   e.preventDefault();e.stopPropagation();
   if(fillDrag)cancelFill(false);
   if(!blockDays().length)return;
@@ -1455,9 +1478,11 @@ async function endFill(){
 $("bcopy").addEventListener("click",blockCopyNow);
 $("bpaste").addEventListener("click",blockPasteNow);
 $("bclear").addEventListener("click",()=>{setBlockMode(false);clearBlock()});
+// 달력 아래 [범위] 버튼(편집을 켰을 때만 보입니다) — 블럭 선택을 켜고 끕니다.
+$("rangetog").addEventListener("click",()=>setBlockMode(!blockMode));
 /* Ctrl+C / Ctrl+V (맥 Cmd) · Escape — 입력칸·대화상자 안에서는 평소 동작을 그대로 둡니다. */
 document.addEventListener("keydown",e=>{
-  if(!admin||e.isComposing)return;
+  if(!editMode||e.isComposing)return;
   const t=e.target,tag=String((t&&t.tagName)||"").toLowerCase();
   if(tag==="input"||tag==="textarea"||tag==="select"||(t&&t.isContentEditable))return;
   if(!["edit","info","addbox","confirm","delbox","auth","pngbox"].every(id=>$(id).hidden))return;
@@ -1483,17 +1508,43 @@ bindBlockCal($("pcal"));
 
 function setAdmin(on){
   admin=on;
-  document.body.classList.toggle("editing",on);
-  if(!on){pin="";blockMode=false;blk=null;document.body.classList.remove("blockmode","hasbsel")}
+  document.body.classList.toggle("admin",on);   // 관리자 화면 배치(월 선택 바·여백·[편집] 버튼)
+  setEditMode(false);                            // 들어올 때·나갈 때는 늘 편집이 꺼진 상태로 시작합니다.
+  if(!on){pin=""}
   $("mode").setAttribute("aria-pressed",on);
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
-  document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
+  document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=editMode?0:-1);
   // 관리자 모드에 들어오면 늘 '날짜별 보기'부터 엽니다(사용자 요청: 날짜별 → 장소별 → 봉사자별 순).
   // 나갈 때는 예전처럼 봉사자별 보기로 되돌립니다.
   if(on){view="day";admReset();setView("day");loadAll()}
   else{setView("person")}
   paintBlock();   // 관리자 모드를 끄면 블럭 도구 바도 함께 감춥니다.
+}
+/* [편집] 켜기/끄기 — 관리자 모드 안에서만 의미가 있습니다.
+   켜면 body.editing이 붙어 날짜 칸 테두리·수정 팝업·블럭 선택·범위 버튼이 모두 살아나고,
+   끄면 달력은 조회만 됩니다(스크롤·월 이동은 그대로). 켜고 끌 때 선택된 블럭도 풀립니다. */
+function setEditMode(on){
+  on=!!on&&admin;
+  const was=editMode;
+  editMode=on;
+  document.body.classList.toggle("editing",on);
+  if(!on){blockMode=false;blk=null;document.body.classList.remove("blockmode","hasbsel")}
+  // [편집]·[편집 중] 버튼(봉사자별·장소별 두 달력에 하나씩)을 같이 맞춥니다.
+  document.querySelectorAll(".edittog").forEach(b=>{
+    b.textContent=on?"편집 중":"편집";
+    b.setAttribute("aria-pressed",String(on));
+    b.title=on?"편집 끄기 — 달력은 조회만 됩니다":"편집 켜기 — 날짜 칸을 눌러 고칩니다";
+    b.setAttribute("aria-label",on?"편집 끄기":"편집 켜기");
+  });
+  syncRangeTog();   // [범위]는 편집을 켰을 때만 보입니다.
+  document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
+  // 장소별 보기의 날짜 칸은 그릴 때 클릭 처리·안내 문구를 붙이므로, 편집 상태가 바뀌면 다시 그립니다.
+  if(was!==on&&admin&&(view==="place"||view==="person")){
+    if(view==="place")drawPlace();
+    else if(current)show(current);
+  }
+  paintBlock();   // 편집을 끄면 블럭 선택·도구 바·채우기 손잡이도 함께 사라집니다.
 }
 /* 첫 화면으로 — 관리자 모드까지 끄고 일반 조회 상태(빈 입력창)로 되돌립니다.
    상단 [관리자]를 한 번 더 누르거나 제목(‘26 대곡초 봉사자 시간표’)을 누르면 여기로 옵니다.
@@ -1890,7 +1941,7 @@ function drawPlace(){
   // 관리자 모드라는 점(날짜 칸을 눌러 추가할 수 있음)을 함께 알려 줍니다.
   const ym=ymKey(sel), onData=monthKnown(ym);
   $("pnote").hidden=onData;
-  $("pnote").textContent=admin?"이 달에는 등록된 일정이 없습니다. 날짜 칸을 눌러 추가할 수 있습니다.":"해당 월의 등록된 일정이 없습니다.";
+  $("pnote").textContent=admin?(editMode?"이 달에는 등록된 일정이 없습니다. 날짜 칸을 눌러 추가할 수 있습니다.":"이 달에는 등록된 일정이 없습니다. [편집]을 켜면 날짜 칸을 눌러 추가할 수 있습니다."):"해당 월의 등록된 일정이 없습니다.";
   const last=new Date(Y,M,0).getDate();
   const weeks=[];
   for(let mon=1-(new Date(Y,M-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
@@ -1921,8 +1972,8 @@ function drawPlace(){
         const now=new Date(),diff=(now.getFullYear()-Y)*12+now.getMonth()-(M-1);
         const today=diff===0?now.getDate():-1;
         if(d===today)c.classList.add("today");
-        // 관리자 모드에서는 어느 달이든 날짜 칸을 누를 수 있습니다(그 달에 저장).
-        if(admin){
+        // 관리자 모드에서 어느 달이든 날짜 칸을 누를 수 있습니다 — 단, [편집]을 켜야 합니다(그 달에 저장).
+        if(admin&&editMode){
           c.classList.add("live");
           c.tabIndex=0;
           c.dataset.bday=String(d);   // 블럭 선택(범위)용
@@ -2323,13 +2374,18 @@ window.addEventListener("beforeprint",()=>{
 });
 
 /* ---------------- 암호 확인 ---------------- */
-$("mode").addEventListener("click",()=>{
-  // 관리자 모드일 때 한 번 더 누르면 바로 해제하고 첫 화면으로 돌아갑니다.
-  if(admin){goHome();return}
+/* 암호 확인 창을 엽니다 — 상단 [관리자] 버튼과 관리자용 주소(?admin=1)가 함께 씁니다. */
+function openAuth(){
+  if(admin)return;
   prepPin();
   $("auth").hidden=false;noteMsg("amsg","",false);
   // 자동 포커스(apin.focus())는 일부러 부르지 않습니다 — 삼성 인터넷이 포커스와 동시에
   // 이전 입력값(백승모·신영교 등)을 드롭다운으로 띄우기 때문입니다. 사용자가 직접 터치하면 포커스됩니다.
+}
+$("mode").addEventListener("click",()=>{
+  // 관리자 모드일 때 한 번 더 누르면 바로 해제하고 첫 화면으로 돌아갑니다.
+  if(admin){goHome();return}
+  openAuth();
 });
 /* 암호 칸 상태를 새로 만듭니다 — 값 비우기 + 매번 다른 name + readonly 걸기 */
 function prepPin(){
@@ -2452,5 +2508,12 @@ try{startName=(new URLSearchParams(location.search).get("name")||"").trim().norm
 // 봉사자 전용 링크(?name=이름)로 들어온 경우에만 그 이름을 바로 조회합니다.
 if(startName)$("name").value=startName;
 if(startName)lookup();
+/* ---------------- 관리자용 주소 (?admin=1) ----------------
+   현희 님 요청: “관리자용 페이지가 바로 나오는 주소”.
+   주소에 admin=1이 있으면 페이지를 열자마자 [관리자 암호 확인] 창을 바로 띄웁니다.
+   암호는 그대로 확인하므로(verifyPin), 주소를 아는 사람이라도 암호 없이는 관리자 모드가 열리지 않습니다. */
+let wantAdmin=false;
+try{wantAdmin=/^(1|true|yes|on)$/i.test(String((new URLSearchParams(location.search).get("admin")||"").trim()))}catch(_){}
+if(wantAdmin)setTimeout(openAuth,0);
 </script>
 </body></html>
