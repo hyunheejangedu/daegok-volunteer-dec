@@ -980,7 +980,7 @@ function syncPaste(){
   ["apaste"].forEach(id=>{
     const b=$(id);if(!b)return;
     b.disabled=!has;
-    b.title=has?"복사한 일정을 채웁니다: "+txt:"먼저 다른 날짜의 일정을 [복사]해 주세요";
+    b.title=has?"복사한 일정을 채웁니다: "+txt:"먼저 달력에서 날짜 칸을 길게 눌러 블럭을 복사해 주세요";
   });
   const src=$("apastesrc");
   if(src){src.hidden=!has;src.textContent=has?"복사한 일정: "+txt:""}
