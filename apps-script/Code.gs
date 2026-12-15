@@ -2,6 +2,9 @@
 // 원본 프로젝트(봉사자 인앱)의 함수를 그대로 두고 doGet/doPost JSON 엔드포인트만 더했습니다.
 // 화면은 GitHub Pages의 정적 페이지가 fetch()로 이 API를 부릅니다.
 const SHEET_ID = "1I449ppS-trqpgzAEBy3a_D39Z7XQGspKyxRA4QtRLR8";
+// 12월 외의 달(2027년 1월·2월 …) 일정을 담는 탭 이름과 머리줄
+const MONTH_TAB = "월별일정";
+const MONTH_HEADER = ["연월", "봉사자", "일", "시간", "장소"];
 
 /* ---------------- JSON 엔드포인트 ---------------- */
 
@@ -16,7 +19,7 @@ function doGet(e) {
         "verifyPin", "saveSchedule", "saveText", "renameVolunteer"] });
   }
   try {
-    if (fn === "getSchedule") return json_(getSchedule(p.name || ""));
+    if (fn === "getSchedule") return json_(getSchedule(p.name || "", p.ym || ""));
     if (fn === "getTexts") return json_(getTexts());
     return json_({ error: "알 수 없는 요청입니다: " + fn });
   } catch (err) {
@@ -36,7 +39,7 @@ function doPost(e) {
   const args = Array.isArray(body.args) ? body.args : [];
   try {
     if (fn === "verifyPin") return json_(verifyPin(args[0]));
-    if (fn === "saveSchedule") return json_(saveSchedule(args[0], args[1], args[2], args[3], args[4]));
+    if (fn === "saveSchedule") return json_(saveSchedule(args[0], args[1], args[2], args[3], args[4], args[5]));
     if (fn === "saveText") return json_(saveText(args[0], args[1], args[2]));
     if (fn === "renameVolunteer") return json_(renameVolunteer(args[0], args[1], args[2]));
     if (fn === "getAllSchedules") return json_(getAllSchedules(args[0]));
@@ -56,13 +59,97 @@ function json_(obj) {
 /* ---------------- 원본과 같은 읽기 ---------------- */
 
 // 이름과 같은 탭을 읽어 그 사람의 일정만 돌려줍니다. 없으면 null.
-function getSchedule(name) {
+//   ym을 주면 그 달의 일정만 돌려줍니다. (예: ?fn=getSchedule&name=백승모&ym=2027-01)
+//   ym이 없거나 그 사람 탭이 담고 있는 달(12월)이면 예전과 똑같은 12월 일정에
+//   월별일정 탭에 저장된 다른 달 일정을 extraMonths 로 함께 담아 돌려줍니다.
+function getSchedule(name, ym) {
   const wanted = String(name).trim().normalize("NFC");
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()
-    .find(s => s.getName().trim().normalize("NFC") === wanted);
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheets().find(s => s.getName().trim().normalize("NFC") === wanted);
   if (!sheet) return null;
-  const days = parseSheet(sheet.getDataRange().getDisplayValues());
+  const rows = sheet.getDataRange().getDisplayValues();
+  const base = baseYmOf_(rows);
+  const others = monthDaysOf_(ss, wanted);
+  delete others[base];
+  const asked = String(ym || "").trim();
+  if (isYm_(asked) && asked !== base) {
+    const p = parseYm_(asked);
+    return others[asked] || { 0: { year: p.y, month: p.m } };
+  }
+  const days = parseSheet(rows);
+  days.extraMonths = others;
   return days;
+}
+
+/* ---------------- 여러 달(월별일정) 지원 ----------------
+   봉사자 탭(이희행·신영교·백승모·김수현·최경선)은 2026년 12월 시간표 그대로 둡니다.
+   2027년 1월·2월처럼 다른 달 일정은 같은 스프레드시트의 `월별일정` 탭에
+   (연월 · 봉사자 · 일 · 시간 · 장소) 한 줄씩 저장합니다.
+   이 탭에는 1~31 날짜 줄이 없으므로 readAll_/hasDateRow_ 가 봉사자 탭으로 잘못 읽지 않습니다. */
+
+function pad2_(n) { return (n < 10 ? "0" : "") + n; }
+// 탭의 첫 줄에서 읽은 달 → 연월 글자 (9~12월은 2026년, 1~8월은 2027년)
+function ymOfMonth_(month) { return (month >= 9 ? 2026 : 2027) + "-" + pad2_(month); }
+function isYm_(v) {
+  const m = String(v || "").trim().match(/^(\d{4})-(\d{1,2})$/);
+  return !!(m && Number(m[2]) >= 1 && Number(m[2]) <= 12);
+}
+function parseYm_(v) {
+  const m = String(v || "").trim().match(/^(\d{4})-(\d{1,2})$/);
+  return m ? { y: Number(m[1]), m: Number(m[2]) } : null;
+}
+function baseYmOf_(rows) { return ymOfMonth_(monthOf(rows)); }
+
+// 월별일정 탭 — 없으면 만듭니다(머리줄 연월·봉사자·일·시간·장소).
+function monthSheet_(ss, create) {
+  let sh = ss.getSheets().find(s => s.getName().trim() === MONTH_TAB);
+  if (!sh && create) {
+    sh = ss.insertSheet(MONTH_TAB);
+    sh.getRange(1, 1, 1, MONTH_HEADER.length).setValues([MONTH_HEADER]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  return sh || null;
+}
+
+// 월별일정 탭의 줄 → [{ ym, name, day, t, p }]
+function monthRows_(ss) {
+  const sh = monthSheet_(ss, false);
+  if (!sh) return [];
+  const rows = sh.getDataRange().getDisplayValues();
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const ym = String(rows[i][0] || "").trim();
+    const name = String(rows[i][1] || "").trim().normalize("NFC");
+    const day = Number(String(rows[i][2] || "").trim());
+    if (!isYm_(ym) || !name || !day) continue;
+    out.push({ ym: ym, name: name, day: day,
+      t: String(rows[i][3] || "").trim(), p: String(rows[i][4] || "").trim() });
+  }
+  return out;
+}
+
+// 한 사람의 다른 달 일정 → { "2027-01": { 0:{year,month}, 4:{t,p}, … } }
+function monthDaysOf_(ss, name) {
+  const out = {};
+  monthRows_(ss).forEach(r => {
+    if (r.name !== name) return;
+    const p = parseYm_(r.ym);
+    if (!out[r.ym]) out[r.ym] = { 0: { year: p.y, month: p.m } };
+    if (r.t || r.p) out[r.ym][r.day] = { t: r.t, p: r.p };
+  });
+  return out;
+}
+
+// 모든 사람의 다른 달 일정 → { "2027-01": { 이름: { 0:{…}, 4:{t,p}, … } } }
+function monthsMap_(ss) {
+  const out = {};
+  monthRows_(ss).forEach(r => {
+    const p = parseYm_(r.ym);
+    const byName = out[r.ym] || (out[r.ym] = {});
+    const days = byName[r.name] || (byName[r.name] = { 0: { year: p.y, month: p.m } });
+    if (r.t || r.p) days[r.day] = { t: r.t, p: r.p };
+  });
+  return out;
 }
 
 // 날짜 줄 바로 아래 줄을 그 날짜의 일정으로 읽습니다.
@@ -132,7 +219,10 @@ function readAll_(ss) {
 function getAllSchedules(pin) {
   const denied = checkPin(pin);
   if (denied) return { error: denied };
-  return readAll_(SpreadsheetApp.openById(SHEET_ID));
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const all = readAll_(ss);
+  all.months = monthsMap_(ss);   // 12월 외의 달(월별일정 탭) 일정
+  return all;
 }
 
 // 새 봉사자 이름을 검사합니다.
@@ -231,7 +321,9 @@ function deleteVolunteer(name, pin) {
 
 // 화면에서 수정한 일정을 시트에 저장합니다.
 // 비밀번호는 프로젝트 설정 > 스크립트 속성의 EDIT_PIN 값입니다.
-function saveSchedule(name, day, time, place, pin) {
+//   ym(연월)이 없거나 그 사람 탭이 담고 있는 달(12월)이면 기존처럼 그 탭의 칸에 씁니다.
+//   ym이 2027-01 등 다른 달이면 `월별일정` 탭에 한 줄로 저장합니다.
+function saveSchedule(name, day, time, place, pin, ym) {
   const denied = checkPin(pin);
   if (denied) return { error: denied };
 
@@ -241,9 +333,16 @@ function saveSchedule(name, day, time, place, pin) {
   if (!time && place) return { error: "시간을 함께 입력해 주세요." };
 
   const wanted = String(name).trim().normalize("NFC");
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheets()
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheets()
     .find(s => s.getName().trim().normalize("NFC") === wanted);
   if (!sheet) return { error: "시트에서 이름 탭을 찾지 못했습니다." };
+
+  // 12월이 아닌 달 — 월별일정 탭에 저장합니다.
+  const base = baseYmOf_(sheet.getDataRange().getDisplayValues());
+  const asked = String(ym || "").trim();
+  const target = isYm_(asked) ? asked : base;
+  if (target !== base) return saveMonth_(ss, wanted, target, Number(day), time, place);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -261,9 +360,41 @@ function saveSchedule(name, day, time, place, pin) {
       if (place && time !== "휴일") lines.push("(" + place.replace(" · ", "-") + ")");
       cell.setValue(lines.concat(time && time !== "휴일" ? keep : []).join("\n"));
       SpreadsheetApp.flush();
-      return { days: parseSheet(sheet.getDataRange().getDisplayValues()) };
+      return { name: wanted, ym: base, days: parseSheet(sheet.getDataRange().getDisplayValues()) };
     }
     return { error: "시트에서 해당 날짜를 찾지 못했습니다." };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 12월 외의 달 — 월별일정 탭에서 (연월, 봉사자, 일) 줄을 찾아 고치거나 지웁니다.
+// 시간이 비어 있으면(!time) 그 날 줄을 지웁니다.
+function saveMonth_(ss, name, ym, day, time, place) {
+  if (!(day >= 1 && day <= 31)) return { error: "날짜를 확인해 주세요." };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = monthSheet_(ss, true);
+    const rows = sh.getDataRange().getDisplayValues();
+    let hit = -1;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || "").trim() === ym &&
+          String(rows[i][1] || "").trim().normalize("NFC") === name &&
+          Number(String(rows[i][2] || "").trim()) === day) { hit = i + 1; break; }
+    }
+    if (!time) {
+      if (hit > 0) sh.deleteRow(hit);
+    } else if (hit > 0) {
+      sh.getRange(hit, 1, 1, 5).setValues([[ym, name, day, time, place || ""]]);
+    } else {
+      sh.appendRow([ym, name, day, time, place || ""]);
+    }
+    SpreadsheetApp.flush();
+    const p = parseYm_(ym);
+    const mine = monthDaysOf_(ss, name);
+    return { name: name, ym: ym,
+      days: mine[ym] || { 0: { year: p.y, month: p.m } } };
   } finally {
     lock.releaseLock();
   }
