@@ -16,7 +16,7 @@ function doGet(e) {
   if (!fn) {
     return json_({ ok: true, api: "봉사자 시간표 연동 API",
       functions: ["getTexts", "getSchedule", "getAllSchedules", "addVolunteer", "deleteVolunteer",
-        "verifyPin", "saveSchedule", "saveText", "renameVolunteer"] });
+        "verifyPin", "saveSchedule", "saveBatch", "saveText", "renameVolunteer"] });
   }
   try {
     if (fn === "getSchedule") return json_(getSchedule(p.name || "", p.ym || ""));
@@ -40,6 +40,7 @@ function doPost(e) {
   try {
     if (fn === "verifyPin") return json_(verifyPin(args[0]));
     if (fn === "saveSchedule") return json_(saveSchedule(args[0], args[1], args[2], args[3], args[4], args[5]));
+    if (fn === "saveBatch") return json_(saveBatch(args[0], args[1], args[2]));
     if (fn === "saveText") return json_(saveText(args[0], args[1], args[2]));
     if (fn === "renameVolunteer") return json_(renameVolunteer(args[0], args[1], args[2]));
     if (fn === "getAllSchedules") return json_(getAllSchedules(args[0]));
@@ -398,6 +399,136 @@ function saveMonth_(ss, name, ym, day, time, place) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------------- 일괄 저장 (블럭 붙여넣기 · 채우기 손잡이) ----------------
+   items: [{name, day, time, place}, …] — 한 번의 요청으로 여러 칸을 저장합니다.
+   암호 확인 1회 · 잠금 1회 · 시트 열기/읽기 1회로 처리해, 칸마다 saveSchedule을 부르던 때보다
+   훨씬 빠릅니다. ym이 그 사람 탭의 달(2026-12)이면 탭 칸에, 다른 달이면 `월별일정` 탭에 반영합니다.
+   시간이 빈 항목(!time)은 그 날 일정을 지웁니다.
+   돌려주는 값: { ok:1, ym, schedules:{이름:그 달 일정}, months:{연월:{이름:일정}} }
+   → 화면은 이 값으로 바로 다시 그려서 따로 읽지 않습니다. */
+function saveBatch(items, pin, ym) {
+  const denied = checkPin(pin);
+  if (denied) return { error: denied };
+  if (!Array.isArray(items) || !items.length) return { error: "저장할 일정이 없습니다." };
+
+  // 값 검사를 먼저 한 번에 합니다(한 항목이라도 틀리면 아무것도 쓰지 않음).
+  const clean = [];
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i] || {};
+    const name = String(it.name || "").trim().normalize("NFC");
+    const day = Number(it.day);
+    const time = String(it.time == null ? "" : it.time).replace(/\s/g, "");
+    const place = String(it.place == null ? "" : it.place).replace(/[\r\n]+/g, " ").trim().slice(0, 40);
+    if (!name) return { error: "봉사자 이름이 없습니다." };
+    if (!(day >= 1 && day <= 31)) return { error: "날짜를 확인해 주세요." };
+    if (time && time !== "휴일" && !/^\d{1,2}:\d{2}~\d{1,2}:\d{2}$/.test(time)) return { error: "시간은 1:40~3:20 처럼 입력해 주세요." };
+    if (!time && place) return { error: "시간을 함께 입력해 주세요." };
+    clean.push({ name: name, day: day, time: time, place: place });
+  }
+
+  const asked = String(ym || "").trim();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const findSheet = n => ss.getSheets().find(s => s.getName().trim().normalize("NFC") === n);
+    const first = findSheet(clean[0].name);
+    if (!first) return { error: "시트에서 이름 탭을 찾지 못했습니다." };
+    const base = baseYmOf_(first.getDataRange().getDisplayValues());
+    const target = isYm_(asked) ? asked : base;
+
+    if (target === base) {
+      // 그 달 탭 — 봉사자별로 시트를 한 번만 열어 그 사람 항목을 모두 반영하고 마지막에 한 번 flush.
+      const byName = {};
+      clean.forEach(it => { (byName[it.name] = byName[it.name] || []).push(it); });
+      const out = {};
+      Object.keys(byName).forEach(name => {
+        const sheet = findSheet(name);
+        if (!sheet) throw new Error("시트에서 '" + name + "' 탭을 찾지 못했습니다.");
+        const rows = sheet.getDataRange().getDisplayValues();
+        const last = lastDayOf(monthOf(rows));
+        const changes = [];
+        byName[name].forEach(it => {
+          for (let r = 0; r + 1 < rows.length; r++) {
+            const dates = rows[r].slice(0, 5).map(v => /^\d{1,2}$/.test(String(v).trim()) ? Number(v) : null);
+            const col = dates.indexOf(it.day);
+            if (col < 0 && !(it.day === last + 1 && dates.includes(last))) continue;
+            const c = (col < 0 ? 4 : col) + 1;
+            const keep = String(rows[r + 1][c - 1] || "").split("\n").filter(x => x.trim().startsWith("대기장소"));
+            const lines = it.time ? [it.time] : [];
+            if (it.place && it.time !== "휴일") lines.push("(" + it.place.replace(" · ", "-") + ")");
+            const text = lines.concat(it.time && it.time !== "휴일" ? keep : []).join("\n");
+            changes.push({ row: r + 2, col: c, text: text });
+            rows[r + 1][c - 1] = text;   // 같은 배치 안에서 또 고칠 때 이어지도록 메모리에도 반영
+            break;
+          }
+        });
+        if (changes.length) {
+          detachLinksMany_(sheet, changes);
+          changes.forEach(ch => sheet.getRange(ch.row, ch.col).setValue(ch.text));
+        }
+        out[name] = parseSheet(rows);
+      });
+      SpreadsheetApp.flush();
+      return { ok: 1, ym: base, schedules: out, months: {} };
+    }
+
+    // 다른 달 — `월별일정` 탭을 한 번만 열어 메모리에서 고치고 마지막에 한 번에 씁니다.
+    const sh = monthSheet_(ss, true);
+    const lastRow = sh.getLastRow();
+    const raw = lastRow > 1 ? sh.getRange(2, 1, lastRow - 1, 5).getDisplayValues() : [];
+    const map = new Map();
+    raw.forEach(r => {
+      const y = String(r[0] || "").trim(), n = String(r[1] || "").trim().normalize("NFC");
+      const d = Number(String(r[2] || "").trim());
+      if (!isYm_(y) || !n || !(d >= 1 && d <= 31)) return;   // 빈 줄·잘못된 줄은 버림
+      map.set(y + "|" + n + "|" + d, [y, n, d, String(r[3] || "").trim(), String(r[4] || "").trim()]);
+    });
+    clean.forEach(it => {
+      const key = target + "|" + it.name + "|" + it.day;
+      if (!it.time) { map.delete(key); return; }
+      map.set(key, [target, it.name, it.day, it.time, it.place || ""]);
+    });
+    const next = Array.from(map.values());
+    if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, 5).clearContent();
+    if (next.length) sh.getRange(2, 1, next.length, 5).setValues(next);
+    SpreadsheetApp.flush();
+    const p = parseYm_(target);
+    const byName = {};
+    next.forEach(r => {
+      if (r[0] !== target) return;
+      const days = byName[r[1]] || (byName[r[1]] = { 0: { year: p.y, month: p.m } });
+      if (r[3] || r[4]) days[r[2]] = { t: r[3], p: r[4] };
+    });
+    clean.forEach(it => { if (!byName[it.name]) byName[it.name] = { 0: { year: p.y, month: p.m } }; });
+    const months = {};
+    months[target] = byName;
+    return { ok: 1, ym: target, schedules: {}, months: months };
+  } catch (err) {
+    return { error: String((err && err.message) || err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 여러 칸을 한 번에 고정합니다 — 다른 탭이 이 칸들을 수식(예: =이희행!E10)으로 따라올 때,
+// 고치기 전 값으로 고정해 같이 바뀌지 않게 합니다. 다른 탭은 한 번만 읽습니다.
+function detachLinksMany_(sheet, cells) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const letter = col => { let s = "", n = col; while (n > 0) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const name = sheet.getName();
+  const namePat = "(?:'" + esc(name.replace(/'/g, "''")) + "'|" + esc(name) + ")";
+  const tests = cells.map(ch => new RegExp("(?:^|[^A-Za-z0-9_])" + namePat + "!\\$?" + letter(ch.col) + "\\$?" + ch.row + "(?![0-9])"));
+  SpreadsheetApp.openById(SHEET_ID).getSheets().forEach(other => {
+    if (other.getSheetId() === sheet.getSheetId()) return;
+    const range = other.getDataRange();
+    const formulas = range.getFormulas(), shown = range.getDisplayValues();
+    formulas.forEach((fr, i) => fr.forEach((f, j) => {
+      if (f && tests.some(t => t.test(f))) other.getRange(range.getRow() + i, range.getColumn() + j).setValue(shown[i][j]);
+    }));
+  });
 }
 
 // 다른 탭의 칸이 이 칸을 수식(예: =이희행!E10)으로 따라오고 있으면,
