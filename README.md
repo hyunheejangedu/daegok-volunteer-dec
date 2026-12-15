@@ -454,3 +454,22 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - 레이아웃: CSS는 건드리지 않아 v18에서 확인한 360/320px 모달 배치(max-width 340px·패딩 16px)는 그대로입니다. 모달 스크린샷: `browser/apin-masked-desktop-2026-12-15-085032.png`
 - ⚠️ 남은 확인: 이 드롭다운은 **브라우저(삼성 인터넷) 쪽 기록**이라 데스크톱 Chrome으로는 재현되지 않아, 실제 폰에서 팝업이 사라졌는지는 현희 님 화면에서만 확인됩니다. 그래도 뜬다면 이미 폰에 저장된 값이 원인이므로 브라우저 데이터를 지워야 합니다 — 삼성 인터넷 `설정 → 개인정보 보호 → 자동완성 데이터/양식 데이터 삭제`(또는 `인터넷 사용 기록 삭제`에서 `양식 및 자동완성 데이터`), Chrome은 `설정 → 자동 완성 서비스 → 주소 및 기타 정보 → 양식 데이터 삭제`.
 - **시트 쓰기는 하지 않았습니다.**
+
+## 검증 기록 — 관리자 암호 입력창 자동완성 **원천 차단**(3중) (2026-12-15 09:34, `?v=fix20`)
+
+- 커밋 `93b6234` main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `e9e669f063b2ab13a181eb04259ca9b3` = 로컬 파일과 바이트 동일). 주소: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix20**
+- 배경: v19(`autocomplete="new-password"` + 고정 `name`)로도 **삼성 인터넷**에서는 `관리자`를 누르는 순간(`apin.focus()` 자동 호출) 이전 검색어 `백승모`·`신영교`가 자동완성 드롭다운으로 떴습니다. 속성만으로는 그 브라우저의 양식 히스토리를 끊지 못했습니다.
+- 수정 3중 차단 (index.html: CSS 2줄 · 입력창 1줄 · script 약 16줄)
+  1. **자동 포커스 제거** — `관리자` 클릭 처리에서 `$("apin").focus()`를 삭제. 창이 열려도 포커스는 누른 `관리자` 버튼(`#mode`)에 남고, 사용자가 암호 칸을 직접 터치할 때만 포커스가 갑니다. → "입력창과 동시에 뜨는" 팝업 자체가 성립하지 않음.
+  2. **고유 동적 `name` + `readonly`** — 창을 열 때마다 `prepPin()`이 `name="pin_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6)`로 새 이름을 붙여(실측 `pin_mxnyx5nk_0ykv`, 재개방 시 `pin_mxnyxl2h_gfto`) 양식 히스토리 매칭을 원천 차단하고, `readonly`를 걸어 두었다가 `pointerdown`/`touchstart`/`mousedown`/`focus`/`click`에서 `removeAttribute('readonly')`로 풉니다(터치가 포커스보다 먼저 와서 키보드가 그대로 열림).
+  3. **`type="text"` + CSS 마스킹** — `type="password"`가 부르는 삼성 패스·비밀번호 자동완성 오버레이를 없애기 위해 `type="text"`로 바꾸고 `#auth input{-webkit-text-security:disc;text-security:disc;letter-spacing:2px}` + `class="masked"`(호환용 클래스)로 글자를 `••••`로 가립니다. `autocomplete="off"`·`autocorrect`·`autocapitalize`·`spellcheck`·`data-lpignore`·`data-form-type` 유지. `-webkit-text-security`를 지원하지 않는 브라우저(구형 파이어폭스 등)에서만 `type="password"`로 되돌려 마스킹을 보장합니다.
+  - `verify()`와 Enter(`keydown`) 처리 코드는 **한 줄도 바꾸지 않았습니다** — 값은 `$("apin").value`로 그대로 읽습니다.
+- 브라우저 확인 (실제 배포본 `?v=fix20`, Chrome 1920×945)
+  - `관리자` 클릭 → 대화상자 열림, **`document.activeElement = mode`(자동 포커스 없음)** · `apin`은 `readonly` · 값 비어 있음.
+  - 암호 칸 클릭 → `readonly` 해제 · `activeElement = apin` · `type=text` · 계산 스타일 `-webkit-text-security: disc` · `name=pin_mxnyx5nk_0ykv`(매번 바뀜).
+  - `1357` 입력 → 4자 들어가고 화면에는 `••••`만 보임(스크린샷 `browser/apin-masked-fix20-2026-12-15-093336.png`).
+  - `돌아가기` → 다시 `관리자` → 값 초기화 · `readonly` 재적용 · `name` 재생성(`pin_mxnyxl2h_gfto`) · 자동 포커스 없음.
+  - Enter(빈 값) → `암호를 입력해 주세요.` / `확인`(빈 값) → 같은 안내. **잘못된 암호는 실제로 보내지 않았습니다**(실패 카운터를 올리지 않기 위해 제출 없음).
+  - 레이아웃: `#auth` 폭 규칙(max-width 340px·패딩 16px)은 그대로이고, 추가한 것은 입력칸 안쪽 글자 간격뿐입니다. 모달 스크린샷: `browser/apin-dialog-fix20-desktop-2026-12-15-093419.png`
+- ⚠️ 남은 확인: 자동완성 드롭다운은 **삼성 인터넷 쪽 양식 히스토리**라 데스크톱 Chrome으로는 재현되지 않습니다. 실제 폰에서 팝업이 사라졌는지는 현희 님 화면에서만 확인됩니다. 그래도 뜬다면 이미 폰에 저장된 기록이 원인이므로 브라우저 데이터를 지워야 합니다 — 삼성 인터넷 `설정 → 개인정보 보호 → 자동완성 데이터/양식 데이터 삭제`.
+- **시트 쓰기는 하지 않았습니다.**
