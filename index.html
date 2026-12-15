@@ -685,6 +685,7 @@ function mergeSaved(name,r){
   const src=S[name]||allSched[name];
   if(!src)return;                       // 아직 기본 달을 못 읽은 새 봉사자 — loadAll이 맞춥니다.
   if(r.ym===baseYmOf(src)){S[name]=r.days;allSched[name]=r.days}
+  sesSaveData();                       // 고친 값도 바로 담아 둡니다(v31).
 }
 // 지금 달부터 6개월 + 일정이 있는 달까지 고를 수 있습니다.
 const MS=6;
@@ -1510,7 +1511,7 @@ function setAdmin(on){
   admin=on;
   document.body.classList.toggle("admin",on);   // 관리자 화면 배치(월 선택 바·여백·[편집] 버튼)
   setEditMode(false);                            // 들어올 때·나갈 때는 늘 편집이 꺼진 상태로 시작합니다.
-  if(!on){pin=""}
+  if(!on){pin="";sesClear()}                    // 관리자 나가기·홈 복귀는 그 자리에서 저장본까지 지웁니다(v31).
   $("mode").setAttribute("aria-pressed",on);
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
@@ -1552,6 +1553,7 @@ function setEditMode(on){
     그대로 남아 있어 첫 화면으로 돌아온 것으로 보이지 않았습니다.) */
 function goHome(){
   current="";sel=null;
+  sesClear();   // 첫 화면으로 돌아가면 되살릴 상태도 함께 지웁니다(v31).
   if(admin||document.body.classList.contains("editing"))setAdmin(false);
   else setView("person");
   $("name").value="";
@@ -1611,14 +1613,25 @@ function applyAll(r){
   });
   drawChips();
   if(admin&&view==="day")drawDay();  // 날짜별 보기도 전체 일정을 다시 읽으면 바로 갱신
+  sesSaveData();                     // 되살릴 때 빈 화면이 아니도록 읽은 자료를 함께 담아 둡니다(v31).
   return true;
 }
-function loadAll(){
+/* v31 — 전체 일정을 읽은 뒤(또는 읽지 못한 뒤) 되살릴 화면이 기다리고 있으면 그때 맞춥니다. */
+function loadAll(done){
   if(!pin||loadingAll)return;
   loadingAll=true;
   post("getAllSchedules",[pin])
-    .then(r=>{loadingAll=false;applyAll(r);if(view==="place"&&admin)drawPlace()})
-    .catch(()=>{loadingAll=false});
+    .then(r=>{
+      loadingAll=false;applyAll(r);if(view==="place"&&admin)drawPlace();
+      if(pendingRestore){const s=pendingRestore;pendingRestore=null;sesRestoreView(s)}
+      if(done)done(r);
+    })
+    .catch(()=>{
+      loadingAll=false;
+      // 통신이 잠깐 끊겨도 보던 화면(담아 둔 자료)으로 되살립니다.
+      if(pendingRestore){const s=pendingRestore;pendingRestore=null;sesRestoreView(s)}
+      if(done)done(null);
+    });
 }
 /* 봉사자·장소 목록의 세로선(|) 구분자는 줄이 바뀌는 자리에 오면
    줄 끝이나 다음 줄 첫머리에 |만 남아 어색해집니다.
@@ -2537,13 +2550,186 @@ try{startName=(new URLSearchParams(location.search).get("name")||"").trim().norm
 // 처음 주소로 그냥 들어오면 예전에 보던 이름을 채우지 않고 빈 칸(예: 홍길동)으로 시작합니다.
 // 봉사자 전용 링크(?name=이름)로 들어온 경우에만 그 이름을 바로 조회합니다.
 if(startName)$("name").value=startName;
-if(startName)lookup();
+/* ---------------- 화면 상태 유지 (v31, 2026-12-16) ----------------
+   현희 님 요청: “봉사자 시간표에서 작업을 하다가 나갔다 다시 돌아오면 다시 초기화가 되는데,
+   일정 시간 동안 작업이 없어도 화면이 유지되도록 했으면 좋겠어.”
+   → 마지막 활동 시각(lastActiveAt)에서 PERSIST_MS(1분) 안에 돌아오거나 새로고침하면 보던 화면을
+     그대로 되살립니다: 관리자 여부(암호 다시 묻지 않음) · 보던 달 · 보기 탭 · 날짜별 보기의 날짜 ·
+     장소 · 봉사자 · [편집] 상태 · 스크롤 위치 · 복사해 둔 블럭·일정 하나.
+   1분이 지나면 만료되어 처음 화면으로 돌아가고(관리자용 주소 ?admin=1이면 암호 창),
+   [홈]이나 관리자 나가기를 누를 때는 그 자리에서 바로 지웁니다.
+   - 저장 위치: localStorage(이 브라우저·이 주소). 만료·나가기에서 바로 지웁니다.
+   - 관리자 암호는 되살릴 때만 쓰고, 화면·주소에 그대로 드러나지 않도록 base64로 감싸 둡니다.
+   - 일정 자료(getAllSchedules 결과)도 함께 담아 두어, 되살릴 때 빈 화면 대신 보던 달력을 곧바로
+     그리고 바로 서버에서 최신 값을 다시 읽습니다(20초 자동 새로고침과 같은 경로). */
+const SES_KEY="vt_session_v31", SES_DATA="vt_data_v31";
+const PERSIST_MS=60000;            // ← 유지 시간. 1분(60초). 이 숫자 하나만 고치면 됩니다.
+let lastActiveAt=Date.now(), sesSaveAt=0, sesDataAt=0, pendingRestore=null;
+const sesEnc=v=>{try{return v?btoa(unescape(encodeURIComponent(v))):""}catch(_){return ""}};
+const sesDec=v=>{try{return v?decodeURIComponent(escape(atob(v))):""}catch(_){return ""}};
+function sesClear(){
+  try{localStorage.removeItem(SES_KEY);localStorage.removeItem(SES_DATA)}catch(_){}
+}
+function sesSnap(){
+  return {v:31,at:lastActiveAt,pin:sesEnc(pin),admin:!!(admin&&pin),
+    sel:sel?{y:sel.y,m:sel.m}:null,view:view,day:daySel||"",place:place||"",
+    name:current||"",edit:!!editMode,blockMode:!!blockMode,
+    scrollY:Math.round(window.pageYOffset||document.documentElement.scrollTop||0),
+    slot:copiedSlot||null,block:copyBlock||null};
+}
+function sesSave(){
+  try{
+    const s=sesSnap();
+    if(!s.pin&&!s.name&&!s.sel&&!s.slot&&!s.block){sesClear();return}   // 되살릴 것이 없으면 비워 둡니다.
+    localStorage.setItem(SES_KEY,JSON.stringify(s));
+  }catch(_){}
+}
+/* 읽어 둔 일정 자료 — 관리자 화면을 빈 화면 없이 바로 그리려고 담아 둡니다(1.5초에 한 번). */
+function sesSaveData(){
+  if(!volunteers.length&&!Object.keys(allSched).length)return;
+  const now=Date.now();
+  if(now-sesDataAt<1500)return;
+  sesDataAt=now;
+  try{
+    localStorage.setItem(SES_DATA,JSON.stringify({at:now,volunteers:volunteers,allSched:allSched,allMonths:allMonths}));
+  }catch(_){}
+}
+function sesRead(){
+  try{const s=JSON.parse(localStorage.getItem(SES_KEY)||"null");return s&&typeof s==="object"?s:null}catch(_){return null}
+}
+function sesReadData(){
+  try{const d=JSON.parse(localStorage.getItem(SES_DATA)||"null");return d&&typeof d==="object"&&d.allSched?d:null}catch(_){return null}
+}
+/* 활동 표시 — 클릭·터치·입력·스크롤·키 입력이 있을 때마다 마지막 활동 시각을 새로 잡고,
+   저장은 0.8초에 한 번만 합니다(스크롤처럼 자주 오는 이벤트가 있어도 부담이 없게). */
+function sesTouch(){
+  lastActiveAt=Date.now();
+  if(Date.now()-sesSaveAt>800){sesSaveAt=Date.now();sesSave()}
+}
+/* 창(수정·추가·삭제·암호)을 열어 두고 작업하는 중이면 만료로 지우지 않습니다. */
+function sesDialogOpen(){
+  return ["edit","info","addbox","confirm","delbox","pngbox","auth"].some(id=>{const e=$(id);return !!e&&!e.hidden});
+}
+function sesAddrAdmin(){
+  try{return /^(1|true|yes|on)$/i.test(String(new URLSearchParams(location.search).get("admin")||"").trim())}catch(_){return false}
+}
+/* 만료 — 처음 화면으로 돌아가고, 관리자용 주소(?admin=1)로 들어온 경우에만 암호 창을 띄웁니다. */
+function sesExpire(announce){
+  const urlAdmin=sesAddrAdmin();
+  sesClear();
+  pin="";copiedSlot=null;copyBlock=null;blockMode=false;pendingRestore=null;
+  lastActiveAt=Date.now();
+  goHome();
+  if(announce)toast("1분 동안 조작이 없어 처음 화면으로 돌아왔습니다.");
+  if(urlAdmin)setTimeout(openAuth,80);
+}
+/* 스크롤 위치 — 글이 다 그려진 뒤에 맞칩니다(폰트·달력 높이가 늦게 잡히는 경우 때문). */
+function sesScroll(y){
+  y=Number(y||0);
+  if(!(y>0))return;
+  const go=()=>{try{window.scrollTo(0,y)}catch(_){}};
+  requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,450);
+}
+/* 담아 둔 자료를 화면 자료로 되살립니다. */
+function sesApplyData(d){
+  if(!d)return false;
+  volunteers=Array.isArray(d.volunteers)?d.volunteers:[];
+  allSched=d.allSched||{};
+  allMonths=d.allMonths||{};
+  Object.keys(allSched).forEach(n=>{S[n]=allSched[n]});
+  drawChips();
+  return true;
+}
+/* 되살릴 화면 적용 — 관리자: 보기 탭·장소·봉사자·날짜·[편집]까지. */
+function sesRestoreView(s){
+  if(!s||!admin)return;
+  if(s.sel&&s.sel.y&&s.sel.m)sel={y:Number(s.sel.y),m:Number(s.sel.m)};
+  if(s.place)place=String(s.place);
+  const n=String(s.name||"");
+  if(s.view==="place"){
+    setView("place");
+  }else if(s.view==="person"&&n){
+    $("name").value=n;
+    setView("person");
+    if(S[n]){show(n);drawChips()}
+    else get("getSchedule",{name:n})
+      .then(d=>{if(!d)return;applySchedule(n,d);if(admin&&view==="person"){show(n);drawChips()}syncPaste();paintBlock()})
+      .catch(()=>{});
+  }else{
+    if(s.day)daySel=String(s.day);
+    setView("day");
+  }
+  if(s.edit)setEditMode(true);
+  if(s.blockMode&&editMode)setBlockMode(true);
+  syncPaste();paintBlock();sesScroll(s.scrollY);
+}
+/* 되살리기 본체 — 1분 이내면 true. ?name= 링크가 있으면 그 링크를 먼저 봅니다. */
+function sesRestore(linkName){
+  const s=sesRead();
+  if(!s)return false;
+  const gap=Date.now()-Number(s.at||0);
+  if(!(gap>=0&&gap<=PERSIST_MS)){sesClear();return false}   // 1분이 지났으면 초기화
+  const isAdmin=!!(s.admin&&s.pin);
+  if(!isAdmin&&linkName&&String(s.name||"")!==String(linkName))return false;   // 다른 사람 링크를 눌렀을 때만 그 링크를 먼저 봅니다.
+  lastActiveAt=Number(s.at);
+  if(s.slot&&s.slot.t)copiedSlot=s.slot;                        // 복사해 둔 일정 하나
+  if(s.block&&s.block.items&&s.block.items.length)copyBlock=s.block;  // 복사해 둔 블럭
+  if(isAdmin){
+    sesApplyData(sesReadData());   // 보던 달력을 바로 그리고, 아래 loadAll이 최신 값으로 다시 채웁니다.
+    pin=sesDec(s.pin);
+    if(!pin){sesClear();return false}   // 암호를 풀지 못하면 관리자로 되살리지 않습니다.
+    pendingRestore=s;
+    setAdmin(true);                // 관리자 모드 · 날짜별 보기부터 · 전체 일정 다시 읽기(loadAll)
+    sesScroll(s.scrollY);
+    return true;
+  }
+  if(s.name){
+    $("name").value=s.name;
+    if(s.sel&&s.sel.y&&s.sel.m)sel={y:Number(s.sel.y),m:Number(s.sel.m)};
+    get("getSchedule",{name:s.name})
+      .then(d=>{
+        if(!d){delete S[s.name];return}
+        applySchedule(s.name,d);
+        if(s.sel&&s.sel.y&&s.sel.m)sel={y:Number(s.sel.y),m:Number(s.sel.m)};
+        show(s.name);syncPaste();paintBlock();sesScroll(s.scrollY);
+      })
+      .catch(()=>{});
+    return true;
+  }
+  return false;
+}
+/* 활동 감지 — 어느 화면에서든 누르기·터치·입력·스크롤·키 입력이면 마지막 활동 시각을 갱신합니다. */
+["pointerdown","touchstart","keydown","input","wheel","scroll"].forEach(ev=>
+  window.addEventListener(ev,sesTouch,{capture:true,passive:true}));
+/* 앱을 떠나거나 닫는 순간의 상태를 남깁니다(폰에서 앱 전환·화면 꺼짐). */
+window.addEventListener("pagehide",()=>{sesSave();sesSaveData()});
+/* 다시 돌아왔을 때 — 1분이 지났으면 초기화, 아니면 보던 화면 그대로 이어서 씁니다. */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){sesSave();sesSaveData();return}
+  if((admin||current||sel)&&Date.now()-lastActiveAt>PERSIST_MS){sesExpire(true);return}
+  sesTouch();
+});
+/* 화면을 켜 둔 채 1분이 지나면 저장본만 만료합니다 — 지금 보고 있는 화면은 지우지 않습니다.
+   (다시 누르면 새 활동으로 다시 저장되므로 그때부터 다시 1분입니다.) */
+setInterval(()=>{
+  if(document.hidden)return;
+  if(Date.now()-lastActiveAt<=PERSIST_MS)return;
+  if(!(admin||current||sel||copiedSlot||copyBlock))return;
+  if(sesDialogOpen()){lastActiveAt=Date.now();return}
+  sesClear();
+},5000);
+
+/* 화면 상태 유지(v31) — 1분 이내에 돌아왔으면 보던 화면을 그대로 되살립니다.
+   ?name= 링크로 들어온 경우에는 그 봉사자 시간표를 먼저 보여 줍니다. */
+const sesRestored=sesRestore(startName);
+if(startName&&!sesRestored)lookup();
+if(sesRestored)sesTouch();   // 되살린 화면을 새 활동으로 잡아 1분을 다시 셉니다.
 /* ---------------- 관리자용 주소 (?admin=1) ----------------
    현희 님 요청: “관리자용 페이지가 바로 나오는 주소”.
    주소에 admin=1이 있으면 페이지를 열자마자 [관리자 암호 확인] 창을 바로 띄웁니다.
    암호는 그대로 확인하므로(verifyPin), 주소를 아는 사람이라도 암호 없이는 관리자 모드가 열리지 않습니다. */
 let wantAdmin=false;
 try{wantAdmin=/^(1|true|yes|on)$/i.test(String((new URLSearchParams(location.search).get("admin")||"").trim()))}catch(_){}
-if(wantAdmin)setTimeout(openAuth,0);
+if(wantAdmin&&!(sesRestored&&admin))setTimeout(openAuth,0);
 </script>
 </body></html>
