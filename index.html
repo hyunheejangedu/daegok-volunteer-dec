@@ -155,6 +155,12 @@ input.masked{-webkit-text-security:disc;text-security:disc}
   body.editing .monthbar select{font-size:13px}
   body.editing .cacts button,body.editing .monthbar .rangetog{font-size:9px;padding:0 3px;letter-spacing:-.04em}
 }
+/* 340px 아래 — 월 이름('2027년 12월')이 잘리지 않도록 화살표·버튼을 조금 더 줄입니다. */
+@media (max-width:340px){
+  body.editing .monthbar select{font-size:12px}
+  body.editing .monthbar .step{width:28px}
+  body.editing .cacts button,body.editing .monthbar .rangetog{font-size:8.5px;padding:0 3px}
+}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
 /* 제목은 이제 누르는 버튼이 아니므로 관리자 모드에서도 점선 테두리·손가락 커서를 주지 않습니다. */
@@ -290,28 +296,21 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #ehint{margin:0}
 
 /* -------- 복사·붙여넣기 (관리자: 일정 내용을 복사해 다른 날짜에 붙이기) --------
-   관리자 모드에서 날짜 칸의 내용(봉사자·시간·장소)을 [복사]해 두고 [붙여넣기]로 다른 날에 채웁니다.
-   .cbtn은 목록 줄 오른쪽에 붙는 작은 [복사] 버튼 — 장소별 날짜 창(.prow)에서만 씁니다.
-   인쇄에는 복사·붙여넣기 버튼이 나오지 않습니다(@media print의 .cbtn 규칙). */
-.cbtn{flex:0 0 auto;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:700;line-height:1.2;padding:7px 9px;white-space:nowrap}
-.cbtn:hover,.cbtn:active{background:var(--soft);border-color:var(--accent)}
-/* 장소별 날짜 창의 봉사자 줄 — 일정(누르면 고치기)이 폭을 다 쓰고 [복사]는 오른쪽에 붙습니다. */
-#info .prow{display:flex;gap:6px;align-items:stretch}
-#info .prow .pick{flex:1 1 auto;width:auto;min-width:0}
-/* 편집 창·추가 창의 [복사] [붙여넣기] 줄 — 저장/돌아가기 줄과 같은 모양으로 나란히 */
-#edit .cprow,#addbox .cprow{display:flex;gap:8px}
-#edit .cprow button,#addbox .cprow button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:14px;white-space:nowrap}
-#edit .cprow button.plain,#addbox .cprow button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+   수정 팝업(#edit)·장소별 날짜 창(#info)은 수정 전용으로 두고, 복사·붙여넣기는
+   달력에서 날짜 칸을 길게 누르거나 블럭으로 선택해 뜨는 아래쪽 블럭 도구 바가 맡습니다.
+   여기 남은 .cprow는 [+ 추가] 창의 [붙여넣기] 줄 하나뿐입니다. */
+#addbox .cprow{display:flex;gap:8px}
+#addbox .cprow button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:14px;white-space:nowrap}
+#addbox .cprow button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
 /* 복사해 둔 일정 안내(추가 창) — 무엇이 채워질지 미리 보여 줍니다. */
 .cpsrc{color:var(--mute);font-size:12.5px;line-height:1.4;margin:0;word-break:keep-all;overflow-wrap:anywhere}
-/* 날짜별 보기 — 이름·시간·장소 오른쪽에 [복사]를 세로 가운데로 둡니다. */
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 
 /* -------- 블럭 선택 (관리자: 한글·엑셀처럼 날짜 칸을 블럭으로 잡아 복사·붙여넣기) --------
    날짜 칸을 마우스로 끌거나(PC), Shift+클릭, 또는 월 선택 바의 [범위]를 켜고 두 번 탭하면
    그 사이 칸들이 .bsel(선택)이 되고 처음 누른 칸이 .banchor(굵은 이중 테두리)가 됩니다.
    복사한 칸은 잠깐 .bcopied(빨간 점선)로 표시합니다. 인쇄에는 나오지 않습니다(@media print). */
-body.editing .cal .cell[data-bday]{cursor:cell}
+body.editing .cal .cell[data-bday]{cursor:cell;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 body.blockmode .cal .cell[data-bday]{cursor:crosshair}
 .cal .cell.bsel{background:var(--soft);outline:2px solid var(--accent);outline-offset:-2px}
 .cal .cell.bsel.banchor{outline-style:double;outline-width:4px}
@@ -365,7 +364,7 @@ body.editing #placeview{margin-top:12px}
   .drow .dn,.drow .dt{font-size:13.5pt;color:#000}
   .drow .dp{font-size:12pt;color:#000}
   /* 복사·붙여넣기 버튼은 종이에 찍지 않습니다(날짜별 보기는 [복사] 칸도 함께 걷어냅니다). */
-  .cbtn,.cprow,.cpsrc{display:none!important}
+  .cprow,.cpsrc{display:none!important}
   .daynone{font-size:12pt;color:#000;text-align:left}
 
   /* 달력 — 두 인쇄 모드가 똑같은 값 하나를 쓰도록 맞춘 규격
@@ -438,7 +437,6 @@ body.editing #placeview{margin-top:12px}
   #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
   /* 장소별 날짜 창에서 [일정 추가]·[붙여넣기]·[닫기] 세 버튼이 360px 한 줄에 들어오게 조입니다. */
   #info .row button{flex:1 1 auto;padding:10px 6px;font-size:13.5px;letter-spacing:-.02em}
-  #info .prow .cbtn{font-size:11.5px;padding:6px 7px}
   body.editing #result .monthbar{margin-top:6px}
   /* [범위] 버튼과 블럭 도구 바 — 320~360px에서도 월 선택 바가 넘치지 않게 조입니다. */
   .monthbar .rangetog{height:24px;padding:0 5px;font-size:10px;letter-spacing:-.03em}
@@ -529,7 +527,6 @@ body.editing #placeview{margin-top:12px}
 <label><span id="elabel">시간</span><input id="etime"></label>
 <label id="wrapplace">장소<input id="eplace" placeholder="예: 돌봄1"></label>
 <p id="ehint" class="hint" role="note" hidden></p>
-<div class="cprow" id="cprow"><button type="button" class="plain" id="ecopy">복사</button><button type="button" class="plain" id="epaste">붙여넣기</button></div>
 <p id="emsg" role="status"></p>
 <div class="row"><button type="button" id="esave">저장</button><button type="button" class="plain" id="edel">삭제</button><button type="button" class="plain" id="ecancel">돌아가기</button></div>
 </div></div>
@@ -537,7 +534,7 @@ body.editing #placeview{margin-top:12px}
 <div id="info" hidden><div role="dialog" aria-modal="true" aria-labelledby="ititle">
 <h2 id="ititle"></h2>
 <div id="ibody"></div>
-<div class="row"><button type="button" id="iadd">+ 일정 추가</button><button type="button" class="plain" id="ipaste">붙여넣기</button><button type="button" class="plain" id="iclose">닫기</button></div>
+<div class="row"><button type="button" id="iadd">+ 일정 추가</button><button type="button" class="plain" id="iclose">닫기</button></div>
 </div></div>
 
 <div id="addbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="abtitle">
@@ -817,7 +814,7 @@ function editable(node,name,d){
   node.dataset.day=d;node.tabIndex=editing()?0:-1;
   node.addEventListener("click",e=>{
     if(!editing())return;
-    // 블럭을 끌어 선택한 직후의 클릭, Shift+클릭, [범위] 켜짐은 편집 창 대신 블럭 선택이 맡습니다.
+    if(lpFired){lpFired=false;return}   // 롱프레스로 블럭을 잡은 직후의 클릭
     if(Date.now()<suppressClickUntil)return;
     if(e.shiftKey||blockMode)return;
     clearBlock();
@@ -838,8 +835,6 @@ function openDialog(t,title,value,place,opts){
     sel.value=opts.vol||"";sel.onchange=assignHint;
   }
   $("edel").textContent=sched?"삭제":"원래대로";
-  // 복사·붙여넣기는 날짜·일정 칸을 고칠 때만 나옵니다(이름·문구 바꾸기 창에는 없음).
-  $("cprow").hidden=!sched;syncPaste();
   $("eplace").value=place||"";noteMsg("emsg","",false);
   assignHint();
   $("edit").hidden=false;(t.type==="passign"?$("evol"):$("etime")).focus();
@@ -908,23 +903,8 @@ $("ecancel").addEventListener("click",()=>{
   const f=target;$("edit").hidden=true;
   if(f&&f.type==="passign"&&admin&&view==="place")openDay(f.d);
 });
-/* 편집 창의 [복사] — 지금 칸에 적힌 봉사자·시간·장소를 그대로 복사합니다. */
-$("ecopy").addEventListener("click",()=>{
-  const nm=(target&&target.type==="passign")?$("evol").value:((target&&target.name)||"");
-  copySlot({name:nm,t:$("etime").value,p:$("eplace").value});
-});
-/* 편집 창의 [붙여넣기] — 복사해 둔 시간·장소를 입력칸에 채웁니다(저장을 눌러야 시트에 반영). */
-$("epaste").addEventListener("click",()=>{
-  if(!copiedSlot)return;
-  $("etime").value=copiedSlot.t||"";
-  if(!$("wrapplace").hidden)$("eplace").value=copiedSlot.p||"";
-  if(target&&target.type==="passign"){
-    const sel=$("evol");
-    if(copiedSlot.name&&[].some.call(sel.options,o=>o.value===copiedSlot.name))sel.value=copiedSlot.name;
-    assignHint();
-  }
-  toast("붙여넣었습니다. 저장을 누르면 반영됩니다.",true);
-});
+/* 수정 팝업(#edit)은 수정 전용입니다 — 복사·붙여넣기는 달력에서 날짜 칸을 길게 누르거나
+   블럭으로 선택해 뜨는 화면 아래 블럭 도구 바로 합니다. */
 
 /* ---------------- 관리자 모드 ---------------- */
 let pin="", admin=false, view="person", place="", allSched={}, volunteers=[], loadingAll=false;
@@ -990,7 +970,7 @@ function copyToClipboard(text){
 /* [붙여넣기] 버튼 상태 — 복사해 둔 일정이 있을 때만 누를 수 있게 하고, 무엇이 붙는지 알려 줍니다. */
 function syncPaste(){
   const has=!!copiedSlot,txt=has?slotText(copiedSlot):"";
-  ["epaste","ipaste","apaste"].forEach(id=>{
+  ["apaste"].forEach(id=>{
     const b=$(id);if(!b)return;
     b.disabled=!has;
     b.title=has?"복사한 일정을 채웁니다: "+txt:"먼저 다른 날짜의 일정을 [복사]해 주세요";
@@ -998,23 +978,13 @@ function syncPaste(){
   const src=$("apastesrc");
   if(src){src.hidden=!has;src.textContent=has?"복사한 일정: "+txt:""}
 }
-/* 일정 하나를 복사 — 비어 있는 칸은 복사하지 않습니다(붙여넣어도 채울 것이 없음). */
+/* 블럭으로 복사한 것과 별개로, [＋ 추가] 창의 [붙여넣기]가 채울 '일정 하나'를 기억해 둡니다. */
 function copySlot(x){
   const v={name:String((x&&x.name)||"").trim(),t:String((x&&x.t)||"").trim(),p:String((x&&x.p)||"").trim()};
-  if(!v.t&&!v.p){toast("복사할 일정이 없습니다.");return false}
+  if(!v.t&&!v.p)return false;
   copiedSlot=v;
-  copyToClipboard(slotText(v));
   syncPaste();
-  toast("복사됨: "+slotText(v),true);
   return true;
-}
-/* 목록 줄에 붙는 작은 [복사] 버튼 */
-function copyBtn(x,label){
-  const b=el("button","cbtn","복사");b.type="button";
-  b.setAttribute("aria-label",label+" 일정 복사");
-  b.title="‘"+x.name+"’ 님 "+(x.t||"")+" 일정을 복사합니다";
-  b.addEventListener("click",e=>{e.stopPropagation();copySlot(x)});
-  return b;
 }
 
 /* ---------------- 블럭 선택 · 블럭 복사/붙여넣기 (관리자, 한글·엑셀 방식) ----------------
@@ -1030,6 +1000,9 @@ let blockMode=false;       // [범위] 버튼 — 터치로 두 번 탭해 블�
 let blk=null;              // {ym,view,ar,ac,fr,fc,anchorDay,open}
 let copyBlock=null;        // 복사해 둔 블럭
 let blockDrag=null,blockMoved=false,suppressClickUntil=0,copyFlash=null,blockBusyNow=false,blockBusyText="";
+/* 길게 누르기(롱프레스) — 450ms 동안 같은 칸을 누르고 있으면 그 1칸을 블럭으로 잡습니다. */
+let lpTimer=null,lpStart=null,lpFired=false;
+function endLongPress(){if(lpTimer){clearTimeout(lpTimer);lpTimer=null}lpStart=null}
 /* 그 달·그 보기의 5열 달력 격자 — 달력 그리기(show/drawPlace)와 똑같은 주 계산을 씁니다. */
 function gridOf(o){
   o=o||sel;if(!o)return null;
@@ -1112,7 +1085,7 @@ function paintBlock(){
     :(copyBlock&&!same?"복사한 블럭은 "+viewName(copyBlock.view)+"에서 붙여넣을 수 있습니다.":"먼저 블럭을 복사해 주세요 (Ctrl+C)"));
   let s=blockBusyNow?blockBusyText
     :(copyBlock?"복사한 블럭: "+blockLabel(copyBlock)+(same?"":" — "+viewName(copyBlock.view)+"에서 붙여넣으세요")
-      :"Ctrl+C 복사 · Ctrl+V 붙여넣기 · Esc 해제");
+      :"길게 눌러 블럭 선택 · Ctrl+C / Ctrl+V · Esc 해제");
   sub.textContent=s;sub.hidden=!s;
 }
 /* 처음 누른 칸(1칸)을 기준점으로 — Shift+클릭·[범위] 탭·드래그 시작 */
@@ -1131,7 +1104,7 @@ function clearBlock(){blk=null;paintBlock()}
 /* 월 선택 바의 [범위] — 관리자 모드에서만 넣습니다. */
 function rangeToggle(){
   const b=el("button","rangetog","범위");b.type="button";
-  b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하세요";
+  b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하거나, 날짜 칸을 길게 누르세요";
   b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
   b.setAttribute("aria-pressed",String(blockMode));
   b.addEventListener("click",()=>setBlockMode(!blockMode));
@@ -1143,7 +1116,7 @@ function setBlockMode(on){
   // 봉사자별·장소별 두 달력의 [범위] 버튼이 같이 바뀌도록 모두 찾습니다(숨은 달력 포함).
   document.querySelectorAll(".rangetog").forEach(b=>{
     b.setAttribute("aria-pressed",String(blockMode));
-    b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하세요";
+    b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하거나, 날짜 칸을 길게 누르세요";
     b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
   });
   paintBlock();
@@ -1154,11 +1127,33 @@ function bindBlockCal(box){
   if(!box)return;
   box.addEventListener("pointerdown",e=>{
     if(!admin||e.button!==0||!e.isPrimary)return;
-    if(e.pointerType&&e.pointerType!=="mouse")return;   // 터치는 탭([범위])으로 고릅니다.
     const c=e.target.closest&&e.target.closest(".cell[data-bday]");
     if(!c)return;
-    blockDrag={d:Number(c.dataset.bday)};blockMoved=false;
+    const d=Number(c.dataset.bday);
+    lpFired=false;
+    // 길게 누르기 — 450ms 동안 그 칸에 머무르면 1칸 블럭으로 잡고 아래 도구 바를 띄웁니다.
+    // (터치·마우스 모두. 손가락이 8px 넘게 움직이거나 손을 띄면 취소)
+    lpStart={d:d,x:e.clientX,y:e.clientY};
+    if(lpTimer)clearTimeout(lpTimer);
+    lpTimer=setTimeout(()=>{
+      lpTimer=null;
+      if(!lpStart||!admin)return;
+      anchorBlock(lpStart.d);
+      lpFired=true;   // 롱프레스 뒤 따라오는 click은 무시(수정 팝업이 겹치지 않게)
+      document.body.classList.remove("bsdrag");
+    },450);
+    if(e.pointerType&&e.pointerType!=="mouse")return;   // 드래그 블럭 선택은 마우스만
+    blockDrag={d:d};blockMoved=false;
     document.body.classList.add("bsdrag");
+  });
+  box.addEventListener("pointermove",e=>{
+    if(!lpStart)return;
+    if(Math.abs(e.clientX-lpStart.x)>8||Math.abs(e.clientY-lpStart.y)>8)endLongPress();
+  });
+  /* 롱프레스 때 브라우저의 길게 누르기 메뉴(윈도우우 클릭·터치 콜아웃)를 막습니다. */
+  box.addEventListener("contextmenu",e=>{
+    if(!admin)return;
+    if(e.target.closest&&e.target.closest(".cell[data-bday]"))e.preventDefault();
   });
   box.addEventListener("pointerover",e=>{
     if(!admin||!blockDrag)return;
@@ -1175,6 +1170,7 @@ function bindBlockCal(box){
     if(!admin)return;
     const c=e.target.closest&&e.target.closest(".cell[data-bday]");
     if(!c)return;
+    if(lpFired){lpFired=false;return}          // 롱프레스 뒤의 클릭
     if(Date.now()<suppressClickUntil)return;   // 드래그 뒤 따라오는 클릭은 무시
     const d=Number(c.dataset.bday);
     if(e.shiftKey){
@@ -1189,12 +1185,13 @@ function bindBlockCal(box){
   });
 }
 document.addEventListener("pointerup",()=>{
+  endLongPress();
   if(!blockDrag)return;
   blockDrag=null;
   if(blockMoved){suppressClickUntil=Date.now()+500;blockMoved=false}
   document.body.classList.remove("bsdrag");
 });
-document.addEventListener("pointercancel",()=>{blockDrag=null;blockMoved=false;document.body.classList.remove("bsdrag")});
+document.addEventListener("pointercancel",()=>{endLongPress();blockDrag=null;blockMoved=false;document.body.classList.remove("bsdrag")});
 /* 복사한 칸을 잠깐 점선으로 표시 */
 function flashCopied(){
   if(!copyBlock||copyBlock.view!==view||copyBlock.ym!==curYm())return;
@@ -1234,6 +1231,9 @@ function blockCopyNow(){
   cb.days=Object.keys(filled).length;
   cb.text=blockText(cb);
   copyBlock=cb;
+  // [＋ 추가] 창의 [붙여넣기]가 채울 '일정 하나'도 블럭의 첫 일정으로 맞춰 둡니다.
+  const first=cb.items[0];
+  copySlot(cb.view==="place"?{name:first.name,t:first.t,p:first.p}:{name:current,t:first.t,p:first.p});
   copyToClipboard(cb.text||blockLabel(cb));
   flashCopied();
   paintBlock();
@@ -1771,6 +1771,7 @@ function drawPlace(){
           c.dataset.bday=String(d);   // 블럭 선택(범위)용
           c.title="누르면 이날 이 장소 일정을 고칩니다";
           c.addEventListener("click",e=>{
+            if(lpFired){lpFired=false;return}
             if(Date.now()<suppressClickUntil)return;
             if(e.shiftKey||blockMode)return;   // 범위 선택이 맡습니다.
             clearBlock();
@@ -1802,18 +1803,15 @@ function openDay(d){
   }else{
     const wrap=el("div","plist");
     mine.forEach(x=>{
-      const row=el("div","prow");
       const b=el("button","pick");b.type="button";
       b.append(el("b",null,x.name),el("span",null,x.t+(x.sub?" ("+x.sub+")":"")));
       b.onclick=()=>openAssign(d,{vol:x.name,t:x.t,raw:x.raw});
-      row.append(b,copyBtn({name:x.name,t:x.t,p:x.raw},x.name));
-      wrap.append(row);
+      wrap.append(b);
     });
     body.append(wrap);
-    body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다. [복사]를 누르면 이 일정을 다른 날짜에 붙일 수 있습니다."));
+    body.append(el("p","note","이름을 누르면 봉사자·시간·장소를 고치거나 지울 수 있습니다. 달력에서 날짜 칸을 길게 누르면 복사·붙여넣기 바가 뜹니다."));
   }
   $("info").hidden=false;$("iadd").focus();
-  syncPaste();  // 복사해 둔 일정이 있으면 [붙여넣기] 활성
 }
 function openAssign(d,cur){
   openDialog({type:"passign",d,ov:cur?cur.vol:null,ym:curYm()},
@@ -1867,15 +1865,6 @@ function deleteAssign(){
 }
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
 $("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,null)});
-/* 장소별 날짜 창의 [붙여넣기] — 복사해 둔 봉사자·시간·장소가 채워진 편집 창을 열어 바로 저장하게 합니다.
-   장소는 복사해 둔 장소를 그대로 넣고(다른 장소면 칸에서 바로 고칠 수 있음),
-   복사한 이름이 이 시간표의 봉사자가 아니면 봉사자 칸을 비우고 안내합니다. */
-$("ipaste").addEventListener("click",()=>{
-  if(!copiedSlot||dayOpen===null)return;
-  const nv=copiedSlot.name,known=!!nv&&volunteers.indexOf(nv)>=0;
-  if(nv&&!known)toast("‘"+nv+"’ 님은 이 시간표에 없습니다. 봉사자를 골라 주세요.");
-  openAssign(dayOpen,{vol:known?nv:"",t:copiedSlot.t,raw:copiedSlot.p||place});
-});
 /* 일정 추가 창의 [붙여넣기] — 복사해 둔 봉사자·시간·장소를 한 번에 채웁니다. */
 $("apaste").addEventListener("click",()=>{
   if(!copiedSlot)return;
