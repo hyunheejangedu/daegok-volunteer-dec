@@ -1055,6 +1055,7 @@ function blockText(cb){
 function paintBlock(){
   if(blk&&(blk.ym!==curYm()||blk.view!==view))blk=null;
   document.querySelectorAll(".cal .cell.bsel,.cal .cell.banchor").forEach(c=>c.classList.remove("bsel","banchor"));
+  document.querySelectorAll(".cal .cell.bfillarea").forEach(c=>c.classList.remove("bfillarea"));
   const days=blockDays(),cal=admin?(view==="place"?$("pcal"):$("result")):null;
   if(cal&&days.length){
     days.forEach(x=>{
@@ -1063,29 +1064,58 @@ function paintBlock(){
       c.classList.add("bsel");
       if(x.d===blk.anchorDay)c.classList.add("banchor");
     });
+    // 채우기 손잡이를 끌고 있는 동안 — 늘어난 칸을 점선으로 미리 보여 줍니다.
+    if(fillDrag){
+      fillArea(fillDrag).forEach(x=>{
+        if(x.r<=fillDrag.r1&&x.c<=fillDrag.c1)return;
+        const c=cal.querySelector('.cell[data-bday="'+x.d+'"]');
+        if(c)c.classList.add("bfillarea");
+      });
+    }
+  }
+  // 채우기 손잡이 — 선택한 영역의 오른쪽 아래 칸 모서리(끄는 동안에는 그대로 둡니다).
+  if(!fillDrag)document.querySelectorAll(".bfill").forEach(h=>h.remove());
+  if(cal&&days.length&&admin&&!blockBusyNow&&!fillDrag){
+    const last=days[days.length-1];
+    const c=cal.querySelector('.cell[data-bday="'+last.d+'"]');
+    if(c&&!c.querySelector(".bfill")){
+      const h=el("span","bfill");
+      h.setAttribute("role","button");
+      h.setAttribute("aria-label","채우기 손잡이 — 오른쪽·아래로 끌어 채우기");
+      h.title="오른쪽·아래로 끌어 채우기";
+      h.addEventListener("pointerdown",startFill);
+      h.addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation()});
+      c.append(h);
+    }
   }
   document.body.classList.toggle("hasbsel",!!days.length);
   const bar=$("blockbar");if(!bar)return;
-  const on=admin&&(days.length>0||blockMode);
+  const on=admin&&(days.length>0||blockMode||!!fillDrag);
   bar.hidden=!on;
   if(!on)return;
   const info=$("binfo"),sub=$("bsub");
-  if(days.length){
+  if(fillDrag){
+    const a=fillArea(fillDrag),g=gridOf(sel);
+    const d0=g?g.weeks[fillDrag.r0]+fillDrag.c0:0;
+    const d1=a.length?a[a.length-1].d:d0;
+    info.textContent="채우기: "+blkMd(d0)+(d1!==d0?" → "+blkMd(d1):"")+" · "+a.length+"칸";
+  }else if(days.length){
     const d0=days[0].d,d1=days[days.length-1].d;
     info.textContent=(d0===d1?blkMd(d0):blkMd(d0)+" ~ "+blkMd(d1))+" · "+days.length+"일 선택";
   }else info.textContent="범위 선택 중 — 첫 날짜와 끝 날짜를 탭하세요.";
-  const canCopy=days.length>0&&!blockBusyNow&&(view==="place"?!!place:!!current);
+  const canCopy=!fillDrag&&days.length>0&&!blockBusyNow&&(view==="place"?!!place:!!current);
   const same=!!copyBlock&&copyBlock.view===view;
-  const canPaste=days.length>0&&same&&!blockBusyNow;
+  const canPaste=!fillDrag&&days.length>0&&same&&!blockBusyNow;
   $("bcopy").disabled=!canCopy;
   $("bpaste").disabled=!canPaste;
-  $("bclear").disabled=blockBusyNow;
+  $("bclear").disabled=blockBusyNow||!!fillDrag;
   $("bcopy").title=blockBusyNow?"붙여넣는 중입니다…":(canCopy?"선택한 블럭 복사 (Ctrl+C)":"복사할 날짜 칸을 먼저 선택해 주세요");
   $("bpaste").title=blockBusyNow?"붙여넣는 중입니다…":(canPaste?"복사한 블럭 붙여넣기 (Ctrl+V)"
     :(copyBlock&&!same?"복사한 블럭은 "+viewName(copyBlock.view)+"에서 붙여넣을 수 있습니다.":"먼저 블럭을 복사해 주세요 (Ctrl+C)"));
-  let s=blockBusyNow?blockBusyText
-    :(copyBlock?"복사한 블럭: "+blockLabel(copyBlock)+(same?"":" — "+viewName(copyBlock.view)+"에서 붙여넣으세요")
-      :"길게 눌러 블럭 선택 · Ctrl+C / Ctrl+V · Esc 해제");
+  let s=fillDrag?"놓으면 같은 일정이 반복됩니다 · Esc 취소"
+    :(blockBusyNow?blockBusyText
+      :(copyBlock?"복사한 블럭: "+blockLabel(copyBlock)+(same?"":" — "+viewName(copyBlock.view)+"에서 붙여넣으세요")
+        :"길게 눌러 블럭 선택 · Ctrl+C / Ctrl+V · Esc 해제"));
   sub.textContent=s;sub.hidden=!s;
 }
 /* 처음 누른 칸(1칸)을 기준점으로 — Shift+클릭·[범위] 탭·드래그 시작 */
@@ -1262,6 +1292,37 @@ function blockTargets(){
   return {ym:ym,list:list,byDay:byDay,skipped:skipped};
 }
 /* 블럭 붙여넣기 — 하루씩 차례로 saveSchedule(…, ym)로 저장하고 진행 수를 보여 줍니다. */
+/* 저장 서버의 응답으로 화면 자료를 바로 갱신합니다 — saveBatch는 그 달 일정을 함께 돌려줍니다. */
+function applyBatch(r){
+  if(!r)return;
+  const sch=r.schedules||{};
+  Object.keys(sch).forEach(n=>{if(sch[n])mergeSaved(n,{name:n,ym:r.ym,days:sch[n]})});
+  const ms=r.months||{};
+  Object.keys(ms).forEach(ym=>{
+    Object.keys(ms[ym]||{}).forEach(n=>{
+      const days=ms[ym][n];if(!days)return;
+      (allMonths[n]=allMonths[n]||{})[ym]=days;
+      const src=S[n]||allSched[n];
+      if(src&&ym===baseYmOf(src)){S[n]=days;allSched[n]=days}
+    });
+  });
+}
+/* 여러 칸을 한 번에 저장합니다 — 칸마다 saveSchedule을 부르던 것을 saveBatch 1회로 바꿉니다.
+   블럭 붙여넣기와 채우기 손잡이가 같이 씁니다. */
+async function writeDays(job,label){
+  const items=[];
+  job.list.forEach(d=>{(job.byDay[d]||[]).forEach(w=>items.push({name:w.name,day:d,time:w.t,place:w.p}))});
+  if(!items.length)return {done:0,fail:"",n:0};
+  blockBusyNow=true;blockBusyText=label+"…";paintBlock();
+  let fail="",n=0;
+  try{
+    const r=await post("saveBatch",[items,pin,job.ym]);
+    if(!r||r.error){fail=(r&&r.error)||"저장하지 못했습니다."}
+    else{n=job.list.length;applyBatch(r)}
+  }catch(_){fail="저장하지 못했습니다. 연결을 확인해 주세요."}
+  blockBusyNow=false;blockBusyText="";
+  return {done:fail?0:n,fail:fail,n:n};
+}
 async function blockPasteNow(){
   if(blockBusyNow)return;
   if(!copyBlock){toast("먼저 블럭을 복사해 주세요 (Ctrl+C).");return}
@@ -1270,31 +1331,119 @@ async function blockPasteNow(){
   if(!pin){toast("관리자 모드에서만 붙여넣을 수 있습니다.");return}
   const job=blockTargets();
   if(!job||!job.list.length){toast("붙여넣을 칸이 없습니다. 달력 범위나 휴일 칸을 확인해 주세요.");return}
-  const n=job.list.length;
-  blockBusyNow=true;blockBusyText="붙여넣는 중 (0/"+n+")…";paintBlock();
-  let done=0,fail="";
-  for(let i=0;i<job.list.length;i++){
-    const d=job.list[i];
-    blockBusyText="붙여넣는 중 ("+(i+1)+"/"+n+")…";paintBlock();
-    for(const w of job.byDay[d]){
-      try{
-        const r=await post("saveSchedule",[w.name,d,w.t,w.p,pin,job.ym]);
-        if(!r||r.error){fail=(r&&r.error)||"저장하지 못했습니다.";break}
-        mergeSaved(w.name,r);
-      }catch(_){fail="저장하지 못했습니다. 연결을 확인해 주세요.";break}
-    }
-    if(fail)break;
-    done++;
-  }
-  blockBusyNow=false;blockBusyText="";
+  const res=await writeDays(job,"붙여넣는 중");
   if(admin&&view==="place")drawPlace();
   else if(admin&&current)show(current);
   paintBlock();
-  if(fail){
-    toast((done?done+"일까지 저장하고 ":"")+"붙여넣지 못했습니다: "+fail);
+  if(res.fail){
+    toast((res.done?res.done+"일까지 저장하고 ":"")+"붙여넣지 못했습니다: "+res.fail);
     return;
   }
-  toast(n+"일치 붙여넣기 완료"+(job.skipped?" ("+job.skipped+"칸 건너뜀)":""),true);
+  toast(res.n+"일치 붙여넣기 완료"+(job.skipped?" ("+job.skipped+"칸 건너뜀)":""),true);
+}
+/* ---------------- 채우기 손잡이 (엑셀처럼 오른쪽 아래를 끌어 자동 채우기) ----------------
+   블럭을 선택하면 오른쪽 아래 칸 모서리에 작은 사각형 손잡이가 생깁니다.
+   손잡이를 오른쪽(같은 주 옆 칸)이나 아래(다음 주 같은 요일)로 끌면 늘어난 칸이 점선으로
+   미리 보이고, 놓으면 원래 블럭의 모양·내용이 그대로 반복돼 채워집니다.
+   (1칸을 아래로 끌면 매주 같은 요일에, 월~금 한 주를 아래로 끌면 다음 주들에 똑같이) */
+let fillDrag=null;
+function fillArea(f){
+  const g=gridOf(sel);if(!g)return [];
+  const out=[];
+  for(let r=f.r0;r<=f.er&&r<g.weeks.length;r++){
+    for(let c=f.c0;c<=f.ec;c++){
+      const d=g.weeks[r]+c;
+      if(d>=1&&d<=g.last)out.push({r:r,c:c,d:d});
+    }
+  }
+  return out;
+}
+function startFill(e){
+  if(!admin||blockBusyNow)return;
+  e.preventDefault();e.stopPropagation();
+  if(fillDrag)cancelFill(false);
+  if(!blockDays().length)return;
+  fillDrag={r0:Math.min(blk.ar,blk.fr),r1:Math.max(blk.ar,blk.fr),c0:Math.min(blk.ac,blk.fc),c1:Math.max(blk.ac,blk.fc)};
+  fillDrag.er=fillDrag.r1;fillDrag.ec=fillDrag.c1;
+  document.body.classList.add("bsdrag");
+  try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}
+  window.addEventListener("pointermove",moveFill);
+  window.addEventListener("pointerup",endFill);
+  window.addEventListener("pointercancel",fillCancelEv);
+  paintBlock();
+}
+function moveFill(e){
+  if(!fillDrag)return;
+  const g=gridOf(sel);if(!g)return;
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  const c=t&&t.closest?t.closest(".cell[data-bday]"):null;
+  if(!c)return;
+  const p=cellAt(g,Number(c.dataset.bday));
+  if(!p)return;
+  const er=Math.max(fillDrag.r1,Math.min(p.r,g.weeks.length-1));
+  const ec=Math.max(fillDrag.c1,Math.min(p.c,4));
+  if(er===fillDrag.er&&ec===fillDrag.ec)return;
+  fillDrag.er=er;fillDrag.ec=ec;
+  paintBlock();
+}
+function stopFillListeners(){
+  window.removeEventListener("pointermove",moveFill);
+  window.removeEventListener("pointerup",endFill);
+  window.removeEventListener("pointercancel",fillCancelEv);
+}
+function fillCancelEv(){cancelFill(true)}
+function cancelFill(msg){
+  if(!fillDrag)return;
+  fillDrag=null;stopFillListeners();
+  document.body.classList.remove("bsdrag");
+  paintBlock();
+  if(msg)toast("채우기를 취소했습니다.");
+}
+/* 채울 칸과 반복될 내용 — 원래 블럭(w×h)을 격자에 맞춰 반복합니다. */
+function fillPlan(f){
+  const g=gridOf(sel),ym=curYm();
+  if(!g)return null;
+  if(view==="place"&&!place)return null;
+  if(view!=="place"&&!current)return null;
+  const w=f.c1-f.c0+1,h=f.r1-f.r0+1,byDay={};let skipped=0;
+  const srcDay=(r,c)=>g.weeks[f.r0+((r-f.r0)%h)]+(f.c0+((c-f.c0)%w));
+  const isHol=d=>{
+    if(view==="place")return isHoliday(d,ym);
+    const s=daysIn(current,ym)[d];return !!s&&(s.hol||s.t==="휴일");
+  };
+  const itemsAt=d=>{
+    if(view==="place")return peopleAt(place,d,ym).map(p=>({name:p.name,t:p.t||"",p:p.raw||""}));
+    const s=daysIn(current,ym)[d];
+    if(!s||s.hol||s.t==="휴일"||(!s.t&&!s.p))return [];
+    return [{name:current,t:s.t||"",p:s.p||""}];
+  };
+  fillArea(f).forEach(x=>{
+    if(x.r<=f.r1&&x.c<=f.c1)return;          // 원래 블럭은 그대로
+    if(isHol(x.d)){skipped++;return}         // 휴일 칸은 건너뜀
+    const its=itemsAt(srcDay(x.r,x.c));
+    if(!its.length)return;                    // 원본이 빈 칸이면 덮어쓰지 않음
+    (byDay[x.d]=byDay[x.d]||[]).push.apply(byDay[x.d],its);
+  });
+  const list=Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+  return {ym:ym,list:list,byDay:byDay,skipped:skipped};
+}
+async function endFill(){
+  if(!fillDrag)return;
+  const f=fillDrag;
+  stopFillListeners();
+  document.body.classList.remove("bsdrag");
+  const plan=fillPlan(f);
+  fillDrag=null;
+  if(!plan||!plan.list.length){paintBlock();toast("채울 칸이 없습니다.");return}
+  // 채운 영역을 선택 상태로 남깁니다(엑셀처럼).
+  blk={ym:curYm(),view:view,ar:f.r0,ac:f.c0,fr:f.er,fc:f.ec,anchorDay:(gridOf(sel).weeks[f.r0]+f.c0),open:false};
+  if(!pin){paintBlock();toast("관리자 모드에서만 채울 수 있습니다.");return}
+  const res=await writeDays(plan,"채우는 중");
+  if(admin&&view==="place")drawPlace();
+  else if(admin&&current)show(current);
+  paintBlock();
+  if(res.fail){toast((res.done?res.done+"칸까지 채우고 ":"")+"채우지 못했습니다: "+res.fail);return}
+  toast(res.n+"칸 채우기 완료"+(plan.skipped?" ("+plan.skipped+"칸 건너뜀)":""),true);
 }
 $("bcopy").addEventListener("click",blockCopyNow);
 $("bpaste").addEventListener("click",blockPasteNow);
@@ -1315,6 +1464,7 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();blockPasteNow();return;
   }
   if(e.key==="Escape"){
+    if(fillDrag){e.preventDefault();cancelFill(true);return}
     if(blockDays().length){e.preventDefault();clearBlock();return}
     if(copyBlock){copyBlock=null;paintBlock();toast("복사한 블럭을 지웠습니다.");return}
     if(blockMode)setBlockMode(false);
