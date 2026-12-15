@@ -150,6 +150,11 @@ input.masked{-webkit-text-security:disc;text-security:disc}
 @media (max-width:361px){
   .monthbar select{font-size:14px}
 }
+/* 320px대 관리자 모드 — [범위]까지 네 칸이 한 줄에 들어오도록 월 글씨를 한 단계 줄입니다. */
+@media (max-width:361px){
+  body.editing .monthbar select{font-size:13px}
+  body.editing .cacts button,body.editing .monthbar .rangetog{font-size:9px;padding:0 3px;letter-spacing:-.04em}
+}
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
 /* 제목은 이제 누르는 버튼이 아니므로 관리자 모드에서도 점선 테두리·손가락 커서를 주지 않습니다. */
@@ -437,6 +442,11 @@ body.editing #placeview{margin-top:12px}
   body.editing #result .monthbar{margin-top:6px}
   /* [범위] 버튼과 블럭 도구 바 — 320~360px에서도 월 선택 바가 넘치지 않게 조입니다. */
   .monthbar .rangetog{height:24px;padding:0 5px;font-size:10px;letter-spacing:-.03em}
+  /* 관리자 모드에서는 [범위]가 한 칸 더 들어와 월 이름이 잘릴 수 있으므로,
+     관리자일 때만 오른쪽 [이미지 저장]·[인쇄]와 [범위] 글씨를 조금 더 좀혀 월 이름을 온전히 보입니다.
+     (일반 조회 화면의 두 버튼 크기는 v27 그대로입니다.) */
+  body.editing .cacts button{font-size:9.5px;padding:0 4px}
+  body.editing .monthbar .rangetog{font-size:9.5px;padding:0 4px}
   #blockbar{padding:7px 8px;gap:5px;border-radius:12px}
   #blockbar .binfo{font-size:12px}
   #blockbar .bsub{font-size:10.5px}
