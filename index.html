@@ -1793,8 +1793,8 @@ function delRows(){
       rows.push({name:n,d,t:s.t||"",p:s.p||"",ym:ym});
     });
   });
-  // 날짜 순서로 보여 주고, 같은 날이면 이름 순서 — 장소별 보기에서 그 달 일정을 훑어보기 좋게.
-  rows.sort((a,b)=>a.d-b.d||cmpName(a.name,b.name));
+  // 날짜 순서로 보여 주고, 같은 날이면 시작 시간이 이른 일정부터(같으면 이름 순서).
+  rows.sort((a,b)=>a.d-b.d||cmpSched(a,b));
   return rows;
 }
 function drawDelList(){
@@ -1881,6 +1881,33 @@ function cmpName(a,b){
   if(na&&nb){const x=parseInt(na[0],10),y=parseInt(nb[0],10);if(x!==y)return x-y}
   return String(a).localeCompare(String(b),"ko");
 }
+/* ---------------- 시간 순서 ----------------
+   이 시간표의 시간은 '12:50~2:40'·'1:40~5:00' 같은 12시간제 오후 표기라
+   글자로 정렬하면 12:xx가 1:xx 뒤로 밀립니다. 그래서 오후 기준 분으로 바꿔 비교합니다.
+   12:xx는 12시(720분) 그대로, 1:xx~7:xx는 +12시간(오후), 8:xx~11:xx는 오전 그대로입니다. */
+function timeMin(part){
+  const m=String(part==null?"":part).match(/(\d{1,2})\s*[:：]\s*(\d{1,2})/);
+  if(!m)return null;
+  let h=Number(m[1]);
+  const mi=Number(m[2]);
+  if(h!==12&&h>=1&&h<=7)h+=12;
+  return h*60+mi;
+}
+/* 일정 하나의 정렬 열쇠 — {s: 시작 분, e: 끝 분}. 시간이 없거나 못 읽으면 뒤로 보냅니다. */
+function timeSortKey(t){
+  const parts=String(t==null?"":t).trim().split("~");
+  const s=timeMin(parts[0]);
+  const e=parts.length>1?timeMin(parts[1]):null;
+  return {s:s==null?99999:s,e:e==null?99999:e};
+}
+/* 일정 목록의 정렬 — ① 먼저 시작하는 사람이 위 ② 시작이 같으면 먼저 끝나는 사람이 위
+   ③ 둘 다 같으면 이름 가나다순(숫자 포함 이름은 숫자 순). */
+function cmpSched(a,b){
+  const x=timeSortKey(a&&a.t),y=timeSortKey(b&&b.t);
+  if(x.s!==y.s)return x.s-y.s;
+  if(x.e!==y.e)return x.e-y.e;
+  return cmpName((a&&a.name)||"",(b&&b.name)||"");
+}
 function placeList(){
   const map={};
   const scan=days=>{
@@ -1910,7 +1937,8 @@ function peopleAt(pl,d,ym){
     const hit=normPlaces(s.p||"").find(x=>x.place===pl);
     if(hit)out.push({name:n,t:s.t,sub:hit.sub,raw:s.p||""});
   });
-  return out;
+  // 달력 칸·날짜 창은 먼저 시작하는 사람이 윗줄 — 시간이 같으면 이름 순서.
+  return out.sort(cmpSched);
 }
 function drawPlace(){
   // 장소 목록도 봉사자 이름 목록(.chiplist)과 같은 구조·정렬을 써야 | 세로선이 같은 줄에 보입니다.
@@ -2122,6 +2150,8 @@ function dayInfo(iso){
     if(!(s.t||s.p))return;
     list.push({name:n,t:s.t||"",p:s.p||""});
   });
+  // 날짜별 보기 목록도 같은 규칙 — 먼저 시작하는 봉사자가 위.
+  list.sort(cmpSched);
   return {dt,inData:monthKnown(ym),key,list,hol,dm,ym};
 }
 function shiftDay(k){
