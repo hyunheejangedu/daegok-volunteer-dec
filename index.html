@@ -1087,7 +1087,9 @@ function fillAddDates(){
     if(wd===0||wd===6)continue;
     const o=el("option",null,longLabel(new Date(dm.y,dm.m-1,d)));o.value=String(d);s.append(o);
   }
-  const want=String(Number(defaultDay().slice(8,10)));
+  // 기본 날짜 — 지금 보고 있는 달이 이번 달이면 오늘, 다른 달이면 그 달 첫 평일.
+  const now=new Date(),same=(dm.y===now.getFullYear()&&dm.m===now.getMonth()+1);
+  const want=same?String(now.getDate()):"";
   s.value=[].some.call(s.options,o=>o.value===want)?want:(s.options[0]?s.options[0].value:"");
 }
 // 봉사자 칸 — 등록된 봉사자 + ‘새 봉사자 이름 입력’

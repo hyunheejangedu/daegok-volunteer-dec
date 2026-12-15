@@ -19,19 +19,20 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
 1. **백엔드 — Apps Script JSON API** (`hyunheejangedu@gmail.com`)
    - 프로젝트 이름: `봉사자 시간표 연동 API`
    - 편집 URL: https://script.google.com/home/projects/1gA2QxRBYGSd6EDG4I-HwrBzjopFyXO8ZgtFgC15IM2lQEltNLslCbli2/edit
-   - 배포 ID / 버전: `AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg` / 1
+   - 배포 ID / 버전: `AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg` / **3**(2026-12-15, 1·2월 등 다른 달 지원)
    - 호출 주소: **https://script.google.com/macros/s/AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg/exec**
    - 실행: 나(hyunheejangedu@gmail.com) · 액세스: 모든 사용자
    - 코드 사본: `documents/volunteer-timetable-web/Code.gs` (= 원본 `Code.gs`의 함수 전부 + `doGet`/`doPost` JSON 엔드포인트)
    - 스크립트 속성: `EDIT_PIN` (원본 `봉사자 인앱`과 같은 값) · `TEXT_*` 는 원본에 없어서 그대로 없음
    - 규약
      - `GET …/exec?fn=getTexts` → 문구 사물함 `{키: 값}` (없으면 `{}`)
-     - `GET …/exec?fn=getSchedule&name=백승모` → `{ "0": {"month": 12}, "1": {"t":"1:40~5:00","p":"돌봄2"}, …, "25": {"hol":1} }`
-       이름 탭이 없으면 `null`
+     - `GET …/exec?fn=getSchedule&name=백승모` → `{ "0": {"month": 12}, "1": {"t":"1:40~5:00","p":"돌봄2"}, …, "25": {"hol":1}, "extraMonths": {"2027-01": {…}} }`
+       이름 탭이 없으면 `null`. `extraMonths`는 `월별일정` 탭에 저장된 그 사람의 다른 달 일정입니다(없으면 `{}`).
+     - `GET …/exec?fn=getSchedule&name=백승모&ym=2027-01` → 그 달만 `{ "0": {"year":2027,"month":1}, "4": {"t":"1:40~3:30","p":"돌봄2"}, … }` (없으면 `{"0":{"year":…,"month":…}}`)
      - `POST …/exec` · body(JSON) `{ "fn": "verifyPin|saveSchedule|saveText|renameVolunteer|getAllSchedules|addVolunteer|deleteVolunteer", "args": […] }`
-       → 각 함수의 반환값을 그대로 JSON으로 (`{ok:1}` / `{error:"…"}` / `{days:{…}}` / `{texts:{…}}` / `{name:"…"}` / `{volunteers:[…],schedules:{이름:{…}}}`)
+       → 각 함수의 반환값을 그대로 JSON으로 (`{ok:1}` / `{error:"…"}` / `{name, ym, days:{…}}` / `{texts:{…}}` / `{name:"…"}` / `{volunteers:[…],schedules:{이름:{…}},months:{연월:{이름:{…}}}}`)
      - 관리자 함수 3종은 모두 `checkPin(pin)`을 통과해야 동작합니다(POST 전용).
-       - `getAllSchedules(pin)` — 날짜 줄이 있는 모든 탭을 읽어 `{volunteers, schedules}`
+       - `getAllSchedules(pin)` — 날짜 줄이 있는 모든 탭을 읽어 `{volunteers, schedules}` + `months`(월별일정 탭의 12월 외 달 일정)
        - `addVolunteer(name, pin)` — 기존 봉사자 탭 하나를 복사해 `{이름} 님  12월` 탭 생성, 일정 칸은 비우고 `휴일`만 유지(수식은 값으로 고정), 중복·금지문자·빈 이름 거절
        - `deleteVolunteer(name, pin)` — 이름 탭 삭제(탭이 하나뿐이면 거절), 삭제 후 `{volunteers, schedules}` 반환
      - POST는 `Content-Type: text/plain` 으로 보냅니다(브라우저 preflight 회피). GET/POST 모두 `Access-Control-Allow-Origin: *`.
@@ -41,6 +42,9 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
    - ID `1I449ppS-trqpgzAEBy3a_D39Z7XQGspKyxRA4QtRLR8` (탭: 이희행·신영교·백승모·김수현)
    - 각 탭 이름 = 봉사자 이름. 첫 줄 제목에서 `○○월`을 읽고, 날짜 행 바로 아래 행을 그 날짜의 일정으로 읽습니다.
      `휴일`은 휴일 표시, `x`/빈칸은 일정 없음, `대기장소…` 줄은 화면에서 숨김.
+   - **`월별일정` 탭 (2026-12-15 추가)** — 2026년 12월 외의 달(2027년 1월·2월 …) 일정 저장소.
+     머리줄 `연월 · 봉사자 · 일 · 시간 · 장소` 한 줄이 일정 하나이고, 첫 저장 때 코드가 자동으로 만듭니다.
+     날짜 줄(1~31)이 없어서 `readAll_`/`hasDateRow_`가 봉사자 탭으로 잘못 읽지 않습니다. 12월 5개 탭은 그대로 둡니다.
 
 3. **프론트 — 정적 HTML 한 파일**
    - `documents/volunteer-timetable-web/index.html` (API 주소는 스크립트의 `API` 상수 한 곳)
@@ -585,3 +589,29 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - **인쇄** — 관리자 날짜별 보기에서 [인쇄] → `downloads/26 대곡초 봉사자 시간표-6.pdf` **A4 1장**, 머리글 `12월 15일(화) · 3명`, 명단 3행. **복사 버튼·복사 열이 찍히지 않음.**
   - 스크린샷(360×700 네 장 합성): `downloads/volunteer_v25_copy_paste.png` — ① 날짜별 보기+복사 토스트 ② 봉사자별 편집 창 ③ 장소별 날짜 창 ④ + 추가 창 붙여넣기 결과. 낱장: `browser/v25b-360-day-toast-*.png` · `browser/v25b-360-edit-*.png` · `browser/v25-360-info-fixed-*.png` · `browser/v25-360-add-paste-*.png` · `browser/v25-320-info-fixed-*.png`
 - ⚠️ 남은 확인: (1) 관리자 암호(`EDIT_PIN`)는 이번에도 몰라, 페이지 안에서 `setAdmin(true)` + 공개 `getSchedule`(조회 전용) 5명 값으로 화면을 재현했습니다. **시트 쓰기(저장·삭제·이름 바꾸기·봉사자 추가/삭제)는 한 번도 하지 않았습니다.** (2) 클립보드에 실제로 들어간 글자는 이 원격 브라우저에서 다시 읽어 확인할 수 없어(붙여넣기 권한), 앱 안 버퍼·토스트로 동작을 확인했습니다. 폰에서 카톡 등에 붙여넣어 보시면 확인됩니다 — 비어 있으면 브라우저가 클립보드 쓰기를 막은 경우이고, 그때도 앱 안 복사·붙여넣기는 그대로 됩니다.
+
+## 검증 기록 — **1월·2월 및 모든 달** 일정 추가·붙여넣기 (2026-12-15 23:05, `?v=fix26`)
+
+- 요구(현희 님): "현재 12월에서만 추가가되는데 새로 만드는 1월,2월 전부에도 추가가되게해줘. 비어았는 일정을 누르면 추가가되도록말이야.12월에 있는걸 1월에 붙여넣기 하려니까 인되네"
+- **백엔드 재배포: 같은 배포 ID `AKfycbz…VxPnPlg` · 버전 3** (`배포 → 배포 관리 → 수정 → 새 버전 → 배포`, `/exec` 주소 그대로, "배포가 업데이트되었습니다 · 버전 3" 확인)
+  - `월별일정` 탭(연월·봉사자·일·시간·장소) 자동 생성·저장. 12월 탭 5개와 `getSchedule(name)` 응답은 예전과 똑같고 `extraMonths`만 더해집니다(하위 호환).
+  - 익명 curl 확인: `getSchedule&name=백승모` → 12월 값 그대로 + `"extraMonths":{}` / `&ym=2027-01` → `{"0":{"year":2027,"month":1}}` (12월 값이 새지 않음) / `&ym=2027-02`(최경선) → 정상.
+- **화면** (index.html + apps-script/Code.gs 사본 커밋 `ac2be23` → `46a01ac`)
+  - `allMonths[이름][연월]`로 달별 일정을 들고 있고, 월 선택 바에서 고른 달(2026-12 ~ 2027-05 + 일정이 있는 달)의 달력을 그립니다. 달을 바꿀 때 그 달 자료가 없으면 `?fn=getSchedule&name=…&ym=…`로 그 달만 받아 옵니다.
+  - **관리자 모드에서는 어느 달이든 빈 날짜 칸을 누를 수 있습니다**(예전에 12월이 아니면 클릭을 막던 `onData` 제한 제거).
+    - 봉사자별 보기: 빈 칸 → 편집 창 → [붙여넣기] → [저장]이면 그 달(`viewY-viewM`)에 저장.
+    - 장소별 보기: 빈 칸 → `#info` 창 → [+ 일정 추가] 또는 [붙여넣기] → 저장.
+    - `+ 추가`·`삭제`도 지금 보고 있는 달 기준(날짜 목록·삭제 목록·안내 문구 모두 그 달).
+  - 안내 문구는 그 달 일정이 **0건일 때만** 표시하고, 관리자 모드에서는 "이 달에는 등록된 일정이 없습니다. 날짜 칸을 눌러 추가할 수 있습니다."로 바뀝니다. 일정이 1건이라도 있으면 문구 없이 달력만.
+  - 저장 응답 `{name, ym, days}`를 그 달 자료에만 반영해 12월 자료를 건드리지 않습니다. `ym`이 12월이면 예전처럼 봉사자 탭에 씁니다.
+- 브라우저 확인 (실제 배포본 `?v=fix26`, Chrome 1920×945 · 360px는 같은 페이지를 360×760 iframe으로 띄워 재현 · 데이터는 공개 `getSchedule`(조회 전용) 5명 실제 12월 값)
+  - 일반 모드에서 `백승모` 조회 → 12월 화면·월 선택 바(2026-12~2027-05) 그대로, `2027년 1월`을 고르면 빈 달력 + `해당 월의 등록된 일정이 없습니다.`, 칸 클릭은 동작하지 않음(일반 모드).
+  - 관리자 모드(암호 없이 `setAdmin(true)` + 공개 조회 값으로 화면만 구성) · 360px:
+    ① 12월 3일 칸 → [복사] `복사됨: 백승모 · 1:40~3:30 (돌봄2)` → ▶로 `2027년 1월` → 5일 빈 칸 클릭 → 편집 창 `백승모 님 · 1월 5일(화)` → [붙여넣기] → 시간 `1:40~3:30`·장소 `돌봄2`가 채워짐 (**저장은 누르지 않음**) — `downloads/volunteer_v26_jan_paste.png`
+    ② 장소별 보기 `2027년 1월` → 18일 빈 칸 클릭 → `1월 18일(월) · 돌봄1실` 창(배정 없음 안내 + [+ 일정 추가]·[붙여넣기]·[닫기]) — `downloads/volunteer_v26_jan_place_info.png` → [붙여넣기] → 봉사자 `백승모`·시간 `1:40~3:30`·장소 `돌봄2`가 채워진 편집 창 (**저장 안 함**) — `downloads/volunteer_v26_jan_place.png`
+    ③ [+ 추가] `2027년 1월` — 날짜 목록이 `1월 1일(금)`, `1월 4일(월)` … 로 1월 평일이고, [붙여넣기] 안내 `복사한 일정: 백승모 · 1:40~3:30 (돌봄2)` 표시.
+    ④ [삭제] `2027년 1월` — `‘돌봄1실’에 등록된 1월 일정이 없습니다.`
+    ⑤ 날짜별 보기에서 1월 날짜를 고르면 `해당 날짜에 봉사 일정이 없습니다.` + `1월에는 등록된 일정이 없습니다. 등록된 달(12월) 날짜로 골라 주세요.`
+  - 12월 화면·장소별 달력·날짜별 보기·인쇄는 예전과 같은 모습 그대로(회귀 없음).
+- ⚠️ **시트 쓰기(실제 저장)는 시험하지 않았습니다**(지시대로). 그래서 첫 저장 때 `월별일정` 탭이 실제로 만들어지는 것과 `saveSchedule(…, pin, ym)`의 쓰기 경로는 현희 님이 처음 저장하실 때 확인됩니다. 실패하면 화면에 오류 문구가 뜨고 시트는 그대로입니다.
+- ⚠️ 관리자 암호(`EDIT_PIN`)는 이번에도 몰라, `setAdmin(true)` + 공개 `getSchedule`(조회 전용) 5명 값으로 관리자 화면을 재현했습니다.
