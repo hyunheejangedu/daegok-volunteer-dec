@@ -539,7 +539,7 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
 
 ## 검증 기록 — 모달 제목 굵은 고딕 + 관리자 [추가]·[삭제] 일정 창 (2026-12-15 21:35, `?v=fix24`)
 
-- 커밋 3개 main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `b4e89b5a8fd3e46a2b2e86c6452d9c25` = 로컬 파일과 바이트 동일). 주소: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix24**
+- 커밋 4개 main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `b4e89b5a8fd3e46a2b2e86c6452d9c25` = 로컬 파일과 바이트 동일). 주소: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix24**
   - `3154629` 모달 제목(`h2`)을 h1과 같은 700 굵은 고딕체로 (Gowun Dodum 400 → Noto Sans KR 700)
   - `402de17` 일정 추가·삭제 창 도입 — [+ 추가] / [삭제], 항목은 날짜·봉사자·시간·장소
   - `6341f26` 일정 삭제 목록을 날짜 순으로 정렬
