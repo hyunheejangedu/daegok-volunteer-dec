@@ -385,9 +385,11 @@ body.editing #placeview{margin-top:12px}
 
 <section id="admin" hidden aria-label="관리자 도구">
   <div class="adm-tabs" role="group" aria-label="보기 전환">
-    <button type="button" data-view="person" aria-pressed="true">봉사자별 보기</button>
+    <!-- 탭 순서는 사용자 요청대로 날짜별 → 장소별 → 봉사자별입니다.
+         관리자 모드에 들어오면 setAdmin이 날짜별 보기(day)를 기본으로 엽니다. -->
+    <button type="button" data-view="day" aria-pressed="true">날짜별 보기</button>
     <button type="button" data-view="place" aria-pressed="false">장소별 보기</button>
-    <button type="button" data-view="day" aria-pressed="false">날짜별 보기</button>
+    <button type="button" data-view="person" aria-pressed="false">봉사자별 보기</button>
   </div>
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자">
@@ -745,7 +747,9 @@ function setAdmin(on){
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
   document.querySelectorAll("[data-day]").forEach(e=>e.tabIndex=on?0:-1);
-  if(on){admReset();setView(view);loadAll()}
+  // 관리자 모드에 들어오면 늘 '날짜별 보기'부터 엽니다(사용자 요청: 날짜별 → 장소별 → 봉사자별 순).
+  // 나갈 때는 예전처럼 봉사자별 보기로 되돌립니다.
+  if(on){view="day";admReset();setView("day");loadAll()}
   else{setView("person")}
 }
 /* 첫 화면으로 — 관리자 모드까지 끄고 일반 조회 상태(빈 입력창)로 되돌립니다.
