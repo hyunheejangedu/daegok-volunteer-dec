@@ -285,12 +285,9 @@ body.editing #placeview{margin-top:12px}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview,#dayview{margin:0!important;padding:0!important}
-  /* 날짜별 보기 인쇄 — 날짜 바(버튼·날짜 선택)는 빼고 날짜 머리와 명단만 */
-  #dbar{display:none!important}
-  #dsum{margin:0 0 3mm;font-size:13pt;color:#000}
-  #dsum b{font-size:15pt;color:#000}
-  #dsum .cnt{font-size:14pt;color:#000}
-  #dsum .tbadge{background:none;color:#000;border:1px solid #000;padding:0 2mm}
+  /* 날짜별 보기 인쇄 — 날짜 바(버튼·날짜 선택)는 빼고, 머리글(제목 줄)에 날짜·인원이 이미 있으므로
+     화면용 날짜 머리(#dsum)는 숨겨 같은 문구가 두 번 찍히지 않게 합니다. */
+  #dbar,#dsum{display:none!important}
   .dlist{gap:0;margin:0}
   .drow{border:1px solid #000;border-radius:0;background:#fff!important;padding:2mm 3mm}
   .drow .dn,.drow .dt{font-size:13.5pt;color:#000}
