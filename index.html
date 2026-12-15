@@ -226,6 +226,29 @@ body.editing #ttl:hover{outline:none;cursor:default}
 .cacts button:disabled{opacity:.55;cursor:default}
 .monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
+/* -------- 관리자: 날짜별 보기 (그날 봉사하는 사람 전체) --------
+   고른 하루에 봉사하는 봉사자를 이름·시간·장소로 모두 모아 보여 줍니다.
+   날짜 바는 월 선택 바(.monthbar)와 같은 모양·높이를 그대로 씁니다 — 화면이 흔들리지 않습니다. */
+#dayview{margin-top:4px}
+body.editing #dayview{margin-top:12px}
+.daybar input[type="date"]{flex:1 1 auto;width:auto;min-width:0;height:24px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:500 15px/1.2 var(--body);padding:0 2px;text-align:center;letter-spacing:-.01em}
+.daybar input[type="date"]:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
+.daybar .todayb{flex:0 0 auto;height:24px;padding:0 7px;border-radius:8px;background:var(--card);color:var(--accent);border:1px solid var(--accent);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.daybar .todayb:hover{background:var(--soft)}
+#dsum{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:12px 0 0;font-size:13.5px;color:var(--mute)}
+#dsum b{font-size:16px;font-weight:700;color:var(--fg);letter-spacing:-.02em}
+#dsum .cnt{color:var(--accent);font:700 15px/1 var(--body);font-variant-numeric:tabular-nums}
+#dsum .tbadge{background:var(--accent);color:var(--on);border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:700;line-height:1.35}
+#dsum .dahol{color:var(--off);font-weight:700}
+.dlist{display:grid;gap:7px;margin:10px 0 0}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.drow .dn{grid-column:1;grid-row:1;min-width:0;font-weight:700;font-size:15.5px;line-height:1.3;letter-spacing:-.01em;color:var(--fg);overflow-wrap:anywhere}
+.drow .dt{grid-column:2;grid-row:1;justify-self:end;font-weight:700;font-size:14.5px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.drow .dp{grid-column:1/3;grid-row:2;color:var(--mute);font-size:13px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.daynone{margin:12px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
+/* 날짜별 보기에서는 봉사자·장소 칩 줄을 쓰지 않으므로 빈 줄 자리를 없앱니다. */
+#admin[data-view="day"] .adm-row{display:none}
+
 /* -------- 관리자: 장소 칩 · 날짜 편집 -------- */
 select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:var(--card);color:var(--fg);width:100%}
 select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -261,7 +284,18 @@ body.editing #placeview{margin-top:12px}
   .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
-  #result,#placeview{margin:0!important;padding:0!important}
+  #result,#placeview,#dayview{margin:0!important;padding:0!important}
+  /* 날짜별 보기 인쇄 — 날짜 바(버튼·날짜 선택)는 빼고 날짜 머리와 명단만 */
+  #dbar{display:none!important}
+  #dsum{margin:0 0 3mm;font-size:13pt;color:#000}
+  #dsum b{font-size:15pt;color:#000}
+  #dsum .cnt{font-size:14pt;color:#000}
+  #dsum .tbadge{background:none;color:#000;border:1px solid #000;padding:0 2mm}
+  .dlist{gap:0;margin:0}
+  .drow{border:1px solid #000;border-radius:0;background:#fff!important;padding:2mm 3mm}
+  .drow .dn,.drow .dt{font-size:13.5pt;color:#000}
+  .drow .dp{font-size:12pt;color:#000}
+  .daynone{font-size:12pt;color:#000;text-align:left}
 
   /* 달력 — 두 인쇄 모드가 똑같은 값 하나를 쓰도록 맞춘 규격
      날짜 숫자 15pt · 메인(봉사자별 시간 / 장소별 이름) 13.5pt ·
@@ -317,7 +351,15 @@ body.editing #placeview{margin-top:12px}
   .cal .wtime{font-size:11.5px;line-height:1.2}
   .cal .sub2{font-size:10.5px}
   #admin{padding:8px;gap:7px;margin-bottom:8px}
-  .adm-tabs button{padding:5px 4px;font-size:12.5px}
+  /* 보기가 셋(봉사자별·장소별·날짜별)이 되어 360px 한 줄에 들어가도록 자간을 살짝 좁힙니다. */
+  .adm-tabs button{padding:5px 4px;font-size:12.5px;letter-spacing:-.03em;white-space:nowrap}
+  .daybar input[type="date"]{font-size:14px}
+  .daybar .todayb{font-size:10px;padding:0 6px}
+  #dsum{margin-top:10px}
+  .drow{padding:9px 11px}
+  .drow .dn{font-size:14.5px}
+  .drow .dt{font-size:13.5px}
+  .drow .dp{font-size:12.5px}
   .adm-row{gap:5px}
   .chip{padding:5px 5px;font-size:13.5px}
   /* 달력 아래 관리 버튼은 한 줄에 낮게 — 달력 위쪽 배치에는 손대지 않습니다. */
@@ -348,6 +390,7 @@ body.editing #placeview{margin-top:12px}
   <div class="adm-tabs" role="group" aria-label="보기 전환">
     <button type="button" data-view="person" aria-pressed="true">봉사자별 보기</button>
     <button type="button" data-view="place" aria-pressed="false">장소별 보기</button>
+    <button type="button" data-view="day" aria-pressed="false">날짜별 보기</button>
   </div>
   <div class="adm-row">
     <span class="chips" id="chips" aria-label="등록된 봉사자">
@@ -362,6 +405,12 @@ body.editing #placeview{margin-top:12px}
   <div id="pbar"></div>
   <p id="pnote" class="monthnote" hidden>해당 월의 등록된 일정이 없습니다.</p>
   <div class="cal pcal" id="pcal"></div>
+</section>
+
+<!-- 날짜별 보기 — 고른 하루에 봉사하는 사람 전체 (drawDay가 그립니다) -->
+<section id="dayview" hidden aria-label="날짜별 보기">
+  <div id="dbar"></div>
+  <div id="dbody"></div>
 </section>
 
 <section id="result" hidden></section>
@@ -465,15 +514,18 @@ function monthOptions(dm){
    달력이 보일 때만(봉사자별 조회 결과·관리자 장소별 달력) 바가 그려지므로,
    첫 화면처럼 달력이 없는 화면에서는 두 버튼도 함께 나오지 않습니다.
    인쇄할 때는 .monthbar 자체가 숨겨져 종이에 찍히지 않습니다(@media print 참고). */
+function mkPrint(){
+  const pr=el("button",null,"인쇄");pr.type="button";
+  pr.title="인쇄";pr.setAttribute("aria-label","인쇄");
+  pr.addEventListener("click",()=>window.print());
+  return pr;
+}
 function calActs(){
   const box=el("div","cacts");
   const save=el("button",null,"이미지 저장");save.type="button";
   save.title="지금 화면의 시간표를 PNG 이미지로 저장";save.setAttribute("aria-label","이미지로 저장");
   save.addEventListener("click",()=>saveCurrent(save));
-  const pr=el("button",null,"인쇄");pr.type="button";
-  pr.title="인쇄";pr.setAttribute("aria-label","인쇄");
-  pr.addEventListener("click",()=>window.print());
-  box.append(save,pr);
+  box.append(save,mkPrint());
   return box;
 }
 function monthBar(dm,redraw){
@@ -718,17 +770,23 @@ function setView(k){
   admClear();
   view=k;
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
-  const pv=admin&&k==="place";
+  const pv=admin&&k==="place", dv=admin&&k==="day";
   $("placeview").hidden=!pv;
+  $("dayview").hidden=!dv;
+  $("admin").dataset.view=k;  // 날짜별 보기에서는 칩 줄 자리를 없앱니다(CSS)
   // 관리자 모드에서는 봉사자 조회창을 숨기고, 그 자리에 보기별 칩을 둡니다.
   $("f").hidden=admin;
-  $("chips").hidden=pv;
+  $("chips").hidden=pv||dv;
   $("pchips").hidden=!pv;
   // 봉사자 추가·삭제는 달력 아래(#volacts)에 있고, 관리자·봉사자별 보기에서만 보입니다.
   $("volacts").hidden=!(admin&&k==="person");
   if(pv){
     $("result").hidden=true;$("msg").hidden=true;
     drawPlace();
+  }else if(dv){
+    // 날짜별 보기는 하루 명단만 보여 주므로 봉사자 달력(#result)은 숨깁니다.
+    $("result").hidden=true;$("msg").hidden=true;
+    drawDay();  // 처음에는 오늘 날짜(daySel 기본값)
   }else{
     drawChips();
     if(current)show(current);
@@ -742,6 +800,7 @@ function applyAll(r){
   allSched=r.schedules||{};
   Object.keys(allSched).forEach(n=>{S[n]=allSched[n]});
   drawChips();
+  if(admin&&view==="day")drawDay();  // 날짜별 보기도 전체 일정을 다시 읽으면 바로 갱신
   return true;
 }
 function loadAll(){
@@ -1061,6 +1120,98 @@ function deleteAssign(){
 $("iclose").addEventListener("click",()=>{$("info").hidden=true});
 $("iadd").addEventListener("click",()=>{if(dayOpen!==null)openAssign(dayOpen,null)});
 
+/* ---------------- 관리자: 날짜별 보기 ----------------
+   고른 하루에 봉사하는 사람을 한 번에 모아 보여 줍니다.
+   처음 열면 오늘 날짜이고, ◀ ▶ · 날짜 선택 · [오늘]로 다른 날을 봅니다.
+   이름·시간·장소 표기는 봉사자별 달력과 같은 규칙을 씁니다(장소는 괄호). */
+let daySel="";
+const pad2=n=>String(n).padStart(2,"0");
+const isoOf=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+function parseISO(s){
+  const m=String(s||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  return m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date();
+}
+const longLabel=d=>(d.getMonth()+1)+"월 "+d.getDate()+"일("+W[d.getDay()]+")";
+// 시트 탭이 담고 있는 달 (12월 시간표면 {y:2026,m:12}). 아직 못 읽었으면 이번 달.
+function dataMonth(){
+  const n=volunteers.find(v=>allSched[v])||Object.keys(allSched)[0];
+  if(n&&allSched[n])return dmOf(allSched[n]);
+  const now=new Date();return {y:now.getFullYear(),m:now.getMonth()+1};
+}
+// 처음 값 — 오늘이 시간표의 달 안에 있으면 오늘, 아니면 그 달 1일.
+function defaultDay(){
+  const dm=dataMonth(),now=new Date();
+  return (now.getFullYear()===dm.y&&now.getMonth()+1===dm.m)?isoOf(now):dm.y+"-"+pad2(dm.m)+"-01";
+}
+// 그날 봉사하는 사람 목록(휴일·빈 칸은 빼고)과 휴일 인원을 돌려줍니다.
+function dayInfo(iso){
+  const dt=parseISO(iso), dm=dataMonth();
+  const inData=dt.getFullYear()===dm.y&&dt.getMonth()+1===dm.m, key=dt.getDate();
+  const list=[],hol=[];
+  if(inData)volunteers.forEach(n=>{
+    const s=allSched[n]&&allSched[n][key];
+    if(!s)return;
+    if(s.hol){hol.push(n);return}
+    if(!(s.t||s.p))return;
+    list.push({name:n,t:s.t||"",p:s.p||""});
+  });
+  return {dt,inData,key,list,hol,dm};
+}
+function shiftDay(k){
+  const d=parseISO(daySel||defaultDay());d.setDate(d.getDate()+k);daySel=isoOf(d);drawDay();
+}
+/* 인쇄 버튼만 있는 묶음 — 날짜별 보기는 명단이라 인쇄만 두고 이미지 저장은 두지 않습니다. */
+function printActs(){const box=el("div","cacts");box.append(mkPrint());return box}
+function drawDay(){
+  const bar=$("dbar"), body=$("dbody");
+  if(!bar||!body)return;
+  if(!daySel)daySel=defaultDay();
+  const info=dayInfo(daySel);
+  // 날짜 바 — 월 선택 바와 같은 모양(높이 32px): ◀ [날짜] ▶ [오늘] [인쇄]
+  const row=el("div","monthbar daybar");
+  const prev=el("button","step","◀"),next=el("button","step","▶");
+  prev.type="button";next.type="button";
+  prev.title="이전 날";next.title="다음 날";
+  prev.setAttribute("aria-label","이전 날");next.setAttribute("aria-label","다음 날");
+  prev.addEventListener("click",()=>shiftDay(-1));
+  next.addEventListener("click",()=>shiftDay(1));
+  const inp=document.createElement("input");
+  inp.type="date";inp.id="dsel";inp.value=daySel;
+  inp.setAttribute("aria-label","보는 날짜");
+  inp.addEventListener("change",()=>{if(inp.value){daySel=inp.value;drawDay()}});
+  const tb=el("button","todayb","오늘");tb.type="button";
+  tb.title="오늘 날짜로";tb.setAttribute("aria-label","오늘 날짜로");
+  tb.addEventListener("click",()=>{daySel=isoOf(new Date());drawDay()});
+  row.append(prev,inp,next,tb,printActs());
+  bar.replaceChildren(row);
+  // 전체 일정을 아직 못 읽었으면(관리자 진입 직후) 잠깐 안내만 보여 줍니다.
+  if(!volunteers.length&&!Object.keys(allSched).length){
+    body.replaceChildren(el("p","daynone","봉사자 일정을 불러오는 중…"));
+    return;
+  }
+  // 머리 — 날짜 · 인원 · [오늘] · 휴일이면 휴일
+  const n=info.list.length,sum=el("div");sum.id="dsum";
+  sum.append(el("b",null,longLabel(info.dt)));
+  if(n)sum.append(el("span","cnt",n+"명"));
+  if(daySel===isoOf(new Date()))sum.append(el("span","tbadge","오늘"));
+  if(!n&&info.hol.length)sum.append(el("span","dahol","휴일"));
+  body.replaceChildren(sum);
+  if(n){
+    const list=el("div","dlist");
+    info.list.forEach(x=>{
+      const r=el("div","drow");
+      r.append(el("span","dn",x.name),el("span","dt",x.t));
+      const pl=placeLines(x.p).join(" ");
+      if(pl)r.append(el("span","dp",pl));
+      list.append(r);
+    });
+    body.append(list);
+    return;
+  }
+  body.append(el("p","daynone","해당 날짜에 봉사 일정이 없습니다."));
+  if(!info.inData)body.append(el("p","daynone",info.dm.m+"월분 시간표만 등록되어 있습니다. "+info.dm.m+"월 날짜로 골라 주세요."));
+}
+
 /* ---------------- 일정 PNG로 저장 ----------------
    화면을 그대로 캡처하면 기기·폰트마다 여백이 틀어지므로,
    지금 보고 있는 봉사자의 달력을 캔버스에 직접 그려 1080px 폭 PNG를 만듭니다.
@@ -1247,7 +1398,11 @@ $("pclose").addEventListener("click",()=>{$("pngbox").hidden=true});
 /* ---------------- 인쇄 제목 ---------------- */
 window.addEventListener("beforeprint",()=>{
   let t=tx("title");
-  if(admin&&view==="place"&&place)t=place+" · "+M+"월";
+  if(admin&&view==="day"&&daySel){
+    const i=dayInfo(daySel);
+    t=longLabel(i.dt)+" · "+(i.list.length?i.list.length+"명":"일정 없음");
+  }
+  else if(admin&&view==="place"&&place)t=place+" · "+M+"월";
   else if(current)t=current+" 님 · "+M+"월";
   $("printhead").textContent=t;
 });
@@ -1310,6 +1465,8 @@ function refresh(){
   const name=current;
   if(loading||document.hidden||!$("edit").hidden||!$("info").hidden)return;
   if(admin&&view==="place"){loadAll();return}
+  // 날짜별 보기는 전체 일정을 쓰므로 봉사자 한 명 조회 대신 전체를 다시 읽습니다.
+  if(admin&&view==="day"){loadAll();return}
   if(!name)return;
   loading=true;
   get("getSchedule",{name:name})
