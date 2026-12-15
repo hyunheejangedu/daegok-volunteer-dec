@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>mobile check 360</title>
+<style>html,body{margin:0;padding:0;background:#ddd}iframe{display:block;width:360px;height:820px;border:0;background:#fff}</style>
+</head><body>
+<iframe id="vp" src="./?v=fix23"></iframe>
+<script>
+/* 360px 폭 확인용 임시 페이지 — 확인이 끝나면 지웁니다.
+   admin 모드: 관리자 암호(EDIT_PIN)를 모르므로 verify()가 성공한 뒤 부르는 것과 같은
+   setAdmin(true)를 부르고, 공개 getSchedule API로 받은 실제 5명 시간표를 applyAll로 넣습니다.
+   lookup 모드: 평소처럼 ?name= 링크로 조회합니다. */
+const q = new URLSearchParams(location.search);
+const f = document.getElementById('vp');
+const API = "https://script.google.com/macros/s/AKfycbzpd0ZgstTV2USxgHMI2gCn1d5OAYuZWnu_4A5O4BSpx1CFbVj_foYczi6JyEvVxPnPlg/exec";
+if (q.get('mode') === 'admin') {
+  f.addEventListener('load', async () => {
+    const w = f.contentWindow;
+    w.setAdmin(true);
+    const names = ['이희행', '신영교', '백승모', '김수현', '최경선'];
+    const out = { volunteers: names, schedules: {} };
+    for (const n of names) {
+      try {
+        const t = await fetch(API + '?fn=getSchedule&name=' + encodeURIComponent(n)).then(r => r.text());
+        out.schedules[n] = JSON.parse(t);
+      } catch (e) {}
+    }
+    w.applyAll(out);
+  });
+} else {
+  f.src = './?v=fix23&name=' + encodeURIComponent('최경선');
+}
+</script>
+</body></html>
