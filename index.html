@@ -94,13 +94,15 @@ li.past{opacity:.5}
 .cal .past>*{opacity:.5}
 body.editing [data-day]{cursor:pointer}
 [data-day]:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-#edit,#info,#addbox,#confirm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-#edit>div,#info>div,#addbox>div,#confirm>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:360px;display:grid;gap:10px;box-sizing:border-box;max-height:86vh;overflow:auto}
-#edit label,#addbox label,#auth label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#edit,#info,#addbox,#confirm,#delbox{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+#edit>div,#info>div,#addbox>div,#confirm>div,#delbox>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:360px;display:grid;gap:10px;box-sizing:border-box;max-height:86vh;overflow:auto}
+#edit label,#addbox label,#delbox label,#auth label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 #edit input,#addbox input,#auth input{width:100%;box-sizing:border-box;background:var(--bg)}
-#edit .row,#info .row,#addbox .row,#confirm .row{display:flex;gap:8px}
-#edit .row button,#addbox .row button,#confirm .row button{flex:1;padding:10px 4px}
-#edit button.plain,#info button.plain,#addbox button.plain,#confirm button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
+/* 날짜·봉사자·장소 고르는 칸(select)은 입력칸과 같은 높이·같은 테두리로 맞춥니다. */
+#addbox select,#delbox select{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+#edit .row,#info .row,#addbox .row,#confirm .row,#delbox .row{display:flex;gap:8px}
+#edit .row button,#addbox .row button,#confirm .row button,#delbox .row button{flex:1;padding:10px 4px}
+#edit button.plain,#info button.plain,#addbox button.plain,#confirm button.plain,#delbox button.plain{background:var(--card);color:var(--fg);border-color:var(--line)}
 #info h2{margin-bottom:2px}
 #info .none{display:block;margin:4px 0 8px}
 #ctext{white-space:pre-line;margin:0;color:var(--fg);font-size:14px}
@@ -176,9 +178,9 @@ body.editing #ttl:hover{outline:none;cursor:default}
 /* 이름 사이 세로선 좌우 여백 — 0 1px → 0 4px로 넓혀 이름끼리 답답하지 않게 했습니다.
    360px에서 5명(약 300px)이 한 줄에 그대로 들어가는 값입니다. */
 .sep{color:var(--mute);opacity:.45;font-size:13px;line-height:1;padding:0 4px;pointer-events:none;user-select:none}
-/* -------- 달력 아래 봉사자 관리 버튼 (#volacts) --------
-   관리자 모드 + 봉사자별 보기에서만 보입니다. 장소별 보기·일반 조회 모드·인쇄에서는 나오지 않습니다.
-   상단 이름 목록은 이름만 남겨 여유 있게 두고, 추가·삭제는 달력 아래에서 글자로 분명하게 누릅니다. */
+/* -------- 달력 아래 일정 관리 버튼 (#volacts) --------
+   관리자 모드의 장소별·봉사자별 보기에서만 보입니다. 날짜별 보기·일반 조회 모드·인쇄에서는 나오지 않습니다.
+   상단 이름 목록은 이름만 남겨 여유 있게 두고, 일정 추가·삭제는 달력 아래에서 글자로 분명하게 누릅니다. */
 #volacts{display:flex;gap:8px;margin:16px 0 0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 #volacts button{flex:1 1 0;min-width:0;padding:11px 10px;border-radius:10px;font-size:14.5px;font-weight:700;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 #volacts #addv{background:var(--card);color:var(--accent);border:1.5px solid var(--accent)}
@@ -256,11 +258,19 @@ select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px
 select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #edit select{background:var(--bg)}
 #info .row button{flex:1 1 0;min-width:0;padding:10px 4px;font-size:15px;white-space:nowrap}
-#info .plist{display:grid;gap:6px;margin:4px 0 2px}
+#info .plist,#delbox .plist{display:grid;gap:6px;margin:4px 0 2px}
 #info .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);font-weight:500;padding:11px 13px;text-align:left}
 #info .pick b{font-size:15px}
 #info .pick span{font-variant-numeric:tabular-nums;font-weight:600}
-#info .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
+#info .note,#delbox .note,#addbox .note{color:var(--mute);font-size:13px;line-height:1.45;margin:4px 0 2px;word-break:keep-all}
+/* 일정 삭제 목록의 한 줄 — 날짜(왼쪽 위) · 시간(오른쪽 위) · 봉사자(왼쪽 아래) · 장소(오른쪽 아래) */
+#delbox .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-weight:500;padding:10px 12px;text-align:left}
+#delbox .pick:hover,#delbox .pick:active{border-color:var(--off);background:var(--soft)}
+#delbox .pick .dl{grid-column:1;grid-row:1;min-width:0;font-weight:700;font-size:14.5px;line-height:1.3;color:var(--fg);overflow-wrap:anywhere}
+#delbox .pick .dv{grid-column:2;grid-row:1;justify-self:end;font-weight:700;font-size:13.5px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+#delbox .pick .dtm{grid-column:1;grid-row:2;min-width:0;font-size:12.5px;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
+#delbox .pick .dpl{grid-column:2;grid-row:2;justify-self:end;font-size:12.5px;line-height:1.3;color:var(--mute);word-break:keep-all}
+#delbox #dlist2{max-height:46vh;overflow:auto}
 #ehint{margin:0}
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
@@ -283,7 +293,7 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#auth{display:none!important}
+  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth{display:none!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview,#dayview{margin:0!important;padding:0!important}
@@ -416,10 +426,10 @@ body.editing #placeview{margin-top:12px}
 
 <section id="result" hidden></section>
 
-<!-- 달력 아래 관리 버튼 — 관리자 모드 + 봉사자별 보기에서만 (setView가 표시를 정합니다) -->
-<section id="volacts" hidden aria-label="봉사자 관리">
-  <button type="button" id="addv" title="봉사자를 새로 추가합니다" aria-label="봉사자 추가">+ 봉사자 추가</button>
-  <button type="button" id="delv" title="지금 보고 있는 봉사자 시간표를 시트에서 삭제합니다" aria-label="봉사자 삭제" disabled>봉사자 삭제</button>
+<!-- 달력 아래 관리 버튼 — 관리자 모드의 장소별·봉사자별 보기에서만 (setView가 표시를 정합니다) -->
+<section id="volacts" hidden aria-label="일정 관리">
+  <button type="button" id="addv" title="날짜·봉사자·시간·장소를 넣어 일정을 추가합니다" aria-label="일정 추가">+ 추가</button>
+  <button type="button" id="delv" title="등록된 일정을 골라 삭제합니다" aria-label="일정 삭제">삭제</button>
 </section>
 </main>
 
@@ -440,10 +450,25 @@ body.editing #placeview{margin-top:12px}
 </div></div>
 
 <div id="addbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="abtitle">
-<h2 id="abtitle">봉사자 추가</h2>
-<label>이름<input id="aname" placeholder="예: 홍길동" autocomplete="off"></label>
+<h2 id="abtitle">일정 추가</h2>
+<label>날짜<select id="adate"></select></label>
+<label>봉사자<select id="avol"></select></label>
+<label id="anewwrap" hidden>새 봉사자 이름<input id="anew" placeholder="예: 홍길동" autocomplete="off"></label>
+<label>시간<input id="atime" placeholder="예: 1:40~3:20" autocomplete="off"></label>
+<label>장소<input id="aplace" placeholder="예: 돌봄1" autocomplete="off"></label>
+<p id="ahint" class="note" role="note" hidden></p>
 <p id="amsg2" role="status"></p>
-<div class="row"><button type="button" id="asave">추가</button><button type="button" class="plain" id="acancel2">돌아가기</button></div>
+<div class="row"><button type="button" id="asave">저장</button><button type="button" class="plain" id="acancel2">돌아가기</button></div>
+</div></div>
+
+<div id="delbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="dbtitle">
+<h2 id="dbtitle">일정 삭제</h2>
+<label id="dvolwrap">봉사자<select id="dvol"></select></label>
+<label id="dplwrap" hidden>장소<select id="dpl"></select></label>
+<p id="dnote" class="note"></p>
+<div id="dlist2" class="plist"></div>
+<p id="dmsg" role="status"></p>
+<div class="row"><button type="button" class="plain" id="dcancel">닫기</button></div>
 </div></div>
 
 <div id="pngbox" hidden><div role="dialog" aria-modal="true" aria-labelledby="pbtitle">
@@ -781,8 +806,9 @@ function setView(k){
   $("f").hidden=admin;
   $("chips").hidden=pv||dv;
   $("pchips").hidden=!pv;
-  // 봉사자 추가·삭제는 달력 아래(#volacts)에 있고, 관리자·봉사자별 보기에서만 보입니다.
-  $("volacts").hidden=!(admin&&k==="person");
+  // 일정 추가·삭제는 달력 아래(#volacts)에 있고, 관리자 모드의 장소별·봉사자별 보기에서만 보입니다.
+  // (날짜별 보기는 하루 명단만 보는 화면이라 넣지 않습니다.)
+  $("volacts").hidden=!(admin&&(k==="person"||k==="place"));
   if(pv){
     $("result").hidden=true;$("msg").hidden=true;
     drawPlace();
@@ -848,62 +874,189 @@ function drawChips(){
     };
     box.append(b);
   });
-  $("delv").disabled=!current||volunteers.length<=1;
+  $("delv").disabled=false;  // 장소별·봉사자별 어느 보기에서든 늘 눌러 일정을 지울 수 있습니다.
   seatSeps(box);
 }
 window.addEventListener("resize",()=>{seatSeps($("chips"));seatSeps($("pchips"))});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{seatSeps($("chips"));seatSeps($("pchips"))});
+/* ---------------- 일정 추가·삭제 (달력 아래 [+ 추가]·[삭제]) ----------------
+   관리자 모드의 장소별·봉사자별 보기에서만 나옵니다(날짜별 보기에서는 숨김).
+   [+ 추가]는 날짜·봉사자·시간·장소를 받아 그 칸에 저장하고,
+   [삭제]는 등록된 일정을 날짜·봉사자·시간·장소로 보여 주고 고른 일정을 지웁니다.
+   시트에는 기존과 같은 saveSchedule(이름, 날짜, 시간, 장소)로 쒜니다. */
+function schedDateLabel(day){const dm=dataMonth();return longLabel(new Date(dm.y,dm.m-1,Number(day)))}
+// 날짜 칸 — 그 달의 평일(월~금)만 고를 수 있고, 기본은 오늘(시간표 달 안일 때).
+function fillAddDates(){
+  const s=$("adate"),dm=dataMonth(),last=new Date(dm.y,dm.m,0).getDate();
+  s.replaceChildren();
+  for(let d=1;d<=last;d++){
+    const wd=new Date(dm.y,dm.m-1,d).getDay();
+    if(wd===0||wd===6)continue;
+    const o=el("option",null,longLabel(new Date(dm.y,dm.m-1,d)));o.value=String(d);s.append(o);
+  }
+  const want=String(Number(defaultDay().slice(8,10)));
+  s.value=[].some.call(s.options,o=>o.value===want)?want:(s.options[0]?s.options[0].value:"");
+}
+// 봉사자 칸 — 등록된 봉사자 + ‘새 봉사자 이름 입력’
+function fillAddVols(pref){
+  const s=$("avol");s.replaceChildren();
+  volunteers.forEach(n=>{const o=el("option",null,n);o.value=n;s.append(o)});
+  const o=el("option",null,"＋ 새 봉사자 이름 입력");o.value="__new";s.append(o);
+  s.value=volunteers.indexOf(pref)>=0?pref:(volunteers[0]||"__new");
+}
+// 그 봉사자가 그날 이미 일정을 갖고 있으면 덮어쓰기 안내를 보여 줍니다.
+function addHint(){
+  const h=$("ahint");if(!h)return;
+  const nv=$("avol").value==="__new"?$("anew").value.replace(/\s|님$/g,""):$("avol").value;
+  const d=Number($("adate").value);
+  if(!nv||!d){h.hidden=true;h.textContent="";return}
+  const s=(allSched[nv]||{})[d];
+  if(!s||(!s.t&&!s.p&&!s.hol)){h.hidden=true;h.textContent="";return}
+  h.hidden=false;
+  if(s.hol){h.textContent="‘"+nv+"’ 님은 "+schedDateLabel(d)+"이 휴일로 되어 있습니다. 저장하면 휴일 표시가 지워집니다.";return}
+  h.textContent="‘"+nv+"’ 님은 "+schedDateLabel(d)+"에 이미 "+(s.t||"")+(s.p?" ("+s.p+")":"")+" 일정이 있습니다. 저장하면 그 자리에 바뀝니다.";
+}
 function openAdd(){
-  $("aname").value="";noteMsg("amsg2","",false);$("addbox").hidden=false;$("aname").focus();
+  fillAddDates();
+  fillAddVols(admin&&view==="person"?current:"");
+  $("anewwrap").hidden=$("avol").value!=="__new";
+  $("anew").value="";
+  $("atime").value="";
+  // 장소별 보기에서 열면 지금 보는 장소를 미리 넣어 두고, 봉사자별 보기에서는 비워 둡니다.
+  $("aplace").value=(admin&&view==="place")?place:"";
+  noteMsg("amsg2","",false);
+  addHint();
+  $("addbox").hidden=false;
+  $("atime").focus();
 }
 function doAdd(){
-  const n=$("aname").value.trim();
-  if(!n){noteMsg("amsg2","이름을 입력해 주세요.",false);return}
-  $("asave").disabled=true;noteMsg("amsg2","만드는 중…",true);
-  post("addVolunteer",[n,pin])
+  const mode=$("avol").value;
+  const nv=(mode==="__new")?$("anew").value.replace(/\s|님$/g,"").normalize("NFC"):mode;
+  const d=Number($("adate").value);
+  const t=$("atime").value.replace(/\s/g,"");
+  const pl=t==="휴일"?"":$("aplace").value.trim();
+  if(!nv){noteMsg("amsg2","봉사자를 골라 주세요.",false);return}
+  if(!d){noteMsg("amsg2","날짜를 골라 주세요.",false);return}
+  if(!t){noteMsg("amsg2","시간을 입력해 주세요. (예: 1:40~3:20)",false);return}
+  if(t!=="휴일"&&!/^\d{1,2}:\d{2}~\d{1,2}:\d{2}$/.test(t)){noteMsg("amsg2","시간은 1:40~3:20 처럼 입력해 주세요.",false);return}
+  const isNew=volunteers.indexOf(nv)<0;
+  $("asave").disabled=true;noteMsg("amsg2","저장 중…",true);
+  // 새 이름이면 먼저 그 사람의 시간표 탭을 만들고(addVolunteer) 그 칸에 저장합니다.
+  (isNew?post("addVolunteer",[nv,pin]):Promise.resolve({ok:1}))
+    .then(r=>{
+      if(!r||r.error)throw new Error((r&&r.error)||"봉사자를 새로 만들지 못했습니다.");
+      if(isNew){
+        volunteers=Array.isArray(r.volunteers)?r.volunteers:volunteers;
+        Object.keys(r.schedules||{}).forEach(n=>{allSched[n]=r.schedules[n]});
+      }
+      return post("saveSchedule",[nv,d,t,pl,pin]);
+    })
     .then(r=>{
       $("asave").disabled=false;
-      if(!r||r.error){noteMsg("amsg2",(r&&r.error)||"추가하지 못했습니다.",false);return}
+      if(!r||r.error){noteMsg("amsg2",(r&&r.error)||"저장하지 못했습니다.",false);return}
+      if(r.days){S[nv]=r.days;allSched[nv]=r.days}
       $("addbox").hidden=true;
-      applyAll(r);
-      const wanted=n.replace(/\s|님$/g,"").normalize("NFC");
-      const added=volunteers.includes(wanted)?wanted:volunteers[volunteers.length-1];
-      setView("person");$("name").value=added;
-      try{localStorage.setItem("name",added)}catch(_){}
-      show(added);
-      admSay("‘"+added+"’ 님 시간표를 새로 만들었습니다.",true);
+      admSay("‘"+nv+"’ 님 "+schedDateLabel(d)+(pl?" · "+pl:"")+" 일정을 저장했습니다.",true);
+      afterAdminChange();
     })
-    .catch(()=>{$("asave").disabled=false;noteMsg("amsg2","추가하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
+    .catch(e=>{$("asave").disabled=false;noteMsg("amsg2",(e&&e.message)||"저장하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
 }
-function askDelete(){
-  if(!current)return;
-  $("ctitle").textContent="봉사자 삭제";
-  $("ctext").textContent="‘"+current+"’ 님 시간표 탭을 시트에서 삭제합니다.\n이 작업은 되돌릴 수 없습니다.";
+/* 저장·삭제 뒤 화면 — 지금 보던 보기(장소별/봉사자별)를 그대로 다시 그립니다. */
+function afterAdminChange(){
+  drawChips();
+  if(!admin)return;
+  if(view==="place")drawPlace();
+  else if(view==="day")drawDay();
+  else if(current)show(current);
+}
+
+/* 삭제 창 — 지금 보는 보기의 범위에서 등록된 일정을 골라 지웁니다.
+   장소별 보기면 그 장소의 일정, 봉사자별 보기면 그 봉사자의 일정을 보여 줍니다. */
+let delPick=null;
+function openDelPick(){
+  const byPlace=admin&&view==="place";
+  $("dplwrap").hidden=!byPlace;$("dvolwrap").hidden=byPlace;
+  if(byPlace){
+    const s=$("dpl"),list=placeList();s.replaceChildren();
+    list.forEach(p=>{const o=el("option",null,p);o.value=p;s.append(o)});
+    s.value=list.indexOf(place)>=0?place:(list[0]||"");
+  }else{
+    const s=$("dvol");s.replaceChildren();
+    volunteers.forEach(n=>{const o=el("option",null,n);o.value=n;s.append(o)});
+    s.value=volunteers.indexOf(current)>=0?current:(volunteers[0]||"");
+  }
+  noteMsg("dmsg","",false);
+  drawDelList();
+  $("delbox").hidden=false;
+}
+function delRows(){
+  const rows=[];
+  const byPlace=!$("dplwrap").hidden;
+  const names=byPlace?volunteers:([$("dvol").value].filter(Boolean));
+  const sc=byPlace?$("dpl").value:"";
+  names.forEach(n=>{
+    const days=allSched[n]||{};
+    Object.keys(days).map(Number).sort((a,b)=>a-b).forEach(d=>{
+      const s=days[d];if(!s||s.hol||!(s.t||s.p))return;
+      if(byPlace&&!normPlaces(s.p||"").some(x=>x.place===sc))return;
+      rows.push({name:n,d,t:s.t||"",p:s.p||""});
+    });
+  });
+  return rows;
+}
+function drawDelList(){
+  const body=$("dlist2");body.replaceChildren();
+  const note=$("dnote"),byPlace=!$("dplwrap").hidden,dm=dataMonth(),rows=delRows();
+  const who=byPlace?$("dpl").value:$("dvol").value;
+  note.textContent=!who?"등록된 "+(byPlace?"장소":"봉사자")+"가 없습니다."
+    :rows.length?(byPlace?"‘"+who+"’에 등록된 ":"‘"+who+"’ 님의 ")+dm.m+"월 일정입니다. 지울 일정을 누르면 확인 창이 뜹니다."
+    :"‘"+who+"’에 등록된 "+dm.m+"월 일정이 없습니다.";
+  rows.forEach(x=>{
+    const b=el("button","pick");b.type="button";
+    b.append(el("span","dl",schedDateLabel(x.d)),
+      el("span","dv",x.t),
+      el("span","dtm",x.name),
+      el("span","dpl",x.p?placeLines(x.p).join(" "):""));
+    b.title=x.name+" · "+schedDateLabel(x.d)+" 일정 삭제";
+    b.onclick=()=>askDelPick(x);
+    body.append(b);
+  });
+}
+function askDelPick(x){
+  delPick=x;
+  $("ctitle").textContent="일정 삭제";
+  $("ctext").textContent="‘"+x.name+"’ 님 "+schedDateLabel(x.d)+" "+x.t+(x.p?" ("+x.p+")":"")+" 일정을 지웁니다.\n이 작업은 되돌릴 수 없습니다.";
   $("confirm").hidden=false;$("cok").focus();
 }
 function doDelete(){
-  const gone=current;
+  const x=delPick;
+  if(!x){$("confirm").hidden=true;return}
   $("cok").disabled=true;
-  post("deleteVolunteer",[gone,pin])
+  post("saveSchedule",[x.name,x.d,"","",pin])
     .then(r=>{
       $("cok").disabled=false;
-      if(!r||r.error){$("confirm").hidden=true;admSay((r&&r.error)||"삭제하지 못했습니다.",false);return}
-      $("confirm").hidden=true;
-      delete S[gone];
-      current="";$("name").value="";
-      $("result").replaceChildren();$("result").hidden=true;
-      applyAll(r);
-      admSay("‘"+gone+"’ 님 시간표를 삭제했습니다.",true);
-      if(admin&&view==="place")drawPlace();
+      if(!r||r.error){$("confirm").hidden=true;noteMsg("dmsg",(r&&r.error)||"삭제하지 못했습니다.",false);return}
+      if(r.days){S[x.name]=r.days;allSched[x.name]=r.days}
+      $("confirm").hidden=true;delPick=null;
+      admSay("‘"+x.name+"’ 님 "+schedDateLabel(x.d)+" 일정을 지웠습니다.",true);
+      afterAdminChange();
+      if(!$("delbox").hidden)drawDelList();
     })
-    .catch(()=>{$("cok").disabled=false;$("confirm").hidden=true;admSay("삭제하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
+    .catch(()=>{$("cok").disabled=false;$("confirm").hidden=true;noteMsg("dmsg","삭제하지 못했습니다. 잠시 후 다시 눌러 주세요.",false)});
 }
 $("addv").addEventListener("click",openAdd);
-$("delv").addEventListener("click",askDelete);
+$("delv").addEventListener("click",openDelPick);
 $("homeb").addEventListener("click",goHome);
 $("asave").addEventListener("click",doAdd);
 $("acancel2").addEventListener("click",()=>{$("addbox").hidden=true});
-$("aname").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()});
+$("avol").addEventListener("change",()=>{$("anewwrap").hidden=$("avol").value!=="__new";if($("avol").value==="__new")$("anew").focus();addHint()});
+$("anew").addEventListener("input",addHint);
+$("adate").addEventListener("change",addHint);
+$("anew").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()});
+$("atime").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doAdd()});
+$("dvol").addEventListener("change",drawDelList);
+$("dpl").addEventListener("change",drawDelList);
+$("dcancel").addEventListener("click",()=>{$("delbox").hidden=true});
 $("cok").addEventListener("click",doDelete);
 $("ccancel").addEventListener("click",()=>{$("confirm").hidden=true});
 document.querySelectorAll(".adm-tabs button").forEach(b=>{
