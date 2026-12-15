@@ -220,6 +220,12 @@ body.editing #ttl:hover{outline:none;cursor:default}
 .monthbar{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin:8px 0 0}
 .monthbar .step{flex:0 0 auto;width:32px;height:24px;padding:0;background:var(--bg);color:var(--fg);border-color:var(--line);border-radius:7px;font-size:11.5px;line-height:1;font-weight:700}
 .monthbar .step:disabled{opacity:.35;cursor:default}
+/* 월 선택 바 안의 [범위] — 블럭 선택(범위 선택)을 켜고 끄는 작은 버튼.
+   관리자 모드의 봉사자별·장소별 달력에서만 나오고(monthBar가 admin일 때만 넣습니다),
+   켜져 있으면 초록 바탕으로 바뀝니다. */
+.monthbar .rangetog{flex:0 0 auto;height:24px;padding:0 6px;border-radius:7px;background:var(--card);color:var(--mute);border:1px solid var(--line);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.monthbar .rangetog:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.monthbar .rangetog[aria-pressed="true"],.monthbar .rangetog[aria-pressed="true"]:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .monthbar select{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;font:400 16px/1.2 var(--display);padding:0 2px;height:24px;text-align:center;text-align-last:center;color:var(--fg)}
 .monthbar select:focus-visible{outline:3px solid var(--accent);outline-offset:-2px;border-radius:8px}
 /* 월 선택 바 오른쪽의 [이미지 저장] [인쇄] — 달력 바로 위에서 전체 높이를 늘리지 않도록
@@ -295,6 +301,31 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .cpsrc{color:var(--mute);font-size:12.5px;line-height:1.4;margin:0;word-break:keep-all;overflow-wrap:anywhere}
 /* 날짜별 보기 — 이름·시간·장소 오른쪽에 [복사]를 세로 가운데로 둡니다. */
 body.editing .cal.pcal .cell.live:hover{outline:2px dashed var(--off);outline-offset:-2px}
+
+/* -------- 블럭 선택 (관리자: 한글·엑셀처럼 날짜 칸을 블럭으로 잡아 복사·붙여넣기) --------
+   날짜 칸을 마우스로 끌거나(PC), Shift+클릭, 또는 월 선택 바의 [범위]를 켜고 두 번 탭하면
+   그 사이 칸들이 .bsel(선택)이 되고 처음 누른 칸이 .banchor(굵은 이중 테두리)가 됩니다.
+   복사한 칸은 잠깐 .bcopied(빨간 점선)로 표시합니다. 인쇄에는 나오지 않습니다(@media print). */
+body.editing .cal .cell[data-bday]{cursor:cell}
+body.blockmode .cal .cell[data-bday]{cursor:crosshair}
+.cal .cell.bsel{background:var(--soft);outline:2px solid var(--accent);outline-offset:-2px}
+.cal .cell.bsel.banchor{outline-style:double;outline-width:4px}
+.cal .cell.bcopied{outline:2px dashed var(--off);outline-offset:-2px}
+body.bsdrag .cal .cell{user-select:none;-webkit-user-select:none}
+/* 화면 아래 블럭 도구 바 — 선택한 범위·복사해 둔 블럭과 [복사][붙여넣기][해제]를 보여 줍니다. */
+#blockbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:18;width:min(500px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+/* 블럭 바가 떠 있을 때는 아래 내용이 바 아래로 가려지지 않게 스크롤 여유를 둡니다. */
+body.hasbsel main{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#blockbar .binfo{font-size:12.5px;font-weight:700;color:var(--fg);line-height:1.35;word-break:keep-all}
+#blockbar .bsub{font-size:11.5px;font-weight:500;color:var(--mute);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#blockbar .bbtns{display:flex;gap:6px}
+#blockbar .bbtns button{flex:1 1 auto;min-width:0;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+#blockbar #bclear{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+#blockbar #bclear:hover{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#blockbar button:disabled{opacity:.45;cursor:default}
+#blockbar #bpaste:disabled:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* 블럭 바가 떠 있을 때는 화면 아래 안내(토스트)를 그 위로 올립니다. */
+body.hasbsel #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
    숨기면 흰 박스 바로 아래 '월 선택 바'가 이어지고, 그 위 여백은 장소별 달력(#placeview)과
    같은 값이 되도록 두 곳 모두 12px 하나로 맞춥니다. */
@@ -315,7 +346,9 @@ body.editing #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth{display:none!important}
+  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth,#blockbar{display:none!important}
+  /* 블럭 선택 표시(초록·점선 테두리)도 종이에는 찍지 않습니다. */
+  .cal .cell.bsel,.cal .cell.bsel.banchor,.cal .cell.bcopied{outline:0!important;background:#fff!important}
   .printonly{display:block!important}
   #printhead{font:700 18pt/1.25 var(--display);margin:0 0 2.5mm;padding:0 0 2mm;border-bottom:2px solid #000}
   #result,#placeview,#dayview{margin:0!important;padding:0!important}
@@ -402,6 +435,14 @@ body.editing #placeview{margin-top:12px}
   #info .row button{flex:1 1 auto;padding:10px 6px;font-size:13.5px;letter-spacing:-.02em}
   #info .prow .cbtn{font-size:11.5px;padding:6px 7px}
   body.editing #result .monthbar{margin-top:6px}
+  /* [범위] 버튼과 블럭 도구 바 — 320~360px에서도 월 선택 바가 넘치지 않게 조입니다. */
+  .monthbar .rangetog{height:24px;padding:0 5px;font-size:10px;letter-spacing:-.03em}
+  #blockbar{padding:7px 8px;gap:5px;border-radius:12px}
+  #blockbar .binfo{font-size:12px}
+  #blockbar .bsub{font-size:10.5px}
+  #blockbar .bbtns{gap:5px}
+  #blockbar .bbtns button{padding:8px 4px;font-size:12.5px;letter-spacing:-.02em}
+  body.hasbsel #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
 </style>
@@ -458,6 +499,18 @@ body.editing #placeview{margin-top:12px}
   <button type="button" id="addv" title="날짜·봉사자·시간·장소를 넣어 일정을 추가합니다" aria-label="일정 추가">+ 추가</button>
   <button type="button" id="delv" title="등록된 일정을 골라 삭제합니다" aria-label="일정 삭제">삭제</button>
 </section>
+
+<!-- 블럭 도구 바 — 관리자 모드에서 날짜 칸을 블럭으로 잡았을 때 화면 아래에 뜽니다.
+     [복사]·[붙여넣기]는 Ctrl+C·Ctrl+V와 같은 동작이고 [해제]는 Esc와 같습니다. -->
+<div id="blockbar" role="region" aria-label="블럭 선택" hidden>
+  <div class="binfo" id="binfo"></div>
+  <div class="bsub" id="bsub" role="status" aria-live="polite" hidden></div>
+  <div class="bbtns">
+    <button type="button" id="bcopy" title="선택한 블럭 복사 (Ctrl+C)">복사</button>
+    <button type="button" id="bpaste" title="복사한 블럭 붙여넣기 (Ctrl+V)" disabled>붙여넣기</button>
+    <button type="button" id="bclear" title="블럭 선택 해제 (Esc)">해제</button>
+  </div>
+</div>
 </main>
 
 <div id="edit" hidden><div role="dialog" aria-modal="true" aria-labelledby="etitle">
@@ -647,7 +700,10 @@ function monthBar(dm,redraw,extra){
   prev.disabled=idx<=0;next.disabled=idx>=opts.length-1;
   prev.addEventListener("click",()=>{if(idx>0){sel=opts[idx-1];redraw()}});
   next.addEventListener("click",()=>{if(idx<opts.length-1){sel=opts[idx+1];redraw()}});
-  bar.append(prev,pick,next,calActs());
+  // 관리자 모드에서는 월 선택 바 안에 [범위] 버튼을 함께 둡니다(터치로 블럭 잡기).
+  bar.append(prev,pick,next);
+  if(admin)bar.append(rangeToggle());
+  bar.append(calActs());
   return bar;
 }
 /* ---------------- 장소 표기 ----------------
@@ -672,7 +728,7 @@ function placeLines(p){
 function show(name){
   const mine=S[name], r=$("result"), m=$("msg");current=mine?name:"";
   r.replaceChildren(); r.hidden=!mine; m.hidden=!!mine; syncHome();
-  if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";if(admin)drawChips();return false}
+  if(!mine){m.textContent=name?"‘"+name+"’ 이름의 시간표가 없습니다. 성까지 정확히 입력해 주세요.":"이름을 입력해 주세요.";if(admin)drawChips();paintBlock();return false}
   const dm=dmOf(mine);
   if(!sel)sel={y:dm.y,m:dm.m};
   Y=sel.y;M=sel.m;
@@ -711,6 +767,8 @@ function show(name){
         c.append(el("span","num",d));
         // 12월이 아닌 달에서도 누르면 그 달(viewY-viewM)의 편집 창이 열립니다.
         editable(c,name,d);
+        // 블럭 선택(범위)이 이 칸을 찾을 수 있게 날짜 번호를 붙여 둡니다.
+        c.dataset.bday=String(d);
         if(sd&&(sd.hol||sd.t==="휴일"))c.append(keyed("span","hol","holiday"));
         else if(sd){
           const parts=String(sd.t||"").split("~");
@@ -727,6 +785,7 @@ function show(name){
   }
   r.append(cal);
   if(admin)drawChips();
+  paintBlock();   // 달을 바꾸거나 다시 그리면 블럭 선택 표시를 새 칸에 맞춥니다.
   return true;
 }
 const clean=()=>$("name").value.normalize("NFC").replace(/\s|님$/g,"");
@@ -746,8 +805,15 @@ let target=null;
 const editing=()=>document.body.classList.contains("editing");
 function editable(node,name,d){
   node.dataset.day=d;node.tabIndex=editing()?0:-1;
-  node.addEventListener("click",()=>{if(editing())openEdit(name,d)});
-  node.addEventListener("keydown",e=>{if(e.key==="Enter"&&editing())openEdit(name,d)});
+  node.addEventListener("click",e=>{
+    if(!editing())return;
+    // 블럭을 끌어 선택한 직후의 클릭, Shift+클릭, [범위] 켜짐은 편집 창 대신 블럭 선택이 맡습니다.
+    if(Date.now()<suppressClickUntil)return;
+    if(e.shiftKey||blockMode)return;
+    clearBlock();
+    openEdit(name,d);
+  });
+  node.addEventListener("keydown",e=>{if(e.key==="Enter"&&editing()&&!blockMode)openEdit(name,d)});
 }
 function openDialog(t,title,value,place,opts){
   opts=opts||{};target=t;const sched=t.type==="day"||t.type==="passign";
@@ -941,10 +1007,317 @@ function copyBtn(x,label){
   return b;
 }
 
+/* ---------------- 블럭 선택 · 블럭 복사/붙여넣기 (관리자, 한글·엑셀 방식) ----------------
+   달력에서 마우스로 날짜 칸을 쭉 끌거나(PC), Shift+클릭, 또는 월 선택 바의 [범위]를 켜고
+   두 날짜를 탭하면(모바일) 그 사이 칸들이 블럭으로 선택됩니다.
+   선택한 블럭은 Ctrl+C(맥 Cmd+C)·Ctrl+V(맥 Cmd+V) 또는 화면 아래 바의 [복사]·[붙여넣기]로
+   달력 그리드 기준 상대 위치((dr,dc)) 그대로 다른 주·다른 달(1·2월 포함)에 옮겨 붙입니다.
+   - 복사: 일정이 있는 칸만 버퍼에 담습니다(빈 칸·휴일 칸은 담지 않습니다).
+   - 붙여넣기: 상대 위치 그대로, 달력 범위 밖·휴일 칸은 건너뜁니다(빈 칸은 덮어쓰지 않음).
+   - 봉사자별 보기는 지금 보고 있는 봉사자에게, 장소별 보기는 복사한 배정(이름·시간·장소)을
+     그대로 넣습니다. 보기가 서로 다르면 섞이지 않게 붙여넣기를 막습니다. */
+let blockMode=false;       // [범위] 버튼 — 터치로 두 번 탭해 블럭 잡기
+let blk=null;              // {ym,view,ar,ac,fr,fc,anchorDay,open}
+let copyBlock=null;        // 복사해 둔 블럭
+let blockDrag=null,blockMoved=false,suppressClickUntil=0,copyFlash=null,blockBusyNow=false,blockBusyText="";
+/* 그 달·그 보기의 5열 달력 격자 — 달력 그리기(show/drawPlace)와 똑같은 주 계산을 씁니다. */
+function gridOf(o){
+  o=o||sel;if(!o)return null;
+  const last=new Date(o.y,o.m,0).getDate(),weeks=[];
+  for(let mon=1-(new Date(o.y,o.m-1,1).getDay()+6)%7;mon<=last;mon+=7)if(mon+4>=1)weeks.push(mon);
+  return {y:o.y,m:o.m,last:last,weeks:weeks};
+}
+/* 날짜 번호 → 격자의 줄·칸(월~금 = 0~4) */
+function cellAt(g,d){
+  if(!g)return null;
+  for(let r=0;r<g.weeks.length;r++){const c=d-g.weeks[r];if(c>=0&&c<5)return {r:r,c:c}}
+  return null;
+}
+/* 지금 선택한 블럭의 날짜 칸 목록 — (dr,dc)는 블럭 왼쪽 위 기준 상대 위치 */
+function blockDays(){
+  if(!blk||!sel)return [];
+  if(blk.ym!==curYm()||blk.view!==view)return [];
+  const g=gridOf(sel);if(!g)return [];
+  const r0=Math.min(blk.ar,blk.fr),r1=Math.max(blk.ar,blk.fr),c0=Math.min(blk.ac,blk.fc),c1=Math.max(blk.ac,blk.fc);
+  const days=[];
+  for(let r=r0;r<=r1&&r<g.weeks.length;r++){
+    for(let c=c0;c<=c1;c++){
+      const d=g.weeks[r]+c;
+      if(d>=1&&d<=g.last)days.push({d:d,r:r,c:c,dr:r-r0,dc:c-c0});
+    }
+  }
+  return days;
+}
+function blkMd(d){const p=sel||{m:""};return p.m+"/"+d}
+function blockLabel(cb){
+  if(!cb)return "";
+  const p=ymParts(cb.ym)||{m:""},md=d=>p.m+"/"+d;
+  return cb.days<=1?md(cb.d0):cb.days+"일치("+md(cb.d0)+"~"+md(cb.d1)+")";
+}
+function viewName(v){return v==="place"?"장소별 보기":"봉사자별 보기"}
+/* 블럭 전체를 클립보드에 넣을 글자로 — 탭(	)은 칸, 줄바꿈(\n)은 주. 엑셀·한글에 붙여넣으면 표가 됩니다. */
+function blockText(cb){
+  const rows=[];
+  for(let r=0;r<cb.h;r++){
+    const cols=[];
+    for(let c=0;c<cb.w;c++){
+      const its=cb.items.filter(x=>x.dr===r&&x.dc===c);
+      cols.push(its.map(x=>cb.view==="place"?(x.name+" "+(x.t||"")).trim():slotText({t:x.t,p:x.p})).join(", "));
+    }
+    rows.push(cols.join("\t"));
+  }
+  return rows.map(s=>s.replace(/\t+$/,"")).join("\n");
+}
+/* 블럭 선택 표시를 달력 칸과 화면 아래 바에 반영합니다. */
+function paintBlock(){
+  if(blk&&(blk.ym!==curYm()||blk.view!==view))blk=null;
+  document.querySelectorAll(".cal .cell.bsel,.cal .cell.banchor").forEach(c=>c.classList.remove("bsel","banchor"));
+  const days=blockDays(),cal=admin?(view==="place"?$("pcal"):$("result")):null;
+  if(cal&&days.length){
+    days.forEach(x=>{
+      const c=cal.querySelector('.cell[data-bday="'+x.d+'"]');
+      if(!c)return;
+      c.classList.add("bsel");
+      if(x.d===blk.anchorDay)c.classList.add("banchor");
+    });
+  }
+  document.body.classList.toggle("hasbsel",!!days.length);
+  const bar=$("blockbar");if(!bar)return;
+  const on=admin&&(days.length>0||blockMode);
+  bar.hidden=!on;
+  if(!on)return;
+  const info=$("binfo"),sub=$("bsub");
+  if(days.length){
+    const d0=days[0].d,d1=days[days.length-1].d;
+    info.textContent=(d0===d1?blkMd(d0):blkMd(d0)+" ~ "+blkMd(d1))+" · "+days.length+"일 선택";
+  }else info.textContent="범위 선택 중 — 첫 날짜와 끝 날짜를 탭하세요.";
+  const canCopy=days.length>0&&!blockBusyNow&&(view==="place"?!!place:!!current);
+  const same=!!copyBlock&&copyBlock.view===view;
+  const canPaste=days.length>0&&same&&!blockBusyNow;
+  $("bcopy").disabled=!canCopy;
+  $("bpaste").disabled=!canPaste;
+  $("bclear").disabled=blockBusyNow;
+  $("bcopy").title=canCopy?"선택한 블럭 복사 (Ctrl+C)":"복사할 날짜 칸을 먼저 선택해 주세요";
+  $("bpaste").title=canPaste?"복사한 블럭 붙여넣기 (Ctrl+V)"
+    :(copyBlock&&!same?"복사한 블럭은 "+viewName(copyBlock.view)+"에서 붙여넣을 수 있습니다.":"먼저 블럭을 복사해 주세요 (Ctrl+C)");
+  let s=blockBusyNow?blockBusyText
+    :(copyBlock?"복사한 블럭: "+blockLabel(copyBlock)+(same?"":" — "+viewName(copyBlock.view)+"에서 붙여넣으세요")
+      :"Ctrl+C 복사 · Ctrl+V 붙여넣기 · Esc 해제");
+  sub.textContent=s;sub.hidden=!s;
+}
+/* 처음 누른 칸(1칸)을 기준점으로 — Shift+클릭·[범위] 탭·드래그 시작 */
+function anchorBlock(d){
+  const p=cellAt(gridOf(sel),d);if(!p||!sel)return false;
+  blk={ym:curYm(),view:view,ar:p.r,ac:p.c,fr:p.r,fc:p.c,anchorDay:d,open:true};
+  paintBlock();return true;
+}
+/* 기준점에서 다른 칸까지 — 범위가 됩니다. */
+function extendBlock(d){
+  const p=cellAt(gridOf(sel),d);if(!p||!blk)return false;
+  if(blk.fr===p.r&&blk.fc===p.c){blk.open=false;return true}
+  blk.fr=p.r;blk.fc=p.c;blk.open=false;paintBlock();return true;
+}
+function clearBlock(){blk=null;paintBlock()}
+/* 월 선택 바의 [범위] — 관리자 모드에서만 넣습니다. */
+function rangeToggle(){
+  const b=el("button","rangetog","범위");b.type="button";
+  b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하세요";
+  b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
+  b.setAttribute("aria-pressed",String(blockMode));
+  b.addEventListener("click",()=>setBlockMode(!blockMode));
+  return b;
+}
+function setBlockMode(on){
+  blockMode=!!on;
+  document.body.classList.toggle("blockmode",blockMode);
+  // 봉사자별·장소별 두 달력의 [범위] 버튼이 같이 바뀌도록 모두 찾습니다(숨은 달력 포함).
+  document.querySelectorAll(".rangetog").forEach(b=>{
+    b.setAttribute("aria-pressed",String(blockMode));
+    b.title=blockMode?"범위 선택 끄기":"블럭 선택 — 켜고 첫 날짜와 끝 날짜를 탭하세요";
+    b.setAttribute("aria-label",blockMode?"범위 선택 끄기":"범위 선택 켜기");
+  });
+  paintBlock();
+  if(blockMode)toast("범위 선택: 첫 날짜와 끝 날짜를 탭하세요.",true);
+}
+/* 달력 칸에서의 블럭 선택 — 마우스 드래그 · Shift+클릭 · [범위] 탭 */
+function bindBlockCal(box){
+  if(!box)return;
+  box.addEventListener("pointerdown",e=>{
+    if(!admin||e.button!==0||!e.isPrimary)return;
+    if(e.pointerType&&e.pointerType!=="mouse")return;   // 터치는 탭([범위])으로 고릅니다.
+    const c=e.target.closest&&e.target.closest(".cell[data-bday]");
+    if(!c)return;
+    blockDrag={d:Number(c.dataset.bday)};blockMoved=false;
+    document.body.classList.add("bsdrag");
+  });
+  box.addEventListener("pointerover",e=>{
+    if(!admin||!blockDrag)return;
+    const c=e.target.closest&&e.target.closest(".cell[data-bday]");
+    if(!c)return;
+    const d=Number(c.dataset.bday);
+    if(!blockMoved){
+      if(d===blockDrag.d)return;
+      blockMoved=true;
+      anchorBlock(blockDrag.d);extendBlock(d);
+    }else extendBlock(d);
+  });
+  box.addEventListener("click",e=>{
+    if(!admin)return;
+    const c=e.target.closest&&e.target.closest(".cell[data-bday]");
+    if(!c)return;
+    if(Date.now()<suppressClickUntil)return;   // 드래그 뒤 따라오는 클릭은 무시
+    const d=Number(c.dataset.bday);
+    if(e.shiftKey){
+      if(blk&&blk.ym===curYm()&&blk.view===view)extendBlock(d);
+      else anchorBlock(d);
+      return;
+    }
+    if(blockMode){
+      if(blk&&blk.ym===curYm()&&blk.view===view&&blk.open)extendBlock(d);
+      else anchorBlock(d);
+    }
+  });
+}
+document.addEventListener("pointerup",()=>{
+  if(!blockDrag)return;
+  blockDrag=null;
+  if(blockMoved){suppressClickUntil=Date.now()+500;blockMoved=false}
+  document.body.classList.remove("bsdrag");
+});
+document.addEventListener("pointercancel",()=>{blockDrag=null;blockMoved=false;document.body.classList.remove("bsdrag")});
+/* 복사한 칸을 잠깐 점선으로 표시 */
+function flashCopied(){
+  if(!copyBlock||copyBlock.view!==view||copyBlock.ym!==curYm())return;
+  const cal=view==="place"?$("pcal"):$("result");
+  blockDays().forEach(x=>{const c=cal.querySelector('.cell[data-bday="'+x.d+'"]');if(c)c.classList.add("bcopied")});
+  if(copyFlash)clearTimeout(copyFlash);
+  copyFlash=setTimeout(()=>document.querySelectorAll(".cell.bcopied").forEach(c=>c.classList.remove("bcopied")),1800);
+}
+/* 블럭 복사 — 선택한 칸들 중 일정이 있는 칸만 (dr,dc)와 함께 버퍼에 담습니다. */
+function blockCopyNow(){
+  if(blockBusyNow)return false;
+  const days=blockDays();
+  if(!days.length){toast("복사할 날짜 칸을 먼저 선택해 주세요.");return false}
+  const ym=curYm();
+  const cb={view:view,ym:ym,items:[],days:0,d0:days[0].d,d1:days[days.length-1].d,
+    w:Math.max.apply(null,days.map(x=>x.dc))+1,h:Math.max.apply(null,days.map(x=>x.dr))+1};
+  if(view==="place"){
+    if(!place){toast("먼저 장소를 골라 주세요.");return false}
+    cb.place=place;
+    days.forEach(x=>{
+      peopleAt(place,x.d,ym).forEach(p=>{
+        cb.items.push({dr:x.dr,dc:x.dc,name:p.name,t:p.t||"",p:p.raw||""});
+      });
+    });
+  }else{
+    if(!current){toast("먼저 봉사자를 골라 주세요.");return false}
+    const md=daysIn(current,ym);
+    days.forEach(x=>{
+      const s=md[x.d];
+      // 빈 칸·휴일 칸은 복사하지 않습니다 — 붙여넣을 때 기존 일정을 지우지 않기 위해서입니다.
+      if(!s||s.hol||s.t==="휴일"||(!s.t&&!s.p))return;
+      cb.items.push({dr:x.dr,dc:x.dc,t:s.t||"",p:s.p||""});
+    });
+  }
+  if(!cb.items.length){toast("이 블럭에는 복사할 일정이 없습니다.");return false}
+  const filled={};cb.items.forEach(x=>{filled[x.dr+","+x.dc]=1});
+  cb.days=Object.keys(filled).length;
+  cb.text=blockText(cb);
+  copyBlock=cb;
+  copyToClipboard(cb.text||blockLabel(cb));
+  flashCopied();
+  paintBlock();
+  toast(blockLabel(cb)+" 복사됨",true);
+  return true;
+}
+/* 붙여넣을 칸 계산 — 복사한 (dr,dc) 그대로, 범위 밖·휴일 칸은 건너뜁니다. */
+function blockTargets(){
+  const cb=copyBlock,days=blockDays();
+  if(!cb||!days.length||cb.view!==view||!blk)return null;
+  const g=gridOf(sel);if(!g)return null;
+  const ym=curYm(),r0=Math.min(blk.ar,blk.fr),c0=Math.min(blk.ac,blk.fc),byDay={};
+  let skipped=0;
+  const isHol=d=>{
+    if(view==="place")return isHoliday(d,ym);
+    const s=daysIn(current,ym)[d];return !!s&&(s.hol||s.t==="휴일");
+  };
+  cb.items.forEach(it=>{
+    const r=r0+it.dr,c=c0+it.dc;
+    if(r<0||r>=g.weeks.length){skipped++;return}
+    const d=g.weeks[r]+c;
+    if(d<1||d>g.last||isHol(d)){skipped++;return}
+    (byDay[d]=byDay[d]||[]).push({name:view==="place"?it.name:current,t:it.t,p:it.p});
+  });
+  const list=Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+  return {ym:ym,list:list,byDay:byDay,skipped:skipped};
+}
+/* 블럭 붙여넣기 — 하루씩 차례로 saveSchedule(…, ym)로 저장하고 진행 수를 보여 줍니다. */
+async function blockPasteNow(){
+  if(blockBusyNow)return;
+  if(!copyBlock){toast("먼저 블럭을 복사해 주세요 (Ctrl+C).");return}
+  if(copyBlock.view!==view){toast("복사한 블럭은 "+viewName(copyBlock.view)+"에서 붙여넣어 주세요.");return}
+  if(!blockDays().length){toast("붙여넣을 시작 칸을 먼저 선택해 주세요.");return}
+  if(!pin){toast("관리자 모드에서만 붙여넣을 수 있습니다.");return}
+  const job=blockTargets();
+  if(!job||!job.list.length){toast("붙여넣을 칸이 없습니다. 달력 범위나 휴일 칸을 확인해 주세요.");return}
+  const n=job.list.length;
+  blockBusyNow=true;blockBusyText="붙여넣는 중 (0/"+n+")…";paintBlock();
+  let done=0,fail="";
+  for(let i=0;i<job.list.length;i++){
+    const d=job.list[i];
+    blockBusyText="붙여넣는 중 ("+(i+1)+"/"+n+")…";paintBlock();
+    for(const w of job.byDay[d]){
+      try{
+        const r=await post("saveSchedule",[w.name,d,w.t,w.p,pin,job.ym]);
+        if(!r||r.error){fail=(r&&r.error)||"저장하지 못했습니다.";break}
+        mergeSaved(w.name,r);
+      }catch(_){fail="저장하지 못했습니다. 연결을 확인해 주세요.";break}
+    }
+    if(fail)break;
+    done++;
+  }
+  blockBusyNow=false;blockBusyText="";
+  if(admin&&view==="place")drawPlace();
+  else if(admin&&current)show(current);
+  paintBlock();
+  if(fail){
+    toast((done?done+"일까지 저장하고 ":"")+"붙여넣지 못했습니다: "+fail);
+    return;
+  }
+  toast(n+"일치 붙여넣기 완료"+(job.skipped?" ("+job.skipped+"칸 건너뜀)":""),true);
+}
+$("bcopy").addEventListener("click",blockCopyNow);
+$("bpaste").addEventListener("click",blockPasteNow);
+$("bclear").addEventListener("click",()=>{setBlockMode(false);clearBlock()});
+/* Ctrl+C / Ctrl+V (맥 Cmd) · Escape — 입력칸·대화상자 안에서는 평소 동작을 그대로 둡니다. */
+document.addEventListener("keydown",e=>{
+  if(!admin||e.isComposing)return;
+  const t=e.target,tag=String((t&&t.tagName)||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||(t&&t.isContentEditable))return;
+  if(!["edit","info","addbox","confirm","delbox","auth","pngbox"].every(id=>$(id).hidden))return;
+  const mod=e.ctrlKey||e.metaKey;
+  if(mod&&!e.altKey&&String(e.key).toLowerCase()==="c"){
+    if(!blockDays().length)return;
+    e.preventDefault();blockCopyNow();return;
+  }
+  if(mod&&!e.altKey&&String(e.key).toLowerCase()==="v"){
+    if(!copyBlock)return;
+    e.preventDefault();blockPasteNow();return;
+  }
+  if(e.key==="Escape"){
+    if(blockDays().length){e.preventDefault();clearBlock();return}
+    if(copyBlock){copyBlock=null;paintBlock();toast("복사한 블럭을 지웠습니다.");return}
+    if(blockMode)setBlockMode(false);
+  }
+});
+// 두 달력(#result 봉사자별 · #pcal 장소별)에 블럭 선택을 붙입니다(칸은 다시 그려도 그대로 동작).
+bindBlockCal($("result"));
+bindBlockCal($("pcal"));
+
 function setAdmin(on){
   admin=on;
   document.body.classList.toggle("editing",on);
-  if(!on)pin="";
+  if(!on){pin="";blockMode=false;blk=null;document.body.classList.remove("blockmode","hasbsel")}
   $("mode").setAttribute("aria-pressed",on);
   $("mode").setAttribute("aria-label",on?"관리자 모드 끄기":"관리자 모드 켜기");
   $("admin").hidden=!on;
@@ -953,6 +1326,7 @@ function setAdmin(on){
   // 나갈 때는 예전처럼 봉사자별 보기로 되돌립니다.
   if(on){view="day";admReset();setView("day");loadAll()}
   else{setView("person")}
+  paintBlock();   // 관리자 모드를 끄면 블럭 도구 바도 함께 감춥니다.
 }
 /* 첫 화면으로 — 관리자 모드까지 끄고 일반 조회 상태(빈 입력창)로 되돌립니다.
    상단 [관리자]를 한 번 더 누르거나 제목(‘26 대곡초 봉사자 시간표’)을 누르면 여기로 옵니다.
@@ -972,6 +1346,7 @@ function goHome(){
 function setView(k){
   admClear();
   view=k;
+  blk=null;   // 보기를 바꾸면 다른 달력이므로 블럭 선택은 풀립니다(복사해 둔 블럭은 남습니다).
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
   const pv=admin&&k==="place", dv=admin&&k==="day";
   $("placeview").hidden=!pv;
@@ -996,6 +1371,7 @@ function setView(k){
     if(current)show(current);
     else{$("result").hidden=true}
   }
+  paintBlock();
   syncHome();
 }
 function applyAll(r){
@@ -1382,15 +1758,22 @@ function drawPlace(){
         if(admin){
           c.classList.add("live");
           c.tabIndex=0;
+          c.dataset.bday=String(d);   // 블럭 선택(범위)용
           c.title="누르면 이날 이 장소 일정을 고칩니다";
-          c.addEventListener("click",()=>openDay(d));
-          c.addEventListener("keydown",e=>{if(e.key==="Enter")openDay(d)});
+          c.addEventListener("click",e=>{
+            if(Date.now()<suppressClickUntil)return;
+            if(e.shiftKey||blockMode)return;   // 범위 선택이 맡습니다.
+            clearBlock();
+            openDay(d);
+          });
+          c.addEventListener("keydown",e=>{if(e.key==="Enter"&&!blockMode)openDay(d)});
         }
       }else{
         c.style.background="var(--bg)";
       }      cal.append(c);
     }
   }
+  paintBlock();   // 다시 그린 달력 칸에 블럭 선택 표시를 맞춥니다.
 }
 function isHoliday(d,ym){
   const key=ym||curYm();
@@ -1889,6 +2272,7 @@ setInterval(refresh,20000);
 document.addEventListener("visibilitychange",refresh);
 paint();
 syncPaste();  // 처음에는 복사해 둔 일정이 없으므로 [붙여넣기] 버튼을 비활성으로 둡니다.
+paintBlock(); // 처음에는 블럭 선택이 없으므로 블럭 도구 바를 감춥니다.
 syncHome();  // 첫 화면(빈 화면)이면 제목·검색창을 화면 1/3 지점에 둡니다. (?name= 링크는 바로 아래 lookup()이 풀어 줍니다)
 get("getTexts").then(t=>{texts=t||{};paint();if(current)show(current)}).catch(()=>{});
 function lookup(){
