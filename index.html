@@ -106,6 +106,11 @@ body.editing [data-day]{cursor:pointer}
 #admmsg.ok{color:var(--accent);font-weight:600}
 #emsg.busy,#amsg.busy,#amsg2.busy{color:var(--mute)}
 #msg.busy{color:var(--mute)}
+/* 관리자 암호 입력창은 type="text"에 아래 CSS 마스킹을 걸어 글자를 ••••로 가립니다.
+   type="password"가 부르는 삼성 패스·비밀번호 자동완성 오버레이를 아예 띄우지 않기 위해서입니다.
+   (-webkit-text-security: 크롬·삼성 인터넷·사파리 / text-security: 표준 표기 호환용) */
+#auth input{-webkit-text-security:disc;text-security:disc;letter-spacing:2px}
+input.masked{-webkit-text-security:disc;text-security:disc}
 #auth{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 #auth>div{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:340px;display:grid;gap:10px}
 #auth .row{display:flex;gap:8px}
@@ -400,10 +405,13 @@ body.editing #placeview{margin-top:12px}
 
 <div id="auth" hidden><div role="dialog" aria-modal="true" aria-labelledby="atitle">
 <h2 id="atitle">관리자 암호 확인</h2>
-<!-- 관리자 암호 입력창 — 브라우저의 이전 입력값(봉사자 이름 등) 자동완성 팝업을 막습니다.
-     autocomplete="new-password"(모바일 Chrome·삼성 인터넷에서 폼 히스토리·자동완성을 가장 확실히 끄는 값),
-     고유한 name(검색창 #name과 폼 히스토리 통을 나눔), 자동교정·자동대문자·맞춤법 검사 끔. -->
-<label>암호를 입력하면 관리자 모드로 바뀝니다.<input id="apin" name="admin-pin-entry" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other"></label>
+<!-- 관리자 암호 입력창 — 브라우저의 이전 입력값(봉사자 이름 등) 자동완성 팝업을 3중으로 막습니다.
+     ① 자동 포커스를 부르지 않음: 창이 열려도 포커스가 가지 않아 "입력창과 동시에 뜨는" 팝업이 없습니다.
+     ② script에서 창을 열 때마다 name을 pin_<시각>_<난수>로 새로 붙여 양식 히스토리 매칭을 원천 차단하고,
+        readonly로 두었다가 사용자가 터치(pointerdown/focus)할 때 풀어 포커스만으로 자동완성이 뜨지 않게 합니다.
+     ③ type="text" + CSS -webkit-text-security: disc(글자는 ••••) + autocomplete="off" 등으로
+        type="password"가 부르는 삼성 패스·비밀번호 자동완성 오버레이도 뜨지 않게 합니다. -->
+<label>암호를 입력하면 관리자 모드로 바뀝니다.<input id="apin" class="masked" name="pin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly></label>
 <p id="amsg" role="status"></p>
 <div class="row"><button type="button" id="aok">확인</button><button type="button" class="plain" id="acancel">돌아가기</button></div>
 </div></div>
@@ -1242,8 +1250,28 @@ window.addEventListener("beforeprint",()=>{
 $("mode").addEventListener("click",()=>{
   // 관리자 모드일 때 한 번 더 누르면 바로 해제하고 첫 화면으로 돌아갑니다.
   if(admin){goHome();return}
-  $("apin").value="";$("auth").hidden=false;noteMsg("amsg","",false);$("apin").focus();
+  prepPin();
+  $("auth").hidden=false;noteMsg("amsg","",false);
+  // 자동 포커스(apin.focus())는 일부러 부르지 않습니다 — 삼성 인터넷이 포커스와 동시에
+  // 이전 입력값(백승모·신영교 등)을 드롭다운으로 띄우기 때문입니다. 사용자가 직접 터치하면 포커스됩니다.
 });
+/* 암호 칸 상태를 새로 만듭니다 — 값 비우기 + 매번 다른 name + readonly 걸기 */
+function prepPin(){
+  const f=$("apin");
+  f.value="";
+  // 브라우저 양식 히스토리 매칭을 끊기 위해 열 때마다 다른 name을 씁니다.
+  f.name="pin_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,6);
+  // 포커스만으로 자동완성·자동채우기가 뜨지 않게 readonly로 두고, 직접 터치할 때 풀립니다.
+  f.setAttribute("readonly","");
+  if(document.activeElement===f)f.blur();
+}
+/* 사용자가 직접 터치/포커스하면 readonly 해제 (이후 이 창이 닫힐 때까지 유지) */
+function unlockPin(){const f=$("apin");if(f.hasAttribute("readonly"))f.removeAttribute("readonly")}
+["pointerdown","touchstart","mousedown","focus","click"].forEach(ev=>
+  $("apin").addEventListener(ev,unlockPin,{passive:true}));
+/* -webkit-text-security를 지원하지 않는 브라우저(구형 파이어폭스 등)에서는 글자가 그대로 보이므로,
+   그때만 type="password"로 되돌려 마스킹을 보장합니다. (삼성 인터넷·크롬은 지원하므로 text 유지) */
+if(window.CSS&&CSS.supports&&!CSS.supports("-webkit-text-security","disc"))$("apin").type="password";
 /* (상단 제목은 이제 누를 수 있는 버튼이 아닙니다. 첫 화면 복귀는 헤더의 [홈] 버튼이 맡습니다.) */
 function verify(){
   const entered=$("apin").value;
