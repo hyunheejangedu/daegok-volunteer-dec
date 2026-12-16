@@ -1743,25 +1743,24 @@ function histBtn(kind){
   const b=el("button","histbtn");b.type="button";b.dataset.hist=kind;
   b.innerHTML=HIST_SVG[kind];
   b.addEventListener("click",()=>{if(kind==="undo")histUndo();else histRedo()});
+  histPaint(b);   // 만든 자리에서 바로 disabled·안내 문구를 맞저 둡니다(처음에는 되돌릴 것이 없음).
   return b;
 }
-/* 버튼 상태 — 되돌릴 것·다시 실행할 것이 없거나 저장 중이면 disabled(흐리게). */
-function syncHist(){
-  const btns=document.querySelectorAll(".histbtn");
-  if(!btns.length)return;
-  btns.forEach(b=>{
-    const isUndo=b.dataset.hist==="undo";
-    const h=isUndo?histUndoStack[histUndoStack.length-1]:histRedoStack[histRedoStack.length-1];
-    const off=!!(histBusy||!admin||!h);
-    const name=isUndo?"되돌리기":"다시 실행";
-    b.disabled=off;
-    b.setAttribute("aria-label",name+(h?" — "+h.label:" — 할 작업이 없습니다"));
-    b.setAttribute("aria-disabled",String(off));
-    b.title=histBusy?"시트에 반영하는 중입니다…"
-      :(h?name+" — "+h.label+" ("+(isUndo?"Ctrl+Z":"Ctrl+Y")+")"
-        :name+" — "+(isUndo?"되돌릴":"다시 실행할")+" 작업이 없습니다");
-  });
+/* 버튼 하나의 상태 — 되돌릴 것·다시 실행할 것이 없거나 저장 중이면 disabled(흐리게). */
+function histPaint(b){
+  const isUndo=b.dataset.hist==="undo";
+  const h=isUndo?histUndoStack[histUndoStack.length-1]:histRedoStack[histRedoStack.length-1];
+  const off=!!(histBusy||!admin||!h);
+  const name=isUndo?"되돌리기":"다시 실행";
+  b.disabled=off;
+  b.setAttribute("aria-label",name+(h?" — "+h.label:" — 할 작업이 없습니다"));
+  b.setAttribute("aria-disabled",String(off));
+  b.title=histBusy?"시트에 반영하는 중입니다…"
+    :(h?name+" — "+h.label+" ("+(isUndo?"Ctrl+Z":"Ctrl+Y")+")"
+      :name+" — "+(isUndo?"되돌릴":"다시 실행할")+" 작업이 없습니다");
 }
+/* 모든 화살표 버튼을 지금 기록에 맞춥니다. */
+function syncHist(){document.querySelectorAll(".histbtn").forEach(histPaint)}
 /* Ctrl+Z / Ctrl+Y · Ctrl+Shift+Z (맥 Cmd) — 입력칸·고르기 칸에 커서가 있으면 글자 입력을 방해하지 않습니다. */
 document.addEventListener("keydown",e=>{
   if(!admin||histBusy||e.isComposing)return;
