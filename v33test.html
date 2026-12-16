@@ -3,5 +3,11 @@
 <style>body{margin:0;background:#222;display:flex;gap:16px;padding:16px;font-family:sans-serif}iframe{width:360px;height:740px;border:2px solid #0f0;background:#fff;flex:0 0 auto}#note{color:#fff;font-size:14px;max-width:300px}</style></head>
 <body>
 <iframe id="f" src="./?v=fix33"></iframe>
-<div id="note">360x740 모바일 뷰포트 iframe 검증용</div>
+<div id="note">모바일 뷰포트 iframe 검증용 (w·h·src 쿼리로 조절)</div>
+<script>
+(function(){var q=new URLSearchParams(location.search),f=document.getElementById('f');
+if(q.get('w'))f.style.width=q.get('w')+'px';
+if(q.get('h'))f.style.height=q.get('h')+'px';
+if(q.get('src'))f.src=q.get('src');})();
+</script>
 </body></html>
