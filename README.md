@@ -848,3 +848,21 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - 되돌리기 기록은 **화면을 새로 고치면 사라집니다**(브라우저 메모리에만 둠). 새로고침 뒤에도 되돌리려면 기록을 localStorage에 담아야 합니다.
   - [+ 추가]에서 **새 봉사자 이름**으로 저장한 경우, 되돌리면 그 칸은 비우지만 새로 만들어진 시트 탭은 남습니다(탭 삭제는 되돌리지 않음).
   - 이름 바꾸기(`renameVolunteer`, 시트 탭 이름 변경)는 되돌리기 기록에 넣지 않았습니다.
+
+## 수정 — 장소별 보기 장소 칩 줄을 모바일에서 한 줄로 (2026-12-17 08:10, `?v=fix35`)
+
+- 커밋 `ec9c6f0` main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `4f3d883ee9eaf6d21d536d2ca7b7d5ba` = 로컬 파일과 바이트 동일, 178,470바이트). 주소:
+  - 전체: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix35**
+  - **관리자용: https://hyunheejangedu.github.io/daegok-volunteer-dec/?admin=1&v=fix35**
+- 요구(현희 님): "봉사자 시간표에서 장소별보기를 모바일에서 한 줄에 다 나오도록 두 칸이 되지 않게." → 관리자 `장소별 보기`의 장소 칩 줄(`#pclist`)이 360px 폰에서 두 줄로 꺾이던 것(vec: `1-4`만 다음 줄)을 고침.
+- 원인: `#pclist`(`.chiplist`)가 `flex-wrap:wrap`이라 360px 폰(관리자 박스 안쪽 305px)에서 여섯 곳(돌봄1실·돌봄2실·달빛관2·1-1·1-3·1-4)의 한 줄 필요 폭 310.4px가 5.4px 넘쳐 `1-4`가 둘째 줄로 내려갔습니다.
+- 바꾼 것 (`index.html`만, `Code.gs`·백엔드·시트 그대로)
+  - `@media (max-width:520px)` — `#pclist{flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}`: 장소 칩 줄을 한 줄 고정하고 가로 균등 분배. 장소가 더 늘어 한 줄을 넘치면 줄바꿈 대신 가로로 밀어 볼 수 있게 함(`::-webkit-scrollbar` 숨김).
+  - 같은 블록 — `#pclist .chip{flex:0 0 auto;padding:5px 3px;font-size:13px;white-space:nowrap}`, `#pclist .sep{flex:0 0 auto;padding:0 2px}`: 장소 칩만 조금 조여 여섯 곳이 한 줄에 다 들어오게. 봉사자 칩(`#chiplist`)·탭·다른 화면은 그대로.
+  - `@media (max-width:340px)` — `#pclist .chip{padding:4px 2px;font-size:12.5px}`, `#pclist .sep{padding:0 1px}`: 320px 폰에서도 한 줄.
+- 검증 (실제 배포본 `?v=fix35`, Chrome 1920×945 · 360px는 같은 페이지를 360×760 iframe으로 띄워 재현 · 데이터는 공개 `getSchedule`(조회 전용) 5명 실값 + `setAdmin(true)`로 화면만 구성, **시트 쓰기 없음**)
+  - **전(360px)** — 첫 줄 `돌봄1실 돌봄2실 달빛관2 1-1 1-3`, 둘째 줄 `1-4`(2줄). 스크린샷 `browser/v35_before_mobile360-2026-12-17-080821.png`.
+  - **후(360px, `innerWidth 360`·스크롤바 포함 `clientWidth 345`)** — 여섯 곳 모두 같은 줄(칩 `top 103px`, `|` 110px), 칩 폭 49 / 48.8 / 48.8 / 25.1 / 25.1 / 25.1px, `#pclist` scrollWidth 305 = clientWidth 305(넘침 없음), 각 칩 `scrollWidth==clientWidth`, 문서 가로 넘침 없음(345=345). 스크린샷 **`downloads/volunteer_v35_place_oneline.png`**(365×762).
+  - **320px** — 12.5px 단계 적용, 여섯 곳 한 줄·넘침 0(`#pclist` 265=265, 문서 305=305). **430px** — 한 줄 유지(390=390).
+  - 회귀 확인 — `봉사자별 보기`로 바꾸면 봉사자 칩 5명 그대로 한 줄(320=320), 탭 3개(`날짜별 보기·장소별 보기·봉사자별 보기`) 한 줄 유지, 달력·월 선택 바·`+ 추가`·`삭제`·↩/↪ 는 예전 배치 그대로.
+- ⚠️ 남은 확인 — 관리자 암호(`EDIT_PIN`)는 이번에도 몰라 공개 `getSchedule` 5명 실값 + `setAdmin(true)`로 화면을 구성했습니다(시트 쓰기 없음). 장소 칩을 눌러 장소를 바꾸는 동작은 바뀐 것이 없으나(칩 생성·클릭 코드 그대로), iframe에서 클릭 자체는 시험하지 않았습니다.
