@@ -161,6 +161,7 @@ input.masked{-webkit-text-security:disc;text-security:disc}
   body.admin .monthbar select{font-size:12px}
   body.admin .monthbar .step{width:28px}
   body.admin .cacts button,body.admin .monthbar .rangetog{font-size:8.5px;padding:0 3px}
+  body.admin .cacts .histbtn{width:19px;min-width:19px;padding:0}
 }
 body.editing [data-key]:hover,body.editing [data-rename]:hover{outline:2px dashed var(--off);outline-offset:2px;cursor:pointer}
 body.editing #f [data-key]:hover,body.editing #admin [data-key]:hover,body.editing .monthbar [data-key]:hover{outline:none}
@@ -258,6 +259,13 @@ body.editing #ttl:hover{outline:none;cursor:default}
 .cacts .edittog{background:var(--card);color:var(--accent);border:1.5px solid var(--accent);font-weight:800}
 .cacts .edittog:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 .cacts .edittog[aria-pressed="true"],.cacts .edittog[aria-pressed="true"]:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* v34 — [되돌리기]·[다시 실행] 화살표 버튼(관리자 모드, [인쇄]·[편집] 옆).
+   글자 대신 작은 SVG 화살표만 두어 360px에서도 월 선택 바가 넘치지 않습니다.
+   되돌릴 것/다시 실행할 것이 없으면 흐리게(disabled) 보입니다. */
+.cacts .histbtn{width:24px;min-width:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--accent)}
+.cacts .histbtn svg{display:block;width:14px;height:14px}
+.cacts .histbtn:not(:disabled):hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.cacts .histbtn:disabled{opacity:.3;background:var(--card);color:var(--mute);border-color:var(--line);cursor:default}
 .monthnote{margin:10px 0 0;color:var(--mute);font-size:14px;text-align:center;word-break:keep-all}
 
 /* -------- 관리자: 날짜별 보기 (그날 봉사하는 사람 전체) --------
@@ -463,6 +471,9 @@ body.admin #placeview{margin-top:12px}
      관리자일 때만 오른쪽 [이미지 저장]·[인쇄]·[편집] 글씨를 조금 더 좀혀 월 이름을 온전히 보입니다.
      (일반 조회 화면의 두 버튼 크기는 v27 그대로입니다.) */
   body.admin .cacts button{font-size:9.5px;padding:0 4px}
+  /* 되돌리기·다시 실행은 글자가 없는 아이콘 버튼이라 폭만 조금 줄여 한 줄에 넣습니다. */
+  .cacts .histbtn{width:21px;min-width:21px;padding:0}
+  .cacts .histbtn svg{width:12px;height:12px}
   #blockbar{padding:7px 8px;gap:5px;border-radius:12px}
   #blockbar .binfo{font-size:12px}
   #blockbar .bsub{font-size:10.5px}
@@ -765,7 +776,8 @@ function calActs(){
   save.addEventListener("click",()=>saveCurrent(save));
   box.append(save,mkPrint());
   // 관리자 모드에서만 [인쇄] 바로 오른쪽에 [편집]을 넣습니다(현희 님 요청: “인쇄옆에 편집버튼”).
-  if(admin)box.append(editToggle());
+  // v34 — 그 오른쪽에 한글·엑셀과 같은 ↩ 되돌리기 / ↪ 다시 실행 화살표 버튼을 붙입니다.
+  if(admin){box.append(editToggle(),histBtn("undo"),histBtn("redo"));if(typeof syncHist==="function")syncHist()}
   return box;
 }
 /* [편집] 버튼 — 관리자 모드에 들어와도 처음에는 꺼져 있고, 이 버튼을 눌러야 날짜 칸이 편집됩니다. */
@@ -962,6 +974,9 @@ function openEdit(name,d){
 function call(fn,args,done,pinPos){
   const busy=v=>["esave","edel"].forEach(i=>$(i).disabled=v);
   busy(true);noteMsg("emsg","저장 중…",true);
+  // v34 — 시트에 보내기 직전의 자료를 되돌리기용으로 남깁니다(일정 저장·삭제만).
+  const histBefore=(fn==="saveSchedule")?histSnap():null;
+  const histLabel=String(args[2]==null?"":args[2])?"일정 저장":"일정 삭제";
   const a=args.slice();
   // saveSchedule은 인자가 (이름, 날짜, 시간, 장소, 비밀번호, 연월) 순서라
   // 비밀번호를 중간(pinPos)에 넣습니다. 다른 함수는 예전처럼 맨 뒤에 붙입니다.
@@ -971,6 +986,7 @@ function call(fn,args,done,pinPos){
       busy(false);
       if(!r||r.error){noteMsg("emsg",(r&&r.error)||"저장하지 못했습니다. 다시 조회해 확인해 주세요.",false);return}
       $("edit").hidden=true;done(r);
+      if(histBefore)histPush(histBefore,histSnap(),histLabel);   // v34 되돌리기 기록
     })
     .catch(()=>{busy(false);noteMsg("emsg","저장하지 못했습니다. 다시 조회해 확인해 주세요.",false)});
 }
@@ -1408,16 +1424,17 @@ function applyBatch(r){
 }
 /* 여러 칸을 한 번에 저장합니다 — 칸마다 saveSchedule을 부르던 것을 saveBatch 1회로 바꿉니다.
    블럭 붙여넣기와 채우기 손잡이가 같이 씁니다. */
-async function writeDays(job,label){
+async function writeDays(job,label,histLabel){
   const items=[];
   job.list.forEach(d=>{(job.byDay[d]||[]).forEach(w=>items.push({name:w.name,day:d,time:w.t,place:w.p}))});
   if(!items.length)return {done:0,fail:"",n:0};
   blockBusyNow=true;blockBusyText=label+"…";paintBlock();
+  const histBefore=histSnap();   // v34 — 보내기 직전 자료(붙여넣기·채우기 한 번에 한 기록)
   let fail="",n=0;
   try{
     const r=await post("saveBatch",[items,pin,job.ym]);
     if(!r||r.error){fail=(r&&r.error)||"저장하지 못했습니다."}
-    else{n=job.list.length;applyBatch(r)}
+    else{n=job.list.length;applyBatch(r);histPush(histBefore,histSnap(),histLabel||"일괄 저장")}
   }catch(_){fail="저장하지 못했습니다. 연결을 확인해 주세요."}
   blockBusyNow=false;blockBusyText="";
   return {done:fail?0:n,fail:fail,n:n};
@@ -1430,7 +1447,7 @@ async function blockPasteNow(){
   if(!pin){toast("관리자 모드에서만 붙여넣을 수 있습니다.");return}
   const job=blockTargets();
   if(!job||!job.list.length){toast("붙여넣을 칸이 없습니다. 달력 범위나 휴일 칸을 확인해 주세요.");return}
-  const res=await writeDays(job,"붙여넣는 중");
+  const res=await writeDays(job,"붙여넣는 중","블럭 붙여넣기");
   if(admin&&view==="place")drawPlace();
   else if(admin&&current)show(current);
   paintBlock();
@@ -1537,7 +1554,7 @@ async function endFill(){
   // 채운 영역을 선택 상태로 남깁니다(엑셀처럼).
   blk={ym:curYm(),view:view,ar:f.r0,ac:f.c0,fr:f.er,fc:f.ec,anchorDay:(gridOf(sel).weeks[f.r0]+f.c0),open:false};
   if(!pin){paintBlock();toast("관리자 모드에서만 채울 수 있습니다.");return}
-  const res=await writeDays(plan,"채우는 중");
+  const res=await writeDays(plan,"채우는 중","채우기");
   if(admin&&view==="place")drawPlace();
   else if(admin&&current)show(current);
   paintBlock();
@@ -1575,6 +1592,188 @@ document.addEventListener("keydown",e=>{
 bindBlockCal($("result"));
 bindBlockCal($("pcal"));
 
+/* ---------------- 되돌리기(Undo) · 다시 실행(Redo) — v34 (2026-12-16) ----------------
+   현희 님 요청: “한글이나 엑셀처럼 실행 취소·다시 실행 화살표 버튼을 넣어 줘.”
+   - 관리자 편집(일정 추가·수정·삭제·블럭 붙여넣기·롱프레스 붙여넣기·채우기 손잡이)을
+     시트에 보내기 **직전**의 자료를 스냅샷으로 남기고, 성공하면 그 결과까지 함께 담아 둡니다.
+   - 화살표를 누르면 ‘지금 → 그때’의 칸 차이만 계산해 saveBatch로 시트에 실제 반영하고,
+     화면 자료(allMonths·S·allSched)도 같은 값으로 맞춘 뒤 다시 그립니다(조회화면만 바뀌는 게 아님).
+   - 20초 자동 새로고침이 되돌린 내용을 덮어쓰지 않도록, 되돌리는 동안은 refresh를 잠시 멈추고
+     (histBusy) 끝나면 서버 최신 값을 한 번 다시 읽어(loadAll) 화면과 시트를 맞춥니다.
+   - localStorage 화면 상태(v31)의 일정 자료도 같이 새로 담아 둡니다(sesSaveData). */
+const HIST_MAX=40;                 // 스택에 담아 둘 최대 작업 수
+let histUndoStack=[], histRedoStack=[], histBusy=false;
+/* 지금 화면 자료의 스냅샷 — {이름: {연월: {일: {t,p,hol,n}}}} (0번 메타·빈 칸은 담지 않음) */
+function histSnap(){
+  const out={}, names={};
+  volunteers.forEach(n=>{if(n)names[n]=1});
+  [S,allMonths,allSched].forEach(o=>Object.keys(o||{}).forEach(n=>{if(n)names[n]=1}));
+  const put=(n,ym,days)=>{
+    if(!n||!ym||!days)return;
+    const per=out[n]=out[n]||{}, md=per[ym]=per[ym]||{};
+    Object.keys(days).forEach(k=>{
+      const d=Number(k);
+      if(!(d>=1&&d<=31))return;
+      const s=days[k];if(!s)return;
+      const c={};
+      if(s.t!=null&&String(s.t)!=="")c.t=String(s.t);
+      if(s.p!=null&&String(s.p)!=="")c.p=String(s.p);
+      if(s.hol)c.hol=1;
+      if(s.n!=null&&String(s.n)!=="")c.n=String(s.n);
+      if(c.t||c.p||c.hol)md[d]=c;
+    });
+  };
+  Object.keys(names).forEach(n=>{
+    const mine=allMonths[n]||{};
+    Object.keys(mine).forEach(ym=>put(n,ym,mine[ym]));
+    const base=S[n]||allSched[n];
+    if(base)put(n,baseYmOf(base),base);
+  });
+  return out;
+}
+/* 칸 하나를 비교할 글자 — 시간·장소·휴일이 모두 같으면 같은 칸으로 봅니다. */
+const histCell=c=>c?((c.hol?"휴일":String(c.t||""))+"|"+(c.hol?"":String(c.p||""))):"";
+/* from → to 로 가려면 시트에 써야 할 칸 목록([{name,ym,day,time,place}])을 계산합니다. */
+function histDiff(from,to){
+  const items=[], names={};
+  Object.keys(from||{}).forEach(n=>names[n]=1);
+  Object.keys(to||{}).forEach(n=>names[n]=1);
+  Object.keys(names).forEach(n=>{
+    const yms={};
+    Object.keys((from&&from[n])||{}).forEach(y=>yms[y]=1);
+    Object.keys((to&&to[n])||{}).forEach(y=>yms[y]=1);
+    Object.keys(yms).forEach(ym=>{
+      const a=((from&&from[n])||{})[ym]||{}, b=((to&&to[n])||{})[ym]||{}, days={};
+      Object.keys(a).forEach(d=>days[d]=1);Object.keys(b).forEach(d=>days[d]=1);
+      Object.keys(days).forEach(d=>{
+        const x=a[d], y=b[d];
+        if(!x&&!y)return;
+        if(histCell(x)===histCell(y))return;
+        items.push({name:n,ym:ym,day:Number(d),
+          time:y?(y.hol?"휴일":String(y.t||"")):"",
+          place:(y&&!y.hol)?String(y.p||""):""});
+      });
+    });
+  });
+  return items;
+}
+/* 화면 자료의 한 칸을 목표 값으로 맞춥니다(기본 달이면 S·allSched도 함께). */
+function histSetLocal(n,ym,day,cell){
+  const mine=allMonths[n]=allMonths[n]||{};
+  const md=mine[ym]=mine[ym]||{};
+  if(cell){
+    const c={t:String(cell.t||""),p:String(cell.hol?"":(cell.p||""))};
+    if(cell.hol)c.hol=1;
+    if(cell.n)c.n=String(cell.n);
+    md[day]=c;
+  }else delete md[day];
+  const base=S[n]||allSched[n];
+  if(base&&baseYmOf(base)===ym){S[n]=md;allSched[n]=md}
+}
+/* 되돌리기·다시 실행 본체 — target 스냅샷 상태로 시트와 화면을 함께 옮깁니다. */
+async function histApply(target,label,dir){
+  if(histBusy)return false;
+  if(!admin||!pin){toast("관리자 모드에서만 되돌릴 수 있습니다.");return false}
+  const items=histDiff(histSnap(),target);
+  if(!items.length){toast("바뀐 내용이 없습니다.");return false}
+  histBusy=true;syncHist();
+  const byYm={};
+  items.forEach(it=>{(byYm[it.ym]=byYm[it.ym]||[]).push({name:it.name,day:it.day,time:it.time,place:it.place})});
+  let fail="";
+  const yms=Object.keys(byYm).sort();
+  for(let i=0;i<yms.length;i++){
+    try{
+      const r=await post("saveBatch",[byYm[yms[i]],pin,yms[i]]);
+      if(!r||r.error){fail=(r&&r.error)||"시트에 저장하지 못했습니다.";break}
+      applyBatch(r);                       // 서버가 돌려준 그 달 일정으로 화면 자료도 맞춥니다.
+    }catch(_){fail="시트에 저장하지 못했습니다. 연결을 확인해 주세요.";break}
+  }
+  if(fail){
+    histBusy=false;syncHist();
+    toast((dir<0?"되돌리지":"다시 실행하지")+" 못했습니다: "+fail);
+    return false;
+  }
+  // 서버 표기(괄호·공백)와 한 칸씩 어긋나지 않도록, 바꾼 칸은 목표 값으로 정확히 맞춥니다.
+  items.forEach(it=>{
+    const per=target&&target[it.name], md=per&&per[it.ym];
+    histSetLocal(it.name,it.ym,it.day,md?md[it.day]:null);
+  });
+  sesDataAt=0;sesSaveData();sesSave();      // localStorage 화면 상태의 일정 자료도 함께 갱신
+  allSigCache="";                           // 다음 loadAll이 달력을 다시 그리도록
+  histBusy=false;
+  afterAdminChange();
+  paintBlock();
+  syncHist();
+  toast("‘"+label+"’ 작업을 "+(dir<0?"되돌렸습니다.":"다시 실행했습니다."),true);
+  if(pin)loadAll();                         // 20초 자동 새로고침과 같은 경로로 시트와 한 번 맞춥니다.
+  return true;
+}
+/* 편집 성공 뒤 기록 — before(보내기 직전)와 지금(서버 응답 반영 뒤)을 한 쌍으로 담습니다. */
+function histPush(before,after,label){
+  if(!before||!after)return;
+  if(!histDiff(before,after).length)return;     // 실제로 바뀐 게 없으면 쌓지 않습니다.
+  histUndoStack.push({before:before,after:after,label:label||"편집"});
+  if(histUndoStack.length>HIST_MAX)histUndoStack.shift();
+  histRedoStack=[];                            // 새 편집이 생기면 다시 실행은 비웁니다.
+  syncHist();
+}
+async function histUndo(){
+  if(histBusy||!admin)return false;
+  const h=histUndoStack[histUndoStack.length-1];
+  if(!h){toast("되돌릴 작업이 없습니다.");return false}
+  const ok=await histApply(h.before,h.label,-1);
+  if(ok){histUndoStack.pop();histRedoStack.push(h);syncHist()}
+  return ok;
+}
+async function histRedo(){
+  if(histBusy||!admin)return false;
+  const h=histRedoStack[histRedoStack.length-1];
+  if(!h){toast("다시 실행할 작업이 없습니다.");return false}
+  const ok=await histApply(h.after,h.label,1);
+  if(ok){histRedoStack.pop();histUndoStack.push(h);syncHist()}
+  return ok;
+}
+function histClear(){histUndoStack=[];histRedoStack=[];syncHist()}
+/* 화살표 버튼 두 개(↩ · ↪) — 글꼴 이모지로 바뀌지 않게 SVG로 그립니다. */
+const HIST_SVG={
+  undo:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 4.6 5.4 9.4l4.8 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9.4h8.9a4.6 4.6 0 0 1 0 9.2H9.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.8 4.6l4.8 4.8-4.8 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.4 9.4H9.5a4.6 4.6 0 0 0 0 9.2h4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function histBtn(kind){
+  const b=el("button","histbtn");b.type="button";b.dataset.hist=kind;
+  b.innerHTML=HIST_SVG[kind];
+  b.addEventListener("click",()=>{if(kind==="undo")histUndo();else histRedo()});
+  return b;
+}
+/* 버튼 상태 — 되돌릴 것·다시 실행할 것이 없거나 저장 중이면 disabled(흐리게). */
+function syncHist(){
+  const btns=document.querySelectorAll(".histbtn");
+  if(!btns.length)return;
+  btns.forEach(b=>{
+    const isUndo=b.dataset.hist==="undo";
+    const h=isUndo?histUndoStack[histUndoStack.length-1]:histRedoStack[histRedoStack.length-1];
+    const off=!!(histBusy||!admin||!h);
+    const name=isUndo?"되돌리기":"다시 실행";
+    b.disabled=off;
+    b.setAttribute("aria-label",name+(h?" — "+h.label:" — 할 작업이 없습니다"));
+    b.setAttribute("aria-disabled",String(off));
+    b.title=histBusy?"시트에 반영하는 중입니다…"
+      :(h?name+" — "+h.label+" ("+(isUndo?"Ctrl+Z":"Ctrl+Y")+")"
+        :name+" — "+(isUndo?"되돌릴":"다시 실행할")+" 작업이 없습니다");
+  });
+}
+/* Ctrl+Z / Ctrl+Y · Ctrl+Shift+Z (맥 Cmd) — 입력칸·고르기 칸에 커서가 있으면 글자 입력을 방해하지 않습니다. */
+document.addEventListener("keydown",e=>{
+  if(!admin||histBusy||e.isComposing)return;
+  const t=e.target,tag=String((t&&t.tagName)||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||(t&&t.isContentEditable))return;
+  if(!["edit","info","addbox","confirm","delbox","auth","pngbox"].every(id=>$(id).hidden))return;
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  const k=String(e.key||"").toLowerCase();
+  if(k==="z"&&!e.shiftKey){e.preventDefault();histUndo();return}
+  if(k==="y"||(k==="z"&&e.shiftKey)){e.preventDefault();histRedo()}
+});
+
 function setAdmin(on){
   admin=on;
   document.body.classList.toggle("admin",on);   // 관리자 화면 배치(월 선택 바·여백·[편집] 버튼)
@@ -1587,7 +1786,7 @@ function setAdmin(on){
   // 관리자 모드에 들어오면 늘 '날짜별 보기'부터 엽니다(사용자 요청: 날짜별 → 장소별 → 봉사자별 순).
   // 나갈 때는 예전처럼 봉사자별 보기로 되돌립니다.
   if(on){view="day";admReset();setView("day");loadAll()}
-  else{setView("person")}
+  else{setView("person");histClear()}   // 나갈 때는 되돌리기 기억도 비웁니다(암호가 지워지므로).
   paintBlock();   // 관리자 모드를 끄면 블럭 도구 바도 함께 감춥니다.
 }
 /* [편집] 켜기/끄기 — 관리자 모드 안에서만 의미가 있습니다.
@@ -1818,6 +2017,7 @@ function doAdd(){
   if(t!=="휴일"&&!/^\d{1,2}:\d{2}~\d{1,2}:\d{2}$/.test(t)){noteMsg("amsg2","시간은 1:40~3:20 처럼 입력해 주세요.",false);return}
   const isNew=volunteers.indexOf(nv)<0;
   $("asave").disabled=true;noteMsg("amsg2","저장 중…",true);
+  const histBefore=histSnap();   // v34 — 보내기 직전 자료
   // 새 이름이면 먼저 그 사람의 시간표 탭을 만들고(addVolunteer) 그 칸에 저장합니다.
   (isNew?post("addVolunteer",[nv,pin]):Promise.resolve({ok:1}))
     .then(r=>{
@@ -1832,6 +2032,7 @@ function doAdd(){
       $("asave").disabled=false;
       if(!r||r.error){noteMsg("amsg2",(r&&r.error)||"저장하지 못했습니다.",false);return}
       mergeSaved(nv,r);
+      histPush(histBefore,histSnap(),"일정 추가");   // v34 되돌리기 기록(새 봉사자 탭은 남고 그 칸만 비워집니다)
       $("addbox").hidden=true;
       admSay("‘"+nv+"’ 님 "+schedDateLabel(d)+(pl?" · "+pl:"")+" 일정을 저장했습니다.",true);
       afterAdminChange();
@@ -1914,11 +2115,13 @@ function doDelete(){
   const x=delPick;
   if(!x){$("confirm").hidden=true;return}
   $("cok").disabled=true;
+  const histBefore=histSnap();   // v34 — 보내기 직전 자료
   post("saveSchedule",[x.name,x.d,"","",pin,x.ym||curYm()])
     .then(r=>{
       $("cok").disabled=false;
       if(!r||r.error){$("confirm").hidden=true;noteMsg("dmsg",(r&&r.error)||"삭제하지 못했습니다.",false);return}
       mergeSaved(x.name,r);
+      histPush(histBefore,histSnap(),"일정 삭제");   // v34 되돌리기 기록
       $("confirm").hidden=true;delPick=null;
       admSay("‘"+x.name+"’ 님 "+schedDateLabel(x.d)+" 일정을 지웠습니다.",true);
       afterAdminChange();
@@ -2165,14 +2368,19 @@ function saveAssign(){
   if(!nv){noteMsg("emsg","봉사자를 선택해 주세요.",false);return}
   if(!t){noteMsg("emsg","시간을 입력해 주세요.",false);return}
   assignBusy(true);noteMsg("emsg","저장 중…",true);
+  const histBefore=histSnap();   // v34 — 보내기 직전 자료
   // 봉사자가 바뀌면 기존 봉사자의 그날 칸을 먼저 비우고 새 봉사자 칸에 저장합니다.
+  let cleared=null;
   const first=(ov&&ov!==nv)?post("saveSchedule",[ov,d,"","",pin,ym]):Promise.resolve({ok:1});
   first.then(r=>{
     if(!r||r.error)throw new Error((r&&r.error)||"저장하지 못했습니다.");
+    if(ov&&ov!==nv&&r&&r.days)cleared={name:ov,resp:r};   // 비운 칸도 화면 자료에 바로 반영(되돌리기 기록용)
     return post("saveSchedule",[nv,d,t,pl,pin,ym]);
   }).then(r=>{
     if(!r||r.error)throw new Error((r&&r.error)||"저장하지 못했습니다.");
+    if(cleared)mergeSaved(cleared.name,cleared.resp);
     mergeSaved(nv,r);
+    histPush(histBefore,histSnap(),"일정 수정");   // v34 되돌리기 기록
     admSay("‘"+nv+"’ 님 "+dateLabel(d)+(pl?" · "+pl:"")+" 저장했습니다.",true);
     assignRefresh(d);
   }).catch(e=>{
@@ -2186,9 +2394,11 @@ function deleteAssign(){
   const who=f.ov||$("evol").value,d=f.d,ym=f.ym||curYm();
   if(!who){$("edit").hidden=true;openDay(d);return}
   assignBusy(true);noteMsg("emsg","삭제 중…",true);
+  const histBefore=histSnap();   // v34 — 보내기 직전 자료
   post("saveSchedule",[who,d,"","",pin,ym]).then(r=>{
     if(!r||r.error)throw new Error((r&&r.error)||"삭제하지 못했습니다.");
     mergeSaved(who,r);
+    histPush(histBefore,histSnap(),"일정 삭제");   // v34 되돌리기 기록
     admSay("‘"+who+"’ 님 "+dateLabel(d)+" 일정을 지웠습니다.",true);
     assignRefresh(d);
   }).catch(e=>{
@@ -2597,6 +2807,7 @@ function pullMonth(name,ym,then){
 let loading=false;
 function refresh(){
   const name=current;
+  if(histBusy)return;   // v34 — 되돌리기/다시 실행이 시트에 쓰는 동안은 덮어쓰지 않습니다.
   if(loading||document.hidden||!$("edit").hidden||!$("info").hidden)return;
   if(admin&&view==="place"){loadAll();return}
   // 날짜별 보기는 전체 일정을 쓰므로 봉사자 한 명 조회 대신 전체를 다시 읽습니다.
