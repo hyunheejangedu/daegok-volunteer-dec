@@ -207,6 +207,17 @@ body.editing #ttl:hover{outline:none;cursor:default}
 #volacts #rangetog:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 #volacts #rangetog[aria-pressed="true"],#volacts #rangetog[aria-pressed="true"]:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #volacts #rangetog[hidden]{display:none}
+/* v34 — 좁은 폰(≤400px)에서는 월 선택 바의 [2026년 12월]이 잘리지 않게
+   되돌리기·다시 실행 화살표를 달력 아래 이 관리 준로 옮겨 보입니다(위 왼쪽 화살표는 숨김).
+   400px보다 넓은 화면에서는 월 선택 바에 그대로 두므로 여기서는 숨깁니다. */
+#volacts .histbtn{display:none;flex:0 0 auto;width:40px;min-width:40px;padding:0;background:var(--card);color:var(--accent);border:1.5px solid var(--line)}
+#volacts .histbtn svg{display:block;width:16px;height:16px}
+#volacts .histbtn:not(:disabled):hover{background:var(--soft);border-color:var(--accent)}
+#volacts .histbtn:disabled{opacity:.3;cursor:default}
+@media (max-width:400px){
+  body.admin .cacts .histbtn{display:none}
+  #volacts .histbtn{display:inline-flex}
+}
 #admmsg{font-size:13px;margin:0}
 #admmsg:empty{display:none}
 #placeview{margin-top:4px}
@@ -2132,6 +2143,8 @@ function doDelete(){
 }
 $("addv").addEventListener("click",openAdd);
 $("delv").addEventListener("click",openDelPick);
+// v34 — 좁은 폰에서는 이 관리 줄(#volacts)에 ↩/↪ 를 두고, 월 선택 바에서는 숨깁니다(위 CSS @media 참고).
+$("volacts").append(histBtn("undo"),histBtn("redo"));
 $("homeb").addEventListener("click",goHome);
 $("asave").addEventListener("click",doAdd);
 $("acancel2").addEventListener("click",()=>{$("addbox").hidden=true});
