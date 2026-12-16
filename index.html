@@ -2107,7 +2107,8 @@ function drawDelList(){
 function askDelPick(x){
   delPick=x;x.ym=x.ym||delYm||curYm();
   $("ctitle").textContent="일정 삭제";
-  $("ctext").textContent="‘"+x.name+"’ 님 "+schedDateLabel(x.d)+" "+x.t+(x.p?" ("+x.p+")":"")+" 일정을 지웁니다.\n이 작업은 되돌릴 수 없습니다.";
+  // v34 — 되돌리기가 생겼으므로 "되돌릴 수 없다"는 예전 문구를 실제 동작에 맞게 고쳤습니다.
+  $("ctext").textContent="‘"+x.name+"’ 님 "+schedDateLabel(x.d)+" "+x.t+(x.p?" ("+x.p+")":"")+" 일정을 지웁니다.\n지우면 바로 위 [↩] 버튼으로 되살릴 수 있습니다.";
   $("confirm").hidden=false;focusNoScroll($("cok"));
 }
 function doDelete(){
