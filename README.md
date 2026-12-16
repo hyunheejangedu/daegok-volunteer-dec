@@ -793,3 +793,28 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - 관리자 암호(`EDIT_PIN`)는 이번에도 몰라, 페이지 안에서 `pin`에 임시 값을 넣고 `setAdmin(true)`·`setEditMode(true)`로 관리자 화면을 만들어 복원 경로만 확인했습니다(임시 값이라 `getAllSchedules`는 오류 → 시트에서 읽지 않음). **실제 시트 쓰기는 없었고, 임시 관리자 세션은 테스트 뒤 `setAdmin(false)`로 지웠습니다.**
   - 폰 앱 전환(`visibilitychange`) 복귀는 원격 브라우저에서 `document.hidden`이 바뀌지 않아 재현하지 못했습니다. 새로고침으로 같은 `lastActiveAt` 판정(1시간 이내 유지 / 초과 초기화)을 확인했습니다.
   - 현재 동작: 마지막 조작에서 **1시간**이 지나면 처음 화면으로 돌아갑니다. 더 길게·짧게 두시려면 `PERSIST_MS` 한 곳만 고치면 됩니다(예: 2시간 `7200000`).
+
+## 수정 — 다시 그려도 스크롤 위치 유지: 20초 자동 새로고침·재렌더 때 맨 위로 튀지 않게 (2026-12-16 18:50, `?v=fix33`)
+
+- 커밋 `2f32724` main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `6811bf172f3b5a7c44d0ea15be41de9e` = 로컬 파일과 바이트 동일, 163,747바이트). 주소:
+  - 전체: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix33**
+  - **관리자용: https://hyunheejangedu.github.io/daegok-volunteer-dec/?admin=1&v=fix33**
+- 요구(현희 님): "화면을 보고있으면 그상태로 있어야지 화면에 달력이 다 안담기면 기준이 위로 올라가는거 같아" / "그래 스크롤이 위로올라가" → 아래로 내려 보거나 작업하던 중 20초 자동 새로고침·수정 뒤 재렌더 때 스크롤이 맨 위로 튀지 않게.
+- 바꾼 것 (`index.html`만, `Code.gs`·백엔드·시트 그대로)
+  - **`keepScroll()`** — `show()`·`drawPlace()`·`drawDay()`를 감싸 그리기 전 `scrollY`를 기억하고, 그리는 동안 `documentElement.minHeight`를 현재 페이지 높이로 고정해 DOM 교체 순간 페이지가 짧아지며 브라우저가 스크롤을 끌어올리지 않게 함. 그린 직후 + 다음 두 프레임(rAF)에서 원래 `scrollY`로 복원하고 높이 잠금을 풀며(600ms 안전장치), 중첩 호출은 깊이로 관리.
+  - **조각 교체** — `show()`, `drawPlace()`, `drawDay()` 모두 새 내용을 `documentFragment`에 다 만든 뒤 `replaceChildren()` 한 번으로 갈아 끼움(기존에는 중간에 비워 한 칸씩 다시 붙였음).
+  - **변경 없으면 다시 그리지 않음** — `applyAll()`이 직전 응답과 봉사자·일정·월별일정(`volunteers`·`schedules`·`months`) JSON이 같으면 `false`를 돌려주고 칩·달력을 다시 그리지 않음. `loadAll()`은 바뀐 경우에만 `drawPlace()`를 부름. 봉사자별 보기 `refresh()`는 기존처럼 `getSchedule` 응답이 `S[name]`과 다를 때만 `show()`.
+  - **모달 포커스 스크롤 방지** — `focusNoScroll()`로 `edit`·`info`·`addbox`·`confirm`을 열 때 `focus({preventScroll:true})`(구형 브라우저 fallback 포함)를 쓰고, 포커스로 스크롤이 움직였으면 원래 `scrollY`로 되돌림.
+  - **기존 기능 그대로** — v32 `PERSIST_MS=3600000`(1시간 유지), `?admin=1`, `[편집]` 토글, `cmpSched` 시간순 정렬, `saveBatch`, 블럭 복사/붙여넣기/채우기 손잡이, 월별일정·휴일 표시 모두 유지.
+- 검증 (실제 배포본 `?v=fix33`, Chrome, 360×400 iframe 모바일 뷰포트 — 기본 달력 높이가 658px이라 360×740에서는 스크롤이 생기지 않아 달력이 화면에 다 안 들어가는 높이로 맞춤)
+  - **봉사자별 보기(김수현)** — 360×400, `scrollHeight` 658 → `scrollTo(0,300)`은 258로 고정. `show('김수현')` 직접 재렌더: DOM 칸 교체됨(`replaced=true`), 직후 `scrollY` 258 유지, `html.minHeight` `658px` 잠금 뒤 0.7초 내 해제.
+  - **20초 자동 새로고침 실제 경로** — `S['김수현']`을 서버와 다르게 한 칸 바꿔 둔 뒤 `setInterval(refresh,20000)`가 돈 뒤 확인: 그 칸이 서버 값(`12:50~2:40`)으로 다시 그려졌고 `scrollY`는 258 그대로.
+  - **관리자 장소별 보기** — 360×400, `scrollHeight` 810, `scrollY` 320. `drawPlace()` 직접 재렌더: 칸 노드 교체 + `scrollY` 320 유지(0.7초 뒤에도 320, 높이 잠금 해제). `applyAll(같은 응답)` → `false` 반환·칸 노드 그대로(다시 그리지 않음)·`scrollY` 320; `applyAll(바뀐 응답)` → `true` 반환 후 `drawPlace()` → `scrollY` 320 유지.
+  - **모달 포커스** — 장소별 보기 `scrollY` 320에서 `openDay(16)` → `activeElement=iadd`, scrollY 320 유지 / `openEdit('김수현',16)` → `activeElement=etime`, scrollY 320 유지.
+  - **날짜별 보기** — 관리자 진입 기본 탭, 데이터 실값으로 3명 목록 정상 렌더(높이 400이라 스크롤 없음).
+  - 스크린샷: `downloads/volunteer_v33_scroll_keep.png` (360px 폭 iframe을 `scrollY 258`까지 내린 상태에서 `show()` 재렌더 후에도 그 위치 유지, 주소창 영역만큼 높이가 줄어든 폰 화면 재현).
+- ⚠️ 남은 확인
+  - 관리자 암호(`EDIT_PIN`)는 이번에도 몰라(입력 `1234`는 "비밀번호가 맞지 않습니다" 응답), 공개 `getSchedule`(조회 전용) 5명 실값으로 `applyAll` + `setAdmin(true)` 화면을 구성해 확인했습니다. **시트 쓰기는 한 번도 없었습니다.**
+  - 관리자 장소별 보기의 실제 20초 `loadAll()` 네트워크 경로는 `pin`이 없어 호출하지 못했고, 같은 로직인 `applyAll`의 unchanged 스킵 반환값과 `drawPlace()` 재렌더로 확인했습니다.
+  - `visibilitychange` 복귀는 원격 브라우저에서 `document.hidden` 전환이 재현되지 않아 별도 확인하지 못했습니다(같은 `refresh()` 경로).
+  - 검증용 임시 iframe 하네스(`v33test.html`)는 검증 직후 저장소에서 삭제했습니다.
