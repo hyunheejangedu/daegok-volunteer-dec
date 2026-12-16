@@ -2550,20 +2550,20 @@ try{startName=(new URLSearchParams(location.search).get("name")||"").trim().norm
 // 처음 주소로 그냥 들어오면 예전에 보던 이름을 채우지 않고 빈 칸(예: 홍길동)으로 시작합니다.
 // 봉사자 전용 링크(?name=이름)로 들어온 경우에만 그 이름을 바로 조회합니다.
 if(startName)$("name").value=startName;
-/* ---------------- 화면 상태 유지 (v31, 2026-12-16) ----------------
+/* ---------------- 화면 상태 유지 (v31·v32, 2026-12-16) ----------------
    현희 님 요청: “봉사자 시간표에서 작업을 하다가 나갔다 다시 돌아오면 다시 초기화가 되는데,
    일정 시간 동안 작업이 없어도 화면이 유지되도록 했으면 좋겠어.”
-   → 마지막 활동 시각(lastActiveAt)에서 PERSIST_MS(1분) 안에 돌아오거나 새로고침하면 보던 화면을
+   → 마지막 활동 시각(lastActiveAt)에서 PERSIST_MS(1시간) 안에 돌아오거나 새로고침하면 보던 화면을
      그대로 되살립니다: 관리자 여부(암호 다시 묻지 않음) · 보던 달 · 보기 탭 · 날짜별 보기의 날짜 ·
      장소 · 봉사자 · [편집] 상태 · 스크롤 위치 · 복사해 둔 블럭·일정 하나.
-   1분이 지나면 만료되어 처음 화면으로 돌아가고(관리자용 주소 ?admin=1이면 암호 창),
+   1시간이 지나면 만료되어 처음 화면으로 돌아가고(관리자용 주소 ?admin=1이면 암호 창),
    [홈]이나 관리자 나가기를 누를 때는 그 자리에서 바로 지웁니다.
    - 저장 위치: localStorage(이 브라우저·이 주소). 만료·나가기에서 바로 지웁니다.
    - 관리자 암호는 되살릴 때만 쓰고, 화면·주소에 그대로 드러나지 않도록 base64로 감싸 둡니다.
    - 일정 자료(getAllSchedules 결과)도 함께 담아 두어, 되살릴 때 빈 화면 대신 보던 달력을 곧바로
      그리고 바로 서버에서 최신 값을 다시 읽습니다(20초 자동 새로고침과 같은 경로). */
 const SES_KEY="vt_session_v31", SES_DATA="vt_data_v31";
-const PERSIST_MS=60000;            // ← 유지 시간. 1분(60초). 이 숫자 하나만 고치면 됩니다.
+const PERSIST_MS=3600000;          // ← 유지 시간. 1시간(60분, 2026-12-16 30분→1시간). 이 숫자 하나만 고치면 됩니다.
 let lastActiveAt=Date.now(), sesSaveAt=0, sesDataAt=0, pendingRestore=null;
 const sesEnc=v=>{try{return v?btoa(unescape(encodeURIComponent(v))):""}catch(_){return ""}};
 const sesDec=v=>{try{return v?decodeURIComponent(escape(atob(v))):""}catch(_){return ""}};
@@ -2620,7 +2620,7 @@ function sesExpire(announce){
   pin="";copiedSlot=null;copyBlock=null;blockMode=false;pendingRestore=null;
   lastActiveAt=Date.now();
   goHome();
-  if(announce)toast("1분 동안 조작이 없어 처음 화면으로 돌아왔습니다.");
+  if(announce)toast("1시간 동안 조작이 없어 처음 화면으로 돌아왔습니다.");
   if(urlAdmin)setTimeout(openAuth,80);
 }
 /* 스크롤 위치 — 글이 다 그려진 뒤에 맞칩니다(폰트·달력 높이가 늦게 잡히는 경우 때문). */
@@ -2663,12 +2663,12 @@ function sesRestoreView(s){
   if(s.blockMode&&editMode)setBlockMode(true);
   syncPaste();paintBlock();sesScroll(s.scrollY);
 }
-/* 되살리기 본체 — 1분 이내면 true. ?name= 링크가 있으면 그 링크를 먼저 봅니다. */
+/* 되살리기 본체 — 1시간 이내면 true. ?name= 링크가 있으면 그 링크를 먼저 봅니다. */
 function sesRestore(linkName){
   const s=sesRead();
   if(!s)return false;
   const gap=Date.now()-Number(s.at||0);
-  if(!(gap>=0&&gap<=PERSIST_MS)){sesClear();return false}   // 1분이 지났으면 초기화
+  if(!(gap>=0&&gap<=PERSIST_MS)){sesClear();return false}   // 1시간이 지났으면 초기화
   const isAdmin=!!(s.admin&&s.pin);
   if(!isAdmin&&linkName&&String(s.name||"")!==String(linkName))return false;   // 다른 사람 링크를 눌렀을 때만 그 링크를 먼저 봅니다.
   lastActiveAt=Number(s.at);
@@ -2703,14 +2703,14 @@ function sesRestore(linkName){
   window.addEventListener(ev,sesTouch,{capture:true,passive:true}));
 /* 앱을 떠나거나 닫는 순간의 상태를 남깁니다(폰에서 앱 전환·화면 꺼짐). */
 window.addEventListener("pagehide",()=>{sesSave();sesSaveData()});
-/* 다시 돌아왔을 때 — 1분이 지났으면 초기화, 아니면 보던 화면 그대로 이어서 씁니다. */
+/* 다시 돌아왔을 때 — 1시간이 지났으면 초기화, 아니면 보던 화면 그대로 이어서 씁니다. */
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){sesSave();sesSaveData();return}
   if((admin||current||sel)&&Date.now()-lastActiveAt>PERSIST_MS){sesExpire(true);return}
   sesTouch();
 });
-/* 화면을 켜 둔 채 1분이 지나면 저장본만 만료합니다 — 지금 보고 있는 화면은 지우지 않습니다.
-   (다시 누르면 새 활동으로 다시 저장되므로 그때부터 다시 1분입니다.) */
+/* 화면을 켜 둔 채 1시간이 지나면 저장본만 만료합니다 — 지금 보고 있는 화면은 지우지 않습니다.
+   (다시 누르면 새 활동으로 다시 저장되므로 그때부터 다시 1시간입니다.) */
 setInterval(()=>{
   if(document.hidden)return;
   if(Date.now()-lastActiveAt<=PERSIST_MS)return;
@@ -2719,11 +2719,11 @@ setInterval(()=>{
   sesClear();
 },5000);
 
-/* 화면 상태 유지(v31) — 1분 이내에 돌아왔으면 보던 화면을 그대로 되살립니다.
+/* 화면 상태 유지(v31·v32) — 1시간 이내에 돌아왔으면 보던 화면을 그대로 되살립니다.
    ?name= 링크로 들어온 경우에는 그 봉사자 시간표를 먼저 보여 줍니다. */
 const sesRestored=sesRestore(startName);
 if(startName&&!sesRestored)lookup();
-if(sesRestored)sesTouch();   // 되살린 화면을 새 활동으로 잡아 1분을 다시 셉니다.
+if(sesRestored)sesTouch();   // 되살린 화면을 새 활동으로 잡아 1시간을 다시 셉니다.
 /* ---------------- 관리자용 주소 (?admin=1) ----------------
    현희 님 요청: “관리자용 페이지가 바로 나오는 주소”.
    주소에 admin=1이 있으면 페이지를 열자마자 [관리자 암호 확인] 창을 바로 띄웁니다.
