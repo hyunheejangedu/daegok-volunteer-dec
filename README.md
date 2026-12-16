@@ -821,7 +821,7 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
 
 ## 수정 — 실행 취소(Undo)·다시 실행(Redo) 화살표 버튼 (2026-12-16 20:24, `?v=fix34`)
 
-- 커밋 `d7da493`(+ 보완 `2b77017`·`fef…`·화살표 아이콘·좁은 폰 배치) main 푸시 → Pages 반영 확인. 주소:
+- 커밋 `d7da493` + 보완 `2b77017`(처음 상태 disabled)·`784010a`(삭제 확인 문구)·`056e35c`(화살표 아이콘)·`32609c5`(좁은 폰 배치) main 푸시 → Pages 반영 확인. 주소:
   - 전체: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix34**
   - **관리자용: https://hyunheejangedu.github.io/daegok-volunteer-dec/?admin=1&v=fix34**
 - 요구(현희 님): "한글이나 엑셀처럼 실행 취소·다시 실행 화살표 버튼을 넣어 줘" → 관리자 편집(추가·수정·삭제·블럭 붙여넣기·롱프레스 붙여넣기·채우기 손잡이)을 ↩/↪ 로 되돌리고 다시 실행.
