@@ -470,6 +470,13 @@ body.admin #placeview{margin-top:12px}
   .drow .dp{font-size:12.5px}
   .adm-row{gap:5px}
   .chip{padding:5px 5px;font-size:13.5px}
+  /* v35 — 장소별 보기의 장소 칩 줄: 360px 폰에서도 여섯 곳(돌봄1실·돌봄2실·달빛관2·1-1·1-3·1-4)이
+     두 줄로 꺾이지 않고 한 줄에 다 들어오게 글자·여백을 조금 줄이고 균등하게 펼칩니다.
+     장소가 더 늘어 한 줄을 넘치면 줄바꿈 대신 가로로 밀어 볼 수 있게 둡니다. */
+  #pclist{flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+  #pclist::-webkit-scrollbar{display:none}
+  #pclist .chip{flex:0 0 auto;padding:5px 3px;font-size:13px;white-space:nowrap}
+  #pclist .sep{flex:0 0 auto;padding:0 2px}
   /* 달력 아래 관리 버튼은 한 줄에 낮게 — 달력 위쪽 배치에는 손대지 않습니다. */
   #volacts{gap:6px;margin-top:10px;padding:8px;border-radius:10px}
   #volacts button{padding:9px 6px;font-size:13.5px;border-radius:9px}
@@ -493,6 +500,12 @@ body.admin #placeview{margin-top:12px}
   .bfill{width:16px;height:16px}
   body.hasbsel #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .monthnote{font-size:12px;margin:6px 0 0}
+}
+/* 320px대 아주 좁은 폰에서도 장소 칩 여섯 곳이 한 줄에 들어오도록 한 단계 더 조입니다.
+   (위 @media (max-width:520px) 블록 뒤에 두어야 같은 선택자의 규칙과 순서가 맞습니다.) */
+@media (max-width:340px){
+  #pclist .chip{padding:4px 2px;font-size:12.5px}
+  #pclist .sep{padding:0 1px}
 }
 </style>
 </head><body>
