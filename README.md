@@ -869,7 +869,7 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
 
 ## 수정 — '기타' 칸: 날짜에 시간·장소 없이 쓰는 메모 (2026-12-17 09:20, `?v=fix36`)
 
-- 커밋 `27733bd` main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `f4ddf95c34908a46f386c2f171cd58eb` = 로컬 파일과 바이트 동일, 181,716바이트). 주소:
+- 커밋 `27733bd` main 푸시 → Pages 반영 확인(내려받은 `index.html` md5 `f4ddf95c34908a46f386c2f171cd58eb` = 로컬 파일과 바이트 동일, 188,337바이트). 주소:
   - 전체: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix36**
   - **관리자용: https://hyunheejangedu.github.io/daegok-volunteer-dec/?admin=1&v=fix36**
 - 요구(현희 님): "봉사자시간표에서 날짜에 시간칸에 장소나 시간칸에 입력안해도 내용을 쓰고싶어. 기타칸을 만들어서 쓸수있게해줘"
