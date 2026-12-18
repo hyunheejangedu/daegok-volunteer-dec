@@ -374,6 +374,18 @@ body.hasbsel main{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #blockbar #bclear:hover{background:var(--soft);border-color:var(--accent);color:var(--accent)}
 #blockbar button:disabled{opacity:.45;cursor:default}
 #blockbar #bpaste:disabled:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* v37 — 컨텍스트 메뉴 (PC 오른쪽 버튼 · 모바일 길게 누르기).
+   윈도우 메뉴처럼 복사·잘라내기·붙여넣기·삭제·선택 해제를 고릅니다.
+   PC에서는 마우스 포인터 자리에, 터치(모바일)에서는 화면 바닥(.at-bottom)에 뜹니다. */
+#ctxmenu{position:fixed;z-index:80;min-width:196px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.24);padding:5px;display:flex;flex-direction:column;gap:1px}
+#ctxmenu button{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;background:transparent;border:0;border-radius:6px;padding:9px 11px;font:500 14px/1.3 var(--body);color:var(--fg);text-align:left;cursor:pointer}
+#ctxmenu button:hover:not(:disabled){background:var(--soft)}
+#ctxmenu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#ctxmenu button:disabled{opacity:.4;cursor:default}
+#ctxmenu .kbd{font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
+#ctxmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#ctxmenu.at-bottom{left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom,0px));top:auto;min-width:0;border-radius:14px;padding:7px}
+#ctxmenu.at-bottom button{padding:12px 14px;font-size:15px}
 /* 블럭 바가 떠 있을 때는 화면 아래 안내(토스트)를 그 위로 올립니다. */
 body.hasbsel #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 /* 관리자 모드에서는 '오늘 일정' 박스를 숨깁니다(수정은 달력 칸에서 하므로 화면만 차지합니다).
@@ -396,7 +408,7 @@ body.admin #placeview{margin-top:12px}
   html,body,main,.cal,.cal>div,#printhead{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif!important}
   body{font-size:12pt;line-height:1.2}
   main,.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
-  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth,#blockbar{display:none!important}
+  .head,#mode,#homeb,.cacts,#f,#find,#sub,#flabel,#msg,#admin,#volacts,.monthbar,#pbar,#pnote,.monthnote,.next,h1,.sub,#pngbox,#toast,#result>h2,#edit,#info,#addbox,#confirm,#delbox,#auth,#blockbar,#ctxmenu{display:none!important}
   /* 블럭 선택 표시(초록·점선 테두리)도 종이에는 찍지 않습니다. */
   .cal .cell.bsel,.cal .cell.bsel.banchor,.cal .cell.bcopied,.cal .cell.bfillarea{outline:0!important;background:#fff!important}
   .bfill{display:none!important}
@@ -517,6 +529,11 @@ body.admin #placeview{margin-top:12px}
   body.hasbsel #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .monthnote{font-size:12px;margin:6px 0 0}
 }
+/* v37 — 350~520px 폰에서 짧은 시간(9자 이하)은 한 줄(1:40~5:00)로 두어 날짜 칸 높이·공백을 줄입니다.
+   두 시간 조각(.time)을 inline-block으로 나란히 두어, 한 줄에 들어가면 한 줄, 아니면 자연스럽게 두 줄이 됩니다. */
+@media (min-width:350px) and (max-width:520px){
+  .cal .cell.t1 .time{display:inline-block}
+}
 /* 320px대 아주 좁은 폰에서도 장소 칩 여섯 곳이 한 줄에 들어오도록 한 단계 더 조입니다.
    (위 @media (max-width:520px) 블록 뒤에 두어야 같은 선택자의 규칙과 순서가 맞습니다.) */
 @media (max-width:340px){
@@ -590,6 +607,17 @@ body.admin #placeview{margin-top:12px}
     <button type="button" id="bpaste" title="복사한 블럭 붙여넣기 (Ctrl+V)" disabled>붙여넣기</button>
     <button type="button" id="bclear" title="블럭 선택 해제 (Esc)">해제</button>
   </div>
+</div>
+
+<!-- v37 — 컨텍스트 메뉴: 편집 모드에서 날짜 칸을 오른쪽 버튼(PC) 또는 길게 누르기(모바일).
+     선택한 칸·블럭에 대해 복사·잘라내기·붙여넣기·삭제·선택 해제를 고릅니다. -->
+<div id="ctxmenu" role="menu" aria-label="날짜 칸 메뉴" hidden>
+  <button type="button" role="menuitem" data-act="copy"><span>복사</span><span class="kbd">Ctrl+C</span></button>
+  <button type="button" role="menuitem" data-act="cut"><span>잘라내기</span><span class="kbd">Ctrl+X</span></button>
+  <button type="button" role="menuitem" data-act="paste"><span>붙여넣기</span><span class="kbd">Ctrl+V</span></button>
+  <button type="button" role="menuitem" data-act="delete"><span>삭제</span><span class="kbd">Del</span></button>
+  <hr>
+  <button type="button" role="menuitem" data-act="deselect"><span>선택 해제</span><span class="kbd">Esc</span></button>
 </div>
 </main>
 
@@ -1007,6 +1035,9 @@ function show(name){
           if(sd&&(sd.hol||sd.t==="휴일"))c.append(keyed("span","hol","holiday"));
           else if(sd){
             const ci=cellInfo(sd);
+            // v37 — 짧은 시간(1:40~5:00 처럼 9자 이하)은 좁은 폰에서도 한 줄로 두어 칸 높이를 줄입니다.
+            // (12:50~2:40·8:40~10:40 처럼 10자는 폰 폭에서 두 줄로 나눕니다)
+            if(ci.t&&String(ci.t).length<=9)c.classList.add("t1");
             const parts=String(ci.t||"").split("~");
             if(parts.length===2)c.append(el("span","time",parts[0]),el("span","time","~"+parts[1]));
             else if(ci.t)c.append(el("span","time",ci.t));
@@ -1402,7 +1433,7 @@ function extendBlock(d){
   if(blk.fr===p.r&&blk.fc===p.c){blk.open=false;return true}
   blk.fr=p.r;blk.fc=p.c;blk.open=false;paintBlock();return true;
 }
-function clearBlock(){blk=null;paintBlock()}
+function clearBlock(){blk=null;closeCtxMenu();paintBlock()}
 /* [범위] 선택 버튼의 상태만 맞춥니다 — 버튼은 #volacts에 하나 두고 setEditMode·setBlockMode가 보입니다. */
 function syncRangeTog(){
   document.querySelectorAll(".rangetog").forEach(b=>{
@@ -1436,9 +1467,12 @@ function bindBlockCal(box){
     lpTimer=setTimeout(()=>{
       lpTimer=null;
       if(!lpStart||!admin)return;
-      anchorBlock(lpStart.d);
+      const d0=lpStart.d,lx=lpStart.x,ly=lpStart.y;
+      if(!ensureCtxSelection(d0))return;
       lpFired=true;   // 롱프레스 뒤 따라오는 click은 무시(수정 팝업이 겹치지 않게)
       document.body.classList.remove("bsdrag");
+      // v37 — 길게 누르면 윈도우식 컨텍스트 메뉴(화면 바닥)를 띄웁니다.
+      openCtxMenu(lx,ly,true);
     },450);
     if(e.pointerType&&e.pointerType!=="mouse")return;   // 드래그 블럭 선택은 마우스만
     blockDrag={d:d};blockMoved=false;
@@ -1448,10 +1482,20 @@ function bindBlockCal(box){
     if(!lpStart)return;
     if(Math.abs(e.clientX-lpStart.x)>8||Math.abs(e.clientY-lpStart.y)>8)endLongPress();
   });
-  /* 롱프레스 때 브라우저의 길게 누르기 메뉴(윈도우우 클릭·터치 콜아웃)를 막습니다. */
+  /* v37 — 편집 모드에서 마우스 오른쪽 버튼(PC) · 길게 누르기(모바일) → 윈도우식 컨텍스트 메뉴.
+     브라우저 기본 메뉴(터치 콜아웃 포함)를 막고, 누른 칸이 선택 밖이면 그 칸을 먼저 선택합니다.
+     이미 여러 칸 블럭이 선택돼 있고 그 안의 칸을 누르면 그 블럭 전체에 대해 메뉴가 동작합니다. */
   box.addEventListener("contextmenu",e=>{
     if(!editMode)return;
-    if(e.target.closest&&e.target.closest(".cell[data-bday]"))e.preventDefault();
+    const c=e.target.closest&&e.target.closest(".cell[data-bday]");
+    if(!c)return;
+    e.preventDefault();
+    const d=Number(c.dataset.bday);
+    if(!ensureCtxSelection(d))return;
+    lpFired=true;                       // 메뉴를 연 뒤 따라오는 click이 수정 팝업을 열지 않게
+    suppressClickUntil=Date.now()+400;
+    const coarse=!!(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches);
+    openCtxMenu(e.clientX,e.clientY,coarse);
   });
   box.addEventListener("pointerover",e=>{
     if(!editMode||!blockDrag)return;
@@ -1490,6 +1534,136 @@ document.addEventListener("pointerup",()=>{
   document.body.classList.remove("bsdrag");
 });
 document.addEventListener("pointercancel",()=>{endLongPress();blockDrag=null;blockMoved=false;document.body.classList.remove("bsdrag")});
+
+/* ---------------- v37: 컨텍스트 메뉴 (PC 오른쪽 버튼 · 모바일 길게 누르기) ----------------
+   윈도우 메뉴처럼 복사·잘라내기·붙여넣기·삭제·선택 해제를 고릅니다.
+   - 편집 모드(‘편집 중’)에서만 열립니다. 브라우저 기본 메뉴는 막습니다.
+   - 누른 칸이 이미 선택한 블럭 안이면 그 블럭 전체, 아니면 그 칸 1칸을 선택하고 엽니다.
+   - PC(마우스)는 포인터 자리에, 터치(모바일)는 화면 바닥에 떠서 손가락에 가리지 않습니다.
+   - 바깥 클릭·터치·Esc·스크롤·창 크기 변경 때 닫습니다. */
+let ctxOpen=false;
+/* 누른 칸을 선택 — 이미 그 칸이 선택 블럭 안이면 그대로 둡니다. */
+function ensureCtxSelection(d){
+  if(!admin||!editMode)return false;
+  if(blk&&blk.ym===curYm()&&blk.view===view){
+    const days=blockDays();
+    if(days.some(x=>x.d===d))return true;
+  }
+  return anchorBlock(d);
+}
+/* 메뉴 항목을 누를 수 있는지 — 지금 선택·복사 버퍼 상태에서 계산합니다. */
+function ctxState(){
+  const days=blockDays(),busy=blockBusyNow||histBusy||!!fillDrag;
+  const has=days.length>0&&!busy;
+  const canCopy=has&&(view==="place"?!!place:!!current);
+  return {canCopy:canCopy,canCut:canCopy,canDelete:has,
+    canPaste:has&&!!copyBlock&&copyBlock.view===view,deselect:!busy};
+}
+function syncCtxMenu(){
+  const m=$("ctxmenu");if(!m)return;
+  const st=ctxState();
+  const set=(act,ok,title)=>{
+    const b=m.querySelector('button[data-act="'+act+'"]');if(!b)return;
+    b.disabled=!ok;if(title)b.title=title;
+  };
+  set("copy",st.canCopy,"선택한 블럭 복사 (Ctrl+C)");
+  set("cut",st.canCut,"선택한 블럭 잘라내기 — 복사한 뒤 원래 칸을 비웁니다 (Ctrl+X)");
+  set("paste",st.canPaste,st.canPaste?"복사한 블럭 붙여넣기 (Ctrl+V)"
+    :((copyBlock&&copyBlock.view!==view)?"복사한 블럭은 "+viewName(copyBlock.view)+"에서 붙여넣을 수 있습니다.":"먼저 블럭을 복사하거나 잘라내 주세요 (Ctrl+C·Ctrl+X)"));
+  set("delete",st.canDelete,"선택한 블럭의 일정 지우기 (Del)");
+  set("deselect",st.deselect,"블럭 선택 해제 (Esc)");
+}
+function openCtxMenu(x,y,sheet){
+  const m=$("ctxmenu");if(!m)return;
+  ctxOpen=true;
+  m.classList.toggle("at-bottom",!!sheet);
+  m.hidden=false;
+  syncCtxMenu();
+  if(sheet){m.style.left="";m.style.top="";return}
+  const vw=window.innerWidth||document.documentElement.clientWidth||360;
+  const vh=window.innerHeight||document.documentElement.clientHeight||640;
+  const r=m.getBoundingClientRect();
+  let left=(Number(x)||0)+1,top=(Number(y)||0)+1;
+  if(left+r.width>vw-6)left=Math.max(6,vw-r.width-6);
+  if(top+r.height>vh-6)top=Math.max(6,vh-r.height-6);
+  m.style.left=left+"px";m.style.top=top+"px";
+}
+function closeCtxMenu(){
+  const m=$("ctxmenu");if(!m||!ctxOpen)return;
+  m.hidden=true;m.classList.remove("at-bottom");ctxOpen=false;
+}
+/* 잘라내기 — 선택한 블럭을 복사한 뒤 원래 칸을 비웁니다. saveBatch 1회 · Undo/Redo 기록. */
+async function blockCutNow(){
+  if(blockBusyNow||!editMode)return;
+  if(!pin){toast("관리자 모드에서만 잘라낼 수 있습니다.");return}
+  const days=blockDays();
+  if(!days.length){toast("잘라낼 날짜 칸을 먼저 선택해 주세요.");return}
+  if(!blockCopyNow())return;               // 복사할 일정이 없으면 안내만 하고 끝냅니다.
+  const cb=copyBlock||{},byDay={};
+  days.forEach(x=>{
+    cb.items.filter(it=>it.dr===x.dr&&it.dc===x.dc).forEach(it=>{
+      (byDay[x.d]=byDay[x.d]||[]).push({name:cb.view==="place"?it.name:current,t:"",p:""});
+    });
+  });
+  const list=Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+  if(!list.length)return;
+  const res=await writeDays({ym:curYm(),list:list,byDay:byDay},"잘라내는 중","블럭 잘라내기");
+  if(admin&&view==="place")drawPlace();
+  else if(admin&&current)show(current);
+  paintBlock();
+  if(res.fail){toast((res.done?res.done+"칸까지 잘라내고 ":"")+"잘라내지 못했습니다: "+res.fail);return}
+  toast(res.n+"일치 잘라내기 완료 — [붙여넣기]로 옮길 수 있습니다.",true);
+}
+/* 삭제 — 선택한 칸·블럭의 일정을 비웁니다. saveBatch 1회 · Undo/Redo 기록. */
+async function blockClearNow(){
+  if(blockBusyNow||!editMode)return;
+  if(!pin){toast("관리자 모드에서만 삭제할 수 있습니다.");return}
+  const days=blockDays();
+  if(!days.length){toast("지울 날짜 칸을 먼저 선택해 주세요.");return}
+  const ym=curYm(),byDay={};
+  if(view==="place"){
+    if(!place){toast("먼저 장소를 골라 주세요.");return}
+    days.forEach(x=>{
+      peopleAt(place,x.d,ym).forEach(p=>{(byDay[x.d]=byDay[x.d]||[]).push({name:p.name,t:"",p:""})});
+    });
+  }else{
+    if(!current){toast("먼저 봉사자를 골라 주세요.");return}
+    const md=daysIn(current,ym);
+    days.forEach(x=>{
+      const s=md[x.d];if(!s)return;
+      if(s.hol||s.t==="휴일")return;
+      const ci=cellInfo(s);if(!ci.t&&!ci.place&&!ci.etc)return;
+      (byDay[x.d]=byDay[x.d]||[]).push({name:current,t:"",p:""});
+    });
+  }
+  const list=Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+  if(!list.length){toast("이 블럭에는 지울 일정이 없습니다.");return}
+  const res=await writeDays({ym:ym,list:list,byDay:byDay},"지우는 중","블럭 삭제");
+  if(admin&&view==="place")drawPlace();
+  else if(admin&&current)show(current);
+  paintBlock();
+  if(res.fail){toast((res.done?res.done+"칸까지 지우고 ":"")+"지우지 못했습니다: "+res.fail);return}
+  toast(res.n+"일치 삭제 완료",true);
+}
+$("ctxmenu").addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("button[data-act]");
+  if(!b||b.disabled)return;
+  const act=b.dataset.act;
+  closeCtxMenu();
+  if(act==="copy")blockCopyNow();
+  else if(act==="cut")blockCutNow();
+  else if(act==="paste")blockPasteNow();
+  else if(act==="delete")blockClearNow();
+  else if(act==="deselect"){setBlockMode(false);clearBlock()}
+});
+/* 바깥을 누르면 메뉴를 닫습니다 — 메뉴 안을 누른 것은 통과시킵니다. */
+document.addEventListener("pointerdown",e=>{
+  if(!ctxOpen)return;
+  if(e.target&&e.target.closest&&e.target.closest("#ctxmenu"))return;
+  closeCtxMenu();
+},true);
+window.addEventListener("resize",()=>{if(ctxOpen)closeCtxMenu()});
+window.addEventListener("scroll",()=>{if(ctxOpen)closeCtxMenu()},true);
 /* 복사한 칸을 잠깐 점선으로 표시 */
 function flashCopied(){
   if(!copyBlock||copyBlock.view!==view||copyBlock.ym!==curYm())return;
@@ -1730,11 +1904,21 @@ document.addEventListener("keydown",e=>{
     if(!blockDays().length)return;
     e.preventDefault();blockCopyNow();return;
   }
+  // v37 — Ctrl+X 잘라내기 · Delete/Backspace 삭제 (컨텍스트 메뉴와 같은 동작)
+  if(mod&&!e.altKey&&String(e.key).toLowerCase()==="x"){
+    if(!blockDays().length)return;
+    closeCtxMenu();e.preventDefault();blockCutNow();return;
+  }
+  if(!mod&&!e.altKey&&(e.key==="Delete"||e.key==="Backspace")){
+    if(!blockDays().length)return;
+    closeCtxMenu();e.preventDefault();blockClearNow();return;
+  }
   if(mod&&!e.altKey&&String(e.key).toLowerCase()==="v"){
     if(!copyBlock)return;
     e.preventDefault();blockPasteNow();return;
   }
   if(e.key==="Escape"){
+    if(ctxOpen){e.preventDefault();closeCtxMenu();return}   // v37 — 메뉴만 먼저 닫습니다
     if(fillDrag){e.preventDefault();cancelFill(true);return}
     if(blockDays().length){e.preventDefault();clearBlock();return}
     if(copyBlock){copyBlock=null;paintBlock();toast("복사한 블럭을 지웠습니다.");return}
@@ -1950,7 +2134,7 @@ function setEditMode(on){
   const was=editMode;
   editMode=on;
   document.body.classList.toggle("editing",on);
-  if(!on){blockMode=false;blk=null;document.body.classList.remove("blockmode","hasbsel")}
+  if(!on){blockMode=false;blk=null;closeCtxMenu();document.body.classList.remove("blockmode","hasbsel")}
   // [편집]·[편집 중] 버튼(봉사자별·장소별 두 달력에 하나씩)을 같이 맞춥니다.
   document.querySelectorAll(".edittog").forEach(b=>{
     b.textContent=on?"편집 중":"편집";
@@ -1986,6 +2170,7 @@ function goHome(){
 function setView(k){
   admClear();
   view=k;
+  closeCtxMenu();   // v37 — 보기를 바꾸면 열려 있던 컨텍스트 메뉴를 닫습니다.
   blk=null;   // 보기를 바꾸면 다른 달력이므로 블럭 선택은 풀립니다(복사해 둔 블럭은 남습니다).
   document.querySelectorAll(".adm-tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===k)));
   const pv=admin&&k==="place", dv=admin&&k==="day";
