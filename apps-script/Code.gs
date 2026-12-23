@@ -16,7 +16,7 @@ function doGet(e) {
   if (!fn) {
     return json_({ ok: true, api: "봉사자 시간표 연동 API",
       functions: ["getTexts", "getSchedule", "getAllSchedules", "addVolunteer", "deleteVolunteer",
-        "verifyPin", "saveSchedule", "saveBatch", "saveText", "renameVolunteer"] });
+        "verifyPin", "verifyEditPin", "saveSchedule", "saveBatch", "saveText", "renameVolunteer"] });
   }
   try {
     if (fn === "getSchedule") return json_(getSchedule(p.name || "", p.ym || ""));
@@ -39,6 +39,7 @@ function doPost(e) {
   const args = Array.isArray(body.args) ? body.args : [];
   try {
     if (fn === "verifyPin") return json_(verifyPin(args[0]));
+    if (fn === "verifyEditPin") return json_(verifyEditPin(args[0]));
     if (fn === "saveSchedule") return json_(saveSchedule(args[0], args[1], args[2], args[3], args[4], args[5]));
     if (fn === "saveBatch") return json_(saveBatch(args[0], args[1], args[2]));
     if (fn === "saveText") return json_(saveText(args[0], args[1], args[2]));
@@ -218,7 +219,7 @@ function readAll_(ss) {
 
 // 관리자 모드: 봉사자 전원의 시간표를 한 번에 돌려줍니다.
 function getAllSchedules(pin) {
-  const denied = checkPin(pin);
+  const denied = checkViewPin(pin);
   if (denied) return { error: denied };
   const ss = SpreadsheetApp.openById(SHEET_ID);
   const all = readAll_(ss);
@@ -237,7 +238,7 @@ function cleanName_(name) {
 // 관리자 모드: 봉사자 추가 — 기존 봉사자 탭 하나를 복사해 새 이름의 탭을 만듭니다.
 // 일정 칸은 모두 비우고 '휴일'만 남깁니다. 수식은 값으로 고정해 다른 탭을 따라가지 않게 합니다.
 function addVolunteer(name, pin) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
   const checked = cleanName_(name);
   if (checked.error) return { error: checked.error };
@@ -296,7 +297,7 @@ function addVolunteer(name, pin) {
 
 // 관리자 모드: 봉사자 삭제 — 이름과 같은 탭을 지웁니다. (탭이 하나뿐이면 삭제 불가)
 function deleteVolunteer(name, pin) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
   const checked = cleanName_(name);
   const wanted = checked.error ? sheetKey_(name) : checked.name;
@@ -321,11 +322,12 @@ function deleteVolunteer(name, pin) {
 /* ---------------- 원본과 같은 저장 ---------------- */
 
 // 화면에서 수정한 일정을 시트에 저장합니다.
-// 비밀번호는 프로젝트 설정 > 스크립트 속성의 EDIT_PIN 값입니다.
+// 편집 비밀번호는 프로젝트 설정 > 스크립트 속성의 ADMIN_EDIT_PIN 값입니다.
+// (열람용 공유 암호 EDIT_PIN 으로는 쓰기 API가 한 건도 통과하지 못합니다.)
 //   ym(연월)이 없거나 그 사람 탭이 담고 있는 달(12월)이면 기존처럼 그 탭의 칸에 씁니다.
 //   ym이 2027-01 등 다른 달이면 `월별일정` 탭에 한 줄로 저장합니다.
 function saveSchedule(name, day, time, place, pin, ym) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
 
   time = String(time).replace(/\s/g, "");
@@ -409,7 +411,7 @@ function saveMonth_(ss, name, ym, day, time, place) {
    돌려주는 값: { ok:1, ym, schedules:{이름:그 달 일정}, months:{연월:{이름:일정}} }
    → 화면은 이 값으로 바로 다시 그려서 따로 읽지 않습니다. */
 function saveBatch(items, pin, ym) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
   if (!Array.isArray(items) || !items.length) return { error: "저장할 일정이 없습니다." };
 
@@ -549,20 +551,43 @@ function detachLinks(sheet, row, col) {
   });
 }
 
-// 수정 모드를 켜기 전에 암호가 맞는지 먼저 확인합니다.
+/* ---------------- 암호 두 가지 (2026-12-23 분리) ----------------
+   · 열람(관리자 로그인) 암호 — 스크립트 속성 EDIT_PIN (기존 공유 암호).
+     verifyPin · getAllSchedules 같은 읽기만 통과합니다. 쓰기 API는 절대 통과하지 않습니다.
+   · 편집 전용 암호 — 스크립트 속성 ADMIN_EDIT_PIN.
+     verifyEditPin 으로 확인하고, 시트를 바꾸는 모든 쓰기 API가 이 값으로만 통과합니다.
+   실패 횟수 잠금은 열람("fails")·편집("fails_edit")을 따로 셉니다. */
+
+// 관리자 로그인(열람) — EDIT_PIN 확인.
 function verifyPin(pin) {
-  const denied = checkPin(pin);
+  const denied = checkViewPin(pin);
   return denied ? { error: denied } : { ok: 1 };
 }
 
-function checkPin(pin) {
-  const saved = PropertiesService.getScriptProperties().getProperty("EDIT_PIN");
-  if (!saved) return "수정 비밀번호가 아직 설정되지 않았습니다.";
+// 편집 모드 들어가기 전 편집 전용 암호 확인 — ADMIN_EDIT_PIN 확인.
+function verifyEditPin(pin) {
+  const denied = checkEditPin(pin);
+  return denied ? { error: denied } : { ok: 1 };
+}
+
+// 열람(관리자 로그인) 암호 확인.
+function checkViewPin(pin) {
+  return checkPin_(pin, "EDIT_PIN", "fails");
+}
+
+// 편집 전용 암호 확인 — 시트를 바꾸는 모든 쓰기 API가 이것만 씁니다.
+function checkEditPin(pin) {
+  return checkPin_(pin, "ADMIN_EDIT_PIN", "fails_edit");
+}
+
+function checkPin_(pin, propName, failKey) {
+  const saved = PropertiesService.getScriptProperties().getProperty(propName);
+  if (!saved) return "비밀번호가 아직 설정되지 않았습니다.";
   const cache = CacheService.getScriptCache();
-  const fails = Number(cache.get("fails") || 0);
+  const fails = Number(cache.get(failKey) || 0);
   if (fails >= 10) return "비밀번호를 여러 번 틀렸습니다. 10분 뒤에 다시 해 주세요.";
   if (String(pin) !== saved.trim()) {
-    cache.put("fails", String(fails + 1), 600);
+    cache.put(failKey, String(fails + 1), 600);
     return "비밀번호가 맞지 않습니다.";
   }
   return null;
@@ -577,7 +602,7 @@ function getTexts() {
 }
 
 function saveText(key, value, pin) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
   if (!/^[a-z0-9]{1,12}$/.test(key)) return { error: "수정할 수 없는 항목입니다." };
   const props = PropertiesService.getScriptProperties();
@@ -589,7 +614,7 @@ function saveText(key, value, pin) {
 
 // 이름을 바꾸면 시트의 탭 이름과 첫 줄 제목이 함께 바뀝니다.
 function renameVolunteer(oldName, newName, pin) {
-  const denied = checkPin(pin);
+  const denied = checkEditPin(pin);
   if (denied) return { error: denied };
   const next = String(newName).replace(/\s/g, "").normalize("NFC").slice(0, 20);
   if (!next || /[\[\]*?:/\\']/.test(next)) return { error: "사용할 수 없는 이름입니다." };
