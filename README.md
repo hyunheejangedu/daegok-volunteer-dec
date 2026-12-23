@@ -940,3 +940,32 @@ GitHub Pages 정적 페이지로 옮긴 것입니다. 디자인·문구·달력/
   - 원격 브라우저에 **마우스 오른쪽 버튼 클릭** 입력이 없어 실제 우클릭 대신 같은 `contextmenu` 이벤트(Shift+F10)로 검증했습니다. PC 포인터 위치 모드도 같은 핸들러에서 확인됐고, 터치 롱프레스(450ms)는 누른 채 기다리기 입력이 없어 실제 터치로는 재현하지 못했습니다 — 롱프레스 타이머가 호출하는 `ensureCtxSelection`+`openCtxMenu(화면 바닥 시트)`도 같은 함수이며 `.at-bottom` 스타일은 코드로 넣어 두었습니다. 폰에서 처음 길게 누르실 때 확인됩니다.
   - 터치에서 메뉴 바깥을 누르는 닫힘(pointerdown 캡처)은 코드로 넣어 두었고, Esc·메뉴 선택에 의한 닫힘만 실측 확인했습니다.
   - 모바일 360px 폭에서 짧은 시간 한 줄 규칙은 350px 이상에만 적용했습니다(320px대는 기존대로 두 줄). 360px에서 `12:50~2:40`처럼 10자 시간은 두 줄, 9자 이하만 한 줄.
+
+## 수정 — 관리자 열람 암호와 편집 전용 암호 분리 (2026-12-23 17:30, `?v=fix38`)
+
+- 주소:
+  - 일반: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?v=fix38**
+  - 관리자용: **https://hyunheejangedu.github.io/daegok-volunteer-dec/?admin=1&v=fix38**
+- 배포: 같은 GitHub Pages 레포(`hyunheejangedu/daegok-volunteer-dec`) · 백엔드는 같은 배포 ID `AKfycbz…VxPnPlg`, `/exec` 주소 그대로 **버전 6**으로 업데이트(`배포 → 배포 관리 → 수정 → 새 버전 → 배포`).
+- 요구(현희 님): "봉사자 시간표 앱에서 관리자 모드에서 편집을 누르면 누구든지 수정할 수 있게 되어 있는데, 편집도 누르면 암호를 치도록 설정할 수 있나? 지금 현재는 관리자 모드에 들어가는 암호를 다른 관리자들하고 공유한 상태야. 하지만 편집은 나만 할 수 있게 설정하고 싶은 거야."
+- **암호 두 개로 분리** (값은 스크립트 속성에만 있고 소스·README에는 적지 않습니다)
+  - **열람(관리자 로그인) 암호** = 스크립트 속성 `EDIT_PIN` (기존 공유 암호 그대로). `verifyPin` · `getAllSchedules` 같은 **읽기만** 통과합니다. 쓰기 API는 절대 통과하지 못합니다.
+  - **편집 전용 암호** = 스크립트 속성 `ADMIN_EDIT_PIN` (새로 추가, 요청받은 4자리). `verifyEditPin`으로 확인하고, 시트를 바꾸는 **모든 쓰기 API**(`saveSchedule` · `saveBatch` · `saveText` · `renameVolunteer` · `addVolunteer` · `deleteVolunteer`)가 이 값으로만 통과합니다.
+  - 실패 잠금은 열람 `fails`·편집 `fails_edit`를 따로 세고(10회 → 10분), **맞으면 그 카운터를 지워** 앞선 오타가 잠금으로 남지 않게 했습니다.
+- 백엔드 `apps-script/Code.gs` (커밋 `006f047` → `165b8e0`): `verifyEditPin` 엔드포인트 추가, `checkPin` → `checkViewPin`/`checkEditPin`(+공통 `checkPin_`)로 분리, `doGet` 함수 목록에 `verifyEditPin` 추가.
+- 프론트 `index.html` (커밋 `105726b`):
+  - **`[편집]` 버튼**: 열람 암호로 관리자 모드에 들어오면 늘 보기 전용(편집 OFF)으로 시작하고, `[편집]`을 누르면 **`편집 암호 확인` 창(`#eauth`)**이 뜹니다. 서버 `verifyEditPin`을 통과한 경우에만 편집 모드 ON, 실패하면 창 안에 오류 문구를 띄우고 편집 OFF 유지.
+  - `#eauth`는 관리자 암호 창(`#auth`)과 같은 모양·보안 — 굵은 고딕 제목(`700 20px`), `type="text"` + `-webkit-text-security: disc`(••••), 열 때마다 새 `name`, `readonly` → 직접 터치 때 해제, 자동 포커스 없음, `autocomplete="new-password"` 등.
+  - **편집 암호(`editPin`)는 메모리 변수에만** 둡니다. `localStorage` 세션(`vt_session_v31`)에는 담지 않고, 새로고침·1시간 세션 복원은 늘 열람 상태(편집 OFF)로 시작합니다. `[편집 중]`을 눌러 편집을 끄면 `editPin`을 바로 비워, 다시 편집할 때 새로 묻습니다.
+  - 편집 모드가 아닌데 `+ 추가` · `삭제` · `+ 일정 추가`를 누르면 편집 암호를 먼저 확인(`requireEdit` → `openEditAuth`)한 뒤 이어서 실행합니다.
+  - 모든 쓰기 호출(`saveSchedule` · `saveBatch` · `addVolunteer` · `saveText` · `renameVolunteer`)이 `pin`(열람) 대신 `editPin`을 보냅니다. 쓰기 경로는 `editMode && editPin`이 없으면 막습니다(블럭 잘라내기·삭제·붙여넣기·채우기·Undo/Redo·일정 수정/추가/삭제).
+  - 기존 v37 기능(탭 순서, 12월·1·2월 `월별일정`, 기타 칸, 시간순 정렬, 스크롤 고정, Undo/Redo, 컨텍스트 메뉴, 인쇄/이미지 저장, `?v=` 캐시 버스팅)은 그대로입니다.
+- 검증 (2026-12-23 17:15~17:30)
+  - **서버(curl/Python, 실제 배포 URL)**: `verifyPin(열람 암호)` → `{"ok":1}` · `verifyEditPin(열람 암호)` → `비밀번호가 맞지 않습니다.` · `verifyPin(편집 암호)` → 거부 · `verifyEditPin(편집 암호)` → `{"ok":1}`.
+  - **쓰기 API 거부(열람 암호·빈 암호)**: `saveSchedule`·`saveBatch`·`addVolunteer`·`deleteVolunteer`·`saveText`·`renameVolunteer` 모두 `비밀번호가 맞지 않습니다.` — 시트 무변경 파라미터(없는 봉사자 등)로 호출. 편집 암호로 `saveBatch([], …)` → `저장할 일정이 없습니다.`, 없는 봉사자 → `시트에서 이름 탭을 찾지 못했습니다.`(암호는 통과, 시트는 안 씀).
+  - **시트 스냅샷**: 검증 전후 `getAllSchedules` 응답 SHA-256 앞 16자리 `4289bb22dbaf08b4` 동일(봉사자 5명·월별일정 2027-01·2027-02 그대로).
+  - **소스 평문 암호 없음**: `git grep -n "1234\|12345678"` 결과 0건. (README의 옛 검증 기록에 남아 있던 4자리 숫자는 `○○○○`로 가렸습니다.)
+  - **브라우저(실제 배포본 `?v=fix38`·`?admin=1&v=fix38`)**: 일반 조회 정상 → `?admin=1`에서 관리자 암호 창 → 기존 열람 암호로 **관리자 모드(편집 OFF, 버튼 `편집`)** → `[편집]` 클릭 시 **`편집 암호 확인`** 창(`#eauth`) → 열람 암호를 넣으면 `비밀번호가 맞지 않습니다.`(편집 OFF 유지) → 편집 암호를 넣으면 편집 ON(`편집 중`·`범위` 표시) → `[편집 중]`을 끄고 다시 `[편집]`을 누르면 암호 창이 다시 뜸 → **새로고침 뒤 세션 복원은 관리자 화면 그대로 + 편집 OFF(다시 `[편집]`을 누르면 암호 창)** → 편집 OFF에서 `+ 추가`를 누르면 편집 암호 창이 뜨고, 통과 후 일정 추가 창이 열림(저장은 누르지 않음). 스크린샷 `browser/volunteer_v38_edit_auth-2026-12-23-172232.png` · `browser/volunteer_v38_edit_on-2026-12-23-172303.png`.
+- ⚠️ 남은 확인
+  - 지시대로 **실제 시트 쓰기(일정 저장)는 시험하지 않았습니다.** 첫 편집 저장 때 편집 암호로 시트에 반영되는지 확인이 필요합니다.
+  - 편집 암호는 요청받은 대로 4자리 숫자입니다 — 짧아 추측 가능성이 있으니, 필요하면 스크립트 속성 `ADMIN_EDIT_PIN` 값만 바꾸면 앱(재배포 없이) 바로 적용됩니다.
