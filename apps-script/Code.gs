@@ -590,6 +590,7 @@ function checkPin_(pin, propName, failKey) {
     cache.put(failKey, String(fails + 1), 600);
     return "비밀번호가 맞지 않습니다.";
   }
+  cache.remove(failKey);   // 맞았으면 실패 횟수를 지워, 조금 전 오타가 잠금으로 남지 않게 합니다.
   return null;
 }
 
